@@ -553,10 +553,8 @@ main:focus {
 }
 
 .marquee-badge {
-  --badge-tone: var(--muted);
   display: inline-flex;
   align-items: center;
-  gap: 0.4375rem;
   padding: 0.3125rem 0.75rem;
   border-radius: 999px;
   border: 1px solid var(--line-soft);
@@ -572,39 +570,27 @@ main:focus {
     transform 0.18s ease;
 }
 
-.marquee-badge[data-tone="frontend"] {
-  --badge-tone: var(--badge-frontend);
+.marquee-badge[data-branded="true"] {
+  border-color: color-mix(in srgb, var(--badge-color) 32%, var(--line));
+  background: color-mix(in srgb, var(--badge-color) 11%, var(--panel));
+  color: color-mix(in srgb, var(--badge-color) 65%, #ffffff);
 }
 
-.marquee-badge[data-tone="backend"] {
-  --badge-tone: var(--badge-backend);
-}
-
-.marquee-badge[data-tone="ai"] {
-  --badge-tone: var(--badge-ai);
-}
-
-.marquee-badge[data-tone="data"] {
-  --badge-tone: var(--badge-data);
-}
-
-.marquee-badge[data-tone="infra"] {
-  --badge-tone: var(--badge-infra);
+:root[data-theme="light"] .marquee-badge[data-branded="true"] {
+  border-color: color-mix(in srgb, var(--badge-color) 32%, var(--line));
+  background: color-mix(in srgb, var(--badge-color) 10%, var(--panel));
+  color: color-mix(in srgb, var(--badge-color) 70%, #000000);
 }
 
 .marquee-badge:hover {
-  border-color: color-mix(in srgb, var(--badge-tone) 45%, var(--line));
-  background: color-mix(in srgb, var(--badge-tone) 10%, transparent);
+  border-color: var(--line-hover);
   color: var(--text);
   transform: translateY(-1px);
 }
 
-.marquee-dot {
-  width: 0.3125rem;
-  height: 0.3125rem;
-  border-radius: 50%;
-  background: var(--badge-tone);
-  opacity: 0.85;
+.marquee-badge[data-branded="true"]:hover {
+  border-color: color-mix(in srgb, var(--badge-color) 55%, var(--line));
+  background: color-mix(in srgb, var(--badge-color) 18%, var(--panel));
 }
 
 /* Experience — Editorial Timeline (no grey boxes) */
