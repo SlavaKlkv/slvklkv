@@ -22,39 +22,25 @@ export function ContactSection({ profile, ui }: ContactSectionProps) {
   return (
     <section id="contact" className="section" aria-labelledby="contact-heading">
       <div className="container">
-        <div className="section-header">
-          <div>
+        <div className="contact-stage">
+          <div className="contact-main">
             <p className="section-kicker">{ui.kicker}</p>
-            <h2 id="contact-heading" className="section-title">
-              {ui.title}
+            <h2 id="contact-heading" className="contact-headline">
+              {ui.directTitle}
             </h2>
-          </div>
-        </div>
+            <p className="contact-desc">{ui.directDesc}</p>
 
-        <div className="two-col">
-          <div className="card">
-            <h3 className="skill-title">{ui.educationTitle}</h3>
-            <ul className="edu-list">
-              {profile.education.map((edu) => (
-                <li key={edu.title} className="edu-item">
-                  <span>{edu.title}</span>
-                  <span className="edu-year">{edu.year}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="card">
-            <h3 className="skill-title">{ui.directTitle}</h3>
-            <p className="project-desc">{ui.directDesc}</p>
             <div className="contact-links">
               <a
-                className="btn btn-primary"
+                className="btn btn-primary btn-shimmer"
                 href={profile.telegramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
               >
                 {ui.telegramCta}
+                <span className="btn-arrow" aria-hidden="true">
+                  ↗
+                </span>
               </a>
               <button
                 type="button"
@@ -84,6 +70,20 @@ export function ContactSection({ profile, ui }: ContactSectionProps) {
               </a>
             </div>
           </div>
+
+          {profile.education.length > 0 ? (
+            <div className="contact-edu">
+              <h3 className="contact-edu-title">{ui.educationTitle}</h3>
+              <ul className="edu-list">
+                {profile.education.map((edu) => (
+                  <li key={edu.title} className="edu-item">
+                    <span>{edu.title}</span>
+                    <span className="edu-year">{edu.year}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
         </div>
       </div>
     </section>
