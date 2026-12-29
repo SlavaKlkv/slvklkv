@@ -7,11 +7,6 @@ export interface MetricItem {
   label: string;
 }
 
-export interface EducationItem {
-  title: string;
-  year: string;
-}
-
 export interface ProfileData {
   brand: string;
   name: string;
@@ -25,7 +20,6 @@ export interface ProfileData {
   telegramUrl: string;
   telegramHandle: string;
   metrics: MetricItem[];
-  education: EducationItem[];
 }
 
 export interface ExperienceItem {
@@ -108,7 +102,6 @@ export interface UiStrings {
   contact: {
     kicker: string;
     title: string;
-    educationTitle: string;
     directTitle: string;
     directDesc: string;
     telegramCta: string;
@@ -193,9 +186,8 @@ const RU_CONTENT: PortfolioContent = {
       title: "Навыки и технологии",
     },
     contact: {
-      kicker: "Образование и связь",
+      kicker: "Прямая связь",
       title: "Контакты",
-      educationTitle: "Образование",
       directTitle: "Связаться напрямую",
       directDesc:
         "Рассматриваю full-time (удалённо / гибрид в Москве) и проектные задачи по fullstack-разработке (React / TypeScript + Python / FastAPI), веб-приложениям и AI-интеграциям.",
@@ -220,18 +212,31 @@ const RU_CONTENT: PortfolioContent = {
       { value: "End-to-End", label: "от UI и API до Docker и VPS в проде" },
       { value: "3 live-демо", label: "работающие продукты с открытым кодом" },
     ],
-    education: [
-      {
-        title: "Профессиональная переподготовка — Python-разработчик",
-        year: "2025",
-      },
-      {
-        title: "Государственный университет управления (ГУУ), бакалавр",
-        year: "2017",
-      },
-    ],
   },
   experience: [
+    {
+      id: "marketplace-autolisting",
+      title: "MP Autolisting",
+      period: "2026 — настоящее время",
+      summary:
+        "Fullstack AI-платформа с Telegram Mini App, Telegram-ботом и backend на FastAPI для подготовки и публикации товарных карточек на маркетплейсы из сообщений и файлов.",
+      stack: [
+        "React",
+        "TypeScript",
+        "Telegram Mini App",
+        "Python",
+        "FastAPI",
+        "PostgreSQL",
+        "LLM",
+        "Docker Compose",
+      ],
+      highlights: [
+        "Разработал клиентский интерфейс Telegram Mini App на React и TypeScript для редактирования, проверки и публикации товарных карточек.",
+        "Спроектировал backend на FastAPI: приём сообщений и вложений из Telegram, асинхронный pipeline извлечения и генерации характеристик товара через LLM.",
+        "Настроил структурированную валидацию полей под требования маркетплейсов и подготовку готовых карточек к выгрузке.",
+        "Развернул и сопровождаю production-инстанс на собственном домене (mp-autolisting.slvklkv.com) в Docker Compose.",
+      ],
+    },
     {
       id: "enterprise-docs-assistant",
       title: "Enterprise Docs Assistant",
@@ -549,9 +554,8 @@ const EN_CONTENT: PortfolioContent = {
       title: "Skills & Technologies",
     },
     contact: {
-      kicker: "Education & Contact",
+      kicker: "Direct Contact",
       title: "Contact",
-      educationTitle: "Education",
       directTitle: "Get in Touch",
       directDesc:
         "Open to full-time roles (remote / hybrid in Moscow) and contract projects in fullstack development (React / TypeScript + Python / FastAPI), web apps, and AI integrations.",
@@ -576,18 +580,31 @@ const EN_CONTENT: PortfolioContent = {
       { value: "End-to-End", label: "from UI & API to Docker & VPS in prod" },
       { value: "3 live demos", label: "working open-source products" },
     ],
-    education: [
-      {
-        title: "Professional Retraining — Python Developer",
-        year: "2025",
-      },
-      {
-        title: "State University of Management (SUM), Bachelor's Degree",
-        year: "2017",
-      },
-    ],
   },
   experience: [
+    {
+      id: "marketplace-autolisting",
+      title: "MP Autolisting",
+      period: "2026 — Present",
+      summary:
+        "Fullstack AI platform with a Telegram Mini App, Telegram bot, and FastAPI backend for preparing and publishing marketplace product cards from chat messages and files.",
+      stack: [
+        "React",
+        "TypeScript",
+        "Telegram Mini App",
+        "Python",
+        "FastAPI",
+        "PostgreSQL",
+        "LLM",
+        "Docker Compose",
+      ],
+      highlights: [
+        "Built the Telegram Mini App UI in React and TypeScript for editing, reviewing, and publishing marketplace product listings.",
+        "Designed the FastAPI backend: Telegram message and attachment ingestion, async LLM extraction and generation of structured product attributes.",
+        "Implemented schema validation against marketplace requirements and export-ready listing preparation.",
+        "Deployed and operate the production instance on a custom domain (mp-autolisting.slvklkv.com) with Docker Compose.",
+      ],
+    },
     {
       id: "enterprise-docs-assistant",
       title: "Enterprise Docs Assistant",

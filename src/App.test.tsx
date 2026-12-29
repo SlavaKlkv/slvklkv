@@ -21,6 +21,10 @@ describe("Portfolio App", () => {
 
     const resumeLinks = screen.getAllByRole("link", { name: /резюме/i });
     expect(resumeLinks[0]).toHaveAttribute("href", PROFILE.resumeUrl);
+    expect(screen.queryByText(/Образование/i)).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 3, name: "MP Autolisting" })
+    ).toBeInTheDocument();
   });
 
   it("filters projects by category and announces count", () => {
