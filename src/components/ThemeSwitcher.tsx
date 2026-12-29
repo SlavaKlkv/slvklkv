@@ -23,6 +23,10 @@ function applyTheme(mode: ThemeMode): void {
   if (meta) {
     meta.setAttribute("content", resolved);
   }
+  const themeColor = document.querySelector('meta[name="theme-color"]');
+  if (themeColor) {
+    themeColor.setAttribute("content", resolved === "light" ? "#f5f5f4" : "#0a0b0d");
+  }
 }
 
 function readSavedMode(): ThemeMode {

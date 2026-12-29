@@ -4,10 +4,18 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark light" />
-    <title>Вячеслав Куликов — Python Backend &amp; AI Engineer</title>
+    <meta name="theme-color" content="#0a0b0d" />
+    <title>Вячеслав Куликов — Fullstack-разработчик</title>
     <meta
       name="description"
-      content="Портфолио Вячеслава Куликова (SlavaKlkv): Python Backend &amp; AI Engineer — FastAPI, микросервисы, RAG, LLM, LangGraph, MCP и серверная инфраструктура."
+      content="Портфолио Вячеслава Куликова (SlavaKlkv): Fullstack-разработчик — веб-приложения на React и TypeScript, backend на Python и FastAPI, Telegram Mini Apps, Electron, AI/RAG-системы и production-инфраструктура."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:title" content="Вячеслав Куликов — Fullstack-разработчик" />
+    <meta
+      property="og:description"
+      content="Веб-приложения на React и TypeScript, backend на Python и FastAPI, Telegram Mini Apps, Electron, AI/RAG-системы и production-инфраструктура."
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <script>
@@ -31,6 +39,10 @@
         root.setAttribute("data-theme", resolved);
         var meta = document.querySelector('meta[name="color-scheme"]');
         if (meta) meta.setAttribute("content", resolved);
+        var themeColor = document.querySelector('meta[name="theme-color"]');
+        if (themeColor) {
+          themeColor.setAttribute("content", resolved === "light" ? "#f5f5f4" : "#0a0b0d");
+        }
       })();
     </script>
   </head>
