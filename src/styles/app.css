@@ -996,10 +996,7 @@ main:focus {
 
 /* Contact — Open Stage */
 .contact-stage {
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  gap: 3rem;
-  align-items: start;
+  max-width: 44rem;
 }
 
 .contact-headline {
@@ -1012,7 +1009,7 @@ main:focus {
 
 .contact-desc {
   margin: 1rem 0 0;
-  max-width: 34rem;
+  max-width: 38rem;
   font-size: 0.96rem;
   color: var(--text-2);
   text-wrap: pretty;
@@ -1023,52 +1020,6 @@ main:focus {
   flex-wrap: wrap;
   gap: 0.625rem;
   margin-top: 1.5rem;
-}
-
-.contact-edu {
-  padding-left: 1.5rem;
-  border-left: 1px solid var(--line-soft);
-}
-
-.contact-edu-title {
-  margin: 0 0 1rem;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--muted);
-}
-
-.edu-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.875rem;
-}
-
-.edu-item {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding-bottom: 0.875rem;
-  border-bottom: 1px solid var(--line-soft);
-  font-size: 0.875rem;
-  color: var(--text-2);
-}
-
-.edu-item:last-child {
-  padding-bottom: 0;
-  border-bottom: none;
-}
-
-.edu-year {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-variant-numeric: tabular-nums;
-  font-size: 0.8125rem;
-  color: var(--accent-ink);
-  white-space: nowrap;
 }
 
 /* Footer */
@@ -1110,8 +1061,7 @@ main:focus {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .exp-grid,
-  .projects-bento,
-  .contact-stage {
+  .projects-bento {
     grid-template-columns: 1fr;
   }
   .project-tile--wide {
@@ -1120,12 +1070,6 @@ main:focus {
   .skill-row {
     grid-template-columns: 1fr;
     gap: 0.75rem;
-  }
-  .contact-edu {
-    padding-left: 0;
-    padding-top: 1.5rem;
-    border-left: none;
-    border-top: 1px solid var(--line-soft);
   }
 }
 
