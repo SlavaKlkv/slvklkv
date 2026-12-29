@@ -1,4 +1,47 @@
 import { type CSSProperties, useMemo } from "react";
+import {
+  siApachekafka,
+  siCaddy,
+  siCelery,
+  siCss,
+  siDjango,
+  siDocker,
+  siElectron,
+  siFastapi,
+  siFlask,
+  siGit,
+  siGithubactions,
+  siGoogledrive,
+  siGooglegemini,
+  siGrafana,
+  siGunicorn,
+  siHtml5,
+  siJavascript,
+  siJsonwebtokens,
+  siLanggraph,
+  siLinux,
+  siModelcontextprotocol,
+  siNginx,
+  siOllama,
+  siOpenapiinitiative,
+  siOpenrouter,
+  siPostgresql,
+  siPrometheus,
+  siPydantic,
+  siPytest,
+  siPython,
+  siQdrant,
+  siReact,
+  siRedis,
+  siRuff,
+  siSqlalchemy,
+  siSqlite,
+  siTelegram,
+  siTypescript,
+  siVite,
+  siVitest,
+  type SimpleIcon,
+} from "simple-icons";
 import type {
   ExperienceItem,
   ProjectItem,
@@ -73,70 +116,96 @@ const EXTRA_TECH = [
   "Git",
 ];
 
-/**
- * Сопоставление технологии с её узнаваемым брендовым цветом.
- * Для общих концепций и монохромных брендов возвращает null (нейтральный бейдж).
- */
-const TECH_BRAND_RULES: ReadonlyArray<[RegExp, string]> = [
-  [/\breact\b/i, "#61dafb"],
-  [/typescript/i, "#3178c6"],
-  [/javascript/i, "#f7df1e"],
-  [/html5/i, "#e34f26"],
-  [/css3/i, "#2965f1"],
-  [/\bvite\b/i, "#646cff"],
-  [/electron/i, "#47848f"],
-  [/telegram|telethon/i, "#26a5e4"],
-  [/fastapi/i, "#009688"],
-  [/django|\bdrf\b/i, "#44b78b"],
-  [/pydantic/i, "#e92063"],
-  [/python|asyncio/i, "#3776ab"],
-  [/postgres/i, "#4169e1"],
-  [/qdrant/i, "#dc244c"],
-  [/redis/i, "#dc382d"],
-  [/sqlite/i, "#0f80cc"],
-  [/sqlalchemy/i, "#d71f00"],
-  [/celery/i, "#37814a"],
-  [/langgraph/i, "#2dd4bf"],
-  [/gemini/i, "#4285f4"],
-  [/openrouter/i, "#6366f1"],
-  [/vllm/i, "#f59e0b"],
-  [/tesseract/i, "#3b82f6"],
-  [/\bmcp\b|\brag\b|retrieval|multimodal|\bllm\b/i, "#8b5cf6"],
-  [/google drive/i, "#34a853"],
-  [/docker/i, "#2496ed"],
-  [/nginx/i, "#009639"],
-  [/caddy/i, "#1f88c0"],
-  [/uvicorn|gunicorn/i, "#499848"],
-  [/linux/i, "#eab308"],
-  [/github actions/i, "#2088ff"],
-  [/prometheus/i, "#e6522c"],
-  [/grafana/i, "#f46800"],
-  [/pytest/i, "#0a9edc"],
-  [/vitest/i, "#84cc16"],
-  [/ruff/i, "#a855f7"],
-  [/mypy/i, "#2a6db2"],
-  [/\bgit\b|github/i, "#f05032"],
-  [/openapi|rest/i, "#6ba539"],
-  [/oauth|jwt/i, "#d63aff"],
-];
-
-function getTechBrandColor(tech: string): string | null {
-  for (const [pattern, color] of TECH_BRAND_RULES) {
-    if (pattern.test(tech)) return color;
-  }
-  return null;
+interface TechBrand {
+  color: string | null;
+  icon?: SimpleIcon;
 }
 
-function getBadgeProps(tech: string): {
-  "data-branded"?: "true";
-  style?: CSSProperties;
-} {
-  const color = getTechBrandColor(tech);
-  if (!color) return {};
-  return {
-    "data-branded": "true",
-    style: { "--badge-color": color } as CSSProperties,
-  };
+/**
+ * Сопоставление технологии с её узнаваемой SVG-иконкой и брендовым цветом для hover.
+ * Для общих концепций без бренда возвращает пустой объект (нейтральный бейдж).
+ */
+const TECH_BRAND_RULES: ReadonlyArray<[RegExp, TechBrand]> = [
+  [/\breact\b/i, { color: "#61dafb", icon: siReact }],
+  [/typescript/i, { color: "#3178c6", icon: siTypescript }],
+  [/javascript/i, { color: "#f7df1e", icon: siJavascript }],
+  [/html5/i, { color: "#e34f26", icon: siHtml5 }],
+  [/css3/i, { color: "#2965f1", icon: siCss }],
+  [/\bvite\b/i, { color: "#646cff", icon: siVite }],
+  [/electron/i, { color: "#47848f", icon: siElectron }],
+  [/telegram|telethon/i, { color: "#26a5e4", icon: siTelegram }],
+  [/fastapi/i, { color: "#009688", icon: siFastapi }],
+  [/django|\bdrf\b/i, { color: "#44b78b", icon: siDjango }],
+  [/flask/i, { color: "#3babc3", icon: siFlask }],
+  [/pydantic/i, { color: "#e92063", icon: siPydantic }],
+  [/python|asyncio/i, { color: "#3776ab", icon: siPython }],
+  [/postgres/i, { color: "#4169e1", icon: siPostgresql }],
+  [/qdrant/i, { color: "#dc244c", icon: siQdrant }],
+  [/redis/i, { color: "#dc382d", icon: siRedis }],
+  [/sqlite/i, { color: "#0f80cc", icon: siSqlite }],
+  [/sqlalchemy/i, { color: "#d71f00", icon: siSqlalchemy }],
+  [/celery/i, { color: "#37814a", icon: siCelery }],
+  [/kafka/i, { color: null, icon: siApachekafka }],
+  [/langgraph/i, { color: "#2dd4bf", icon: siLanggraph }],
+  [/ollama/i, { color: null, icon: siOllama }],
+  [/gemini/i, { color: "#4285f4", icon: siGooglegemini }],
+  [/openrouter/i, { color: "#6366f1", icon: siOpenrouter }],
+  [/vllm/i, { color: "#f59e0b" }],
+  [/tesseract/i, { color: "#3b82f6" }],
+  [/\bmcp\b/i, { color: "#8b5cf6", icon: siModelcontextprotocol }],
+  [/\brag\b|retrieval|multimodal|\bllm\b/i, { color: "#8b5cf6" }],
+  [/google drive/i, { color: "#34a853", icon: siGoogledrive }],
+  [/docker/i, { color: "#2496ed", icon: siDocker }],
+  [/nginx/i, { color: "#009639", icon: siNginx }],
+  [/caddy/i, { color: "#1f88c0", icon: siCaddy }],
+  [/uvicorn|gunicorn/i, { color: "#499848", icon: siGunicorn }],
+  [/linux/i, { color: "#eab308", icon: siLinux }],
+  [/github actions/i, { color: "#2088ff", icon: siGithubactions }],
+  [/prometheus/i, { color: "#e6522c", icon: siPrometheus }],
+  [/grafana/i, { color: "#f46800", icon: siGrafana }],
+  [/pytest/i, { color: "#0a9edc", icon: siPytest }],
+  [/vitest/i, { color: "#84cc16", icon: siVitest }],
+  [/ruff/i, { color: "#a855f7", icon: siRuff }],
+  [/mypy/i, { color: "#2a6db2" }],
+  [/\bgit\b|github/i, { color: "#f05032", icon: siGit }],
+  [/openapi|rest/i, { color: "#6ba539", icon: siOpenapiinitiative }],
+  [/oauth|jwt/i, { color: "#d63aff", icon: siJsonwebtokens }],
+];
+
+function getTechBrand(tech: string): TechBrand {
+  for (const [pattern, brand] of TECH_BRAND_RULES) {
+    if (pattern.test(tech)) return brand;
+  }
+  return { color: null };
+}
+
+function renderBadge(tech: string, keyPrefix: string, hidden?: boolean) {
+  const brand = getTechBrand(tech);
+  return (
+    <span
+      key={`${keyPrefix}-${tech}`}
+      className="marquee-badge"
+      data-branded={brand.color ? "true" : undefined}
+      style={
+        brand.color
+          ? ({ "--badge-color": brand.color } as CSSProperties)
+          : undefined
+      }
+      aria-hidden={hidden || undefined}
+    >
+      {brand.icon && (
+        <svg
+          className="marquee-icon"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d={brand.icon.path} />
+        </svg>
+      )}
+      {tech}
+    </span>
+  );
 }
 
 /**
@@ -179,25 +248,8 @@ export function TechMarquee({
             className={`marquee-row ${rowIdx % 2 === 1 ? "marquee-row--reverse" : ""}`}
           >
             <div className="marquee-track">
-              {items.map((tech) => (
-                <span
-                  key={`a-${tech}`}
-                  className="marquee-badge"
-                  {...getBadgeProps(tech)}
-                >
-                  {tech}
-                </span>
-              ))}
-              {items.map((tech) => (
-                <span
-                  key={`b-${tech}`}
-                  className="marquee-badge"
-                  {...getBadgeProps(tech)}
-                  aria-hidden="true"
-                >
-                  {tech}
-                </span>
-              ))}
+              {items.map((tech) => renderBadge(tech, "a"))}
+              {items.map((tech) => renderBadge(tech, "b", true))}
             </div>
           </div>
         ))}
