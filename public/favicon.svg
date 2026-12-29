@@ -1,5 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <rect x="1.5" y="1.5" width="29" height="29" rx="7" fill="#0a0b0d" stroke="#3e434d" stroke-width="1.5"/>
-  <path d="M9.5 11.5L14.5 16L9.5 20.5" stroke="#f3f4f6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M16.5 20.5H22.5" stroke="#d7ff5f" stroke-width="2.2" stroke-linecap="round"/>
+  <style>
+    .chevron { stroke: #f3f4f6; }
+    .spark { fill: #d7ff5f; }
+    @media (prefers-color-scheme: light) {
+      .chevron { stroke: #16181a; }
+      .spark { fill: #3f5a08; }
+    }
+  </style>
+  <path class="chevron" d="M5.5 10.5L14.5 18L5.5 25.5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path class="spark" d="M22.5 5.5C22.9 9.1 24.4 10.6 28 11C24.4 11.4 22.9 12.9 22.5 16.5C22.1 12.9 20.6 11.4 17 11C20.6 10.6 22.1 9.1 22.5 5.5Z"/>
 </svg>
