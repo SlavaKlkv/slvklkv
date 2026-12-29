@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { type CSSProperties, useMemo } from "react";
 import type {
   ExperienceItem,
   ProjectItem,
@@ -73,47 +73,70 @@ const EXTRA_TECH = [
   "Git",
 ];
 
-type BadgeTone = "frontend" | "backend" | "ai" | "data" | "infra" | "neutral";
-
 /**
- * Определяет семантическую категорию технологии для цветовой точки бейджа.
+ * Сопоставление технологии с её узнаваемым брендовым цветом.
+ * Для общих концепций и монохромных брендов возвращает null (нейтральный бейдж).
  */
-function getBadgeTone(tech: string): BadgeTone {
-  const lower = tech.toLowerCase();
-  if (
-    /react|typescript|javascript|html|css|vite|electron|mini app|ui|frontend|tailwind|spa/.test(
-      lower
-    )
-  ) {
-    return "frontend";
+const TECH_BRAND_RULES: ReadonlyArray<[RegExp, string]> = [
+  [/\breact\b/i, "#61dafb"],
+  [/typescript/i, "#3178c6"],
+  [/javascript/i, "#f7df1e"],
+  [/html5/i, "#e34f26"],
+  [/css3/i, "#2965f1"],
+  [/\bvite\b/i, "#646cff"],
+  [/electron/i, "#47848f"],
+  [/telegram|telethon/i, "#26a5e4"],
+  [/fastapi/i, "#009688"],
+  [/django|\bdrf\b/i, "#44b78b"],
+  [/pydantic/i, "#e92063"],
+  [/python|asyncio/i, "#3776ab"],
+  [/postgres/i, "#4169e1"],
+  [/qdrant/i, "#dc244c"],
+  [/redis/i, "#dc382d"],
+  [/sqlite/i, "#0f80cc"],
+  [/sqlalchemy/i, "#d71f00"],
+  [/celery/i, "#37814a"],
+  [/langgraph/i, "#2dd4bf"],
+  [/gemini/i, "#4285f4"],
+  [/openrouter/i, "#6366f1"],
+  [/vllm/i, "#f59e0b"],
+  [/tesseract/i, "#3b82f6"],
+  [/\bmcp\b|\brag\b|retrieval|multimodal|\bllm\b/i, "#8b5cf6"],
+  [/google drive/i, "#34a853"],
+  [/docker/i, "#2496ed"],
+  [/nginx/i, "#009639"],
+  [/caddy/i, "#1f88c0"],
+  [/uvicorn|gunicorn/i, "#499848"],
+  [/linux/i, "#eab308"],
+  [/github actions/i, "#2088ff"],
+  [/prometheus/i, "#e6522c"],
+  [/grafana/i, "#f46800"],
+  [/pytest/i, "#0a9edc"],
+  [/vitest/i, "#84cc16"],
+  [/ruff/i, "#a855f7"],
+  [/mypy/i, "#2a6db2"],
+  [/\bgit\b|github/i, "#f05032"],
+  [/openapi|rest/i, "#6ba539"],
+  [/oauth|jwt/i, "#d63aff"],
+];
+
+function getTechBrandColor(tech: string): string | null {
+  for (const [pattern, color] of TECH_BRAND_RULES) {
+    if (pattern.test(tech)) return color;
   }
-  if (
-    /langgraph|mcp|rag|retrieval|multimodal|ollama|vllm|gemini|openrouter|ocr|llm|ai|agent|whisper|embeddings/.test(
-      lower
-    )
-  ) {
-    return "ai";
-  }
-  if (
-    /postgres|qdrant|redis|sqlite|sqlalchemy|alembic|sql|db|vector/.test(lower)
-  ) {
-    return "data";
-  }
-  if (
-    /docker|nginx|caddy|uvicorn|gunicorn|linux|vps|github actions|prometheus|grafana|systemd|git|ci|cd|deploy/.test(
-      lower
-    )
-  ) {
-    return "infra";
-  }
-  if (
-    /python|fastapi|django|drf|flask|pydantic|rest|openapi|websocket|oauth|jwt|asyncio|celery|kafka|saga|outbox|unit of work|pytest|vitest|ruff|mypy|telegram|telethon|google drive|api/.test(
-      lower
-    )
-  ) {
-    return "backend";
-  }
-  return "neutral";
+  return null;
+}
+
+function getBadgeProps(tech: string): {
+  "data-branded"?: "true";
+  style?: CSSProperties;
+} {
+  const color = getTechBrandColor(tech);
+  if (!color) return {};
+  return {
+    "data-branded": "true",
+    style: { "--badge-color": color } as CSSProperties,
+  };
 }
 
 /**
@@ -160,9 +183,8 @@ export function TechMarquee({
                 <span
                   key={`a-${tech}`}
                   className="marquee-badge"
-                  data-tone={getBadgeTone(tech)}
+                  {...getBadgeProps(tech)}
                 >
-                  <span className="marquee-dot" aria-hidden="true" />
                   {tech}
                 </span>
               ))}
@@ -170,10 +192,9 @@ export function TechMarquee({
                 <span
                   key={`b-${tech}`}
                   className="marquee-badge"
-                  data-tone={getBadgeTone(tech)}
+                  {...getBadgeProps(tech)}
                   aria-hidden="true"
                 >
-                  <span className="marquee-dot" aria-hidden="true" />
                   {tech}
                 </span>
               ))}
