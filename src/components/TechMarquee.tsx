@@ -73,6 +73,49 @@ const EXTRA_TECH = [
   "Git",
 ];
 
+type BadgeTone = "frontend" | "backend" | "ai" | "data" | "infra" | "neutral";
+
+/**
+ * Определяет семантическую категорию технологии для цветовой точки бейджа.
+ */
+function getBadgeTone(tech: string): BadgeTone {
+  const lower = tech.toLowerCase();
+  if (
+    /react|typescript|javascript|html|css|vite|electron|mini app|ui|frontend|tailwind|spa/.test(
+      lower
+    )
+  ) {
+    return "frontend";
+  }
+  if (
+    /langgraph|mcp|rag|retrieval|multimodal|ollama|vllm|gemini|openrouter|ocr|llm|ai|agent|whisper|embeddings/.test(
+      lower
+    )
+  ) {
+    return "ai";
+  }
+  if (
+    /postgres|qdrant|redis|sqlite|sqlalchemy|alembic|sql|db|vector/.test(lower)
+  ) {
+    return "data";
+  }
+  if (
+    /docker|nginx|caddy|uvicorn|gunicorn|linux|vps|github actions|prometheus|grafana|systemd|git|ci|cd|deploy/.test(
+      lower
+    )
+  ) {
+    return "infra";
+  }
+  if (
+    /python|fastapi|django|drf|flask|pydantic|rest|openapi|websocket|oauth|jwt|asyncio|celery|kafka|saga|outbox|unit of work|pytest|vitest|ruff|mypy|telegram|telethon|google drive|api/.test(
+      lower
+    )
+  ) {
+    return "backend";
+  }
+  return "neutral";
+}
+
 /**
  * Бегущие разнонаправленные дорожки со всеми технологиями стека.
  * Дублирует элементы в каждой дорожке для бесшовного бесконечного цикла.
@@ -114,7 +157,11 @@ export function TechMarquee({
           >
             <div className="marquee-track">
               {items.map((tech) => (
-                <span key={`a-${tech}`} className="marquee-badge">
+                <span
+                  key={`a-${tech}`}
+                  className="marquee-badge"
+                  data-tone={getBadgeTone(tech)}
+                >
                   <span className="marquee-dot" aria-hidden="true" />
                   {tech}
                 </span>
@@ -123,6 +170,7 @@ export function TechMarquee({
                 <span
                   key={`b-${tech}`}
                   className="marquee-badge"
+                  data-tone={getBadgeTone(tech)}
                   aria-hidden="true"
                 >
                   <span className="marquee-dot" aria-hidden="true" />

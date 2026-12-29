@@ -26,7 +26,7 @@
 
 @keyframes pulseRing {
   0% {
-    box-shadow: 0 0 0 0 var(--accent-line);
+    box-shadow: 0 0 0 0 var(--status-live-line);
   }
   70% {
     box-shadow: 0 0 0 7px transparent;
@@ -344,8 +344,9 @@ main:focus {
 .hero-dot {
   width: 0.4375rem;
   height: 0.4375rem;
+  flex-shrink: 0;
   border-radius: 50%;
-  background: var(--accent-ink);
+  background: var(--status-live);
   animation: pulseRing 2.2s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
 }
 
@@ -552,6 +553,7 @@ main:focus {
 }
 
 .marquee-badge {
+  --badge-tone: var(--muted);
   display: inline-flex;
   align-items: center;
   gap: 0.4375rem;
@@ -570,9 +572,29 @@ main:focus {
     transform 0.18s ease;
 }
 
+.marquee-badge[data-tone="frontend"] {
+  --badge-tone: var(--badge-frontend);
+}
+
+.marquee-badge[data-tone="backend"] {
+  --badge-tone: var(--badge-backend);
+}
+
+.marquee-badge[data-tone="ai"] {
+  --badge-tone: var(--badge-ai);
+}
+
+.marquee-badge[data-tone="data"] {
+  --badge-tone: var(--badge-data);
+}
+
+.marquee-badge[data-tone="infra"] {
+  --badge-tone: var(--badge-infra);
+}
+
 .marquee-badge:hover {
-  border-color: var(--accent-line);
-  background: var(--accent-dim);
+  border-color: color-mix(in srgb, var(--badge-tone) 45%, var(--line));
+  background: color-mix(in srgb, var(--badge-tone) 10%, transparent);
   color: var(--text);
   transform: translateY(-1px);
 }
@@ -581,8 +603,8 @@ main:focus {
   width: 0.3125rem;
   height: 0.3125rem;
   border-radius: 50%;
-  background: var(--accent-ink);
-  opacity: 0.75;
+  background: var(--badge-tone);
+  opacity: 0.85;
 }
 
 /* Experience — Editorial Timeline (no grey boxes) */
@@ -930,22 +952,23 @@ main:focus {
 }
 
 .project-link-live {
-  color: var(--accent-ink);
-  border-color: var(--accent-line);
-  background: var(--accent-dim);
+  color: var(--status-live);
+  border-color: var(--status-live-line);
+  background: var(--status-live-dim);
 }
 
 .project-link-live:hover {
-  color: var(--accent-ink);
-  border-color: var(--accent-ink);
-  background: var(--accent-dim);
+  color: var(--status-live);
+  border-color: var(--status-live);
+  background: var(--status-live-dim);
 }
 
 .live-pulse {
   width: 0.375rem;
   height: 0.375rem;
+  flex-shrink: 0;
   border-radius: 50%;
-  background: var(--accent-ink);
+  background: var(--status-live);
   animation: pulseRing 2s infinite;
 }
 
