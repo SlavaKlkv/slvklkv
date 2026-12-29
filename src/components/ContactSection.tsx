@@ -22,26 +22,24 @@ export function ContactSection({ profile, ui }: ContactSectionProps) {
   return (
     <section id="contact" className="section" aria-labelledby="contact-heading">
       <div className="container">
-        <div className="section-header">
-          <div>
-            <p className="section-kicker">{ui.kicker}</p>
-            <h2 id="contact-heading" className="section-title">
-              {ui.title}
-            </h2>
-          </div>
-        </div>
+        <div className="contact-stage">
+          <p className="section-kicker">{ui.kicker}</p>
+          <h2 id="contact-heading" className="contact-headline">
+            {ui.directTitle}
+          </h2>
+          <p className="contact-desc">{ui.directDesc}</p>
 
-        <div className="card">
-          <h3 className="skill-title">{ui.directTitle}</h3>
-          <p className="project-desc">{ui.directDesc}</p>
           <div className="contact-links">
             <a
-              className="btn btn-primary"
+              className="btn btn-primary btn-shimmer"
               href={profile.telegramUrl}
               target="_blank"
               rel="noopener noreferrer"
             >
               {ui.telegramCta}
+              <span className="btn-arrow" aria-hidden="true">
+                ↗
+              </span>
             </a>
             <button
               type="button"

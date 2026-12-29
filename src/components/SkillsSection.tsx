@@ -18,13 +18,19 @@ export function SkillsSection({ skills, ui }: SkillsSectionProps) {
           </div>
         </div>
 
-        <div className="skills-grid">
-          {skills.map((group) => (
-            <div key={group.id} className="card">
-              <h3 className="skill-title">{group.title}</h3>
-              <div className="chips">
+        <div className="skills-index">
+          {skills.map((group, idx) => (
+            <div key={group.id} className="skill-row">
+              <div className="skill-row-head">
+                <span className="skill-row-num" aria-hidden="true">
+                  {String(idx + 1).padStart(2, "0")}
+                </span>
+                <h3 className="skill-title">{group.title}</h3>
+              </div>
+
+              <div className="chips chips--flush">
                 {group.items.map((skill) => (
-                  <span key={skill} className="chip">
+                  <span key={skill} className="chip chip--interactive">
                     {skill}
                   </span>
                 ))}

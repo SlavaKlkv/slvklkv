@@ -1,49 +1,55 @@
 :root {
   color-scheme: dark;
-  --bg: #0a0b0d;
+  --bg: #08090b;
+  --bg-elevated: #0e1014;
   --panel: #111317;
   --panel-2: #17191e;
-  --line: #272a31;
-  --line-soft: #202329;
-  --line-hover: #3e434d;
-  --muted: #8e939e;
+  --line: #252830;
+  --line-soft: #1b1e25;
+  --line-hover: #3e434f;
+  --muted: #8b909c;
   --text: #f3f4f6;
-  --text-2: #c7cad0;
-  --faint: #7f848f;
+  --text-2: #c5c8d0;
+  --faint: #6c717d;
   --accent: #d7ff5f;
   --accent-ink: #d7ff5f;
-  --accent-dim: #28321a;
-  --accent-line: #41501e;
-  --on-accent: #10130a;
-  --chip-bg: #1c1f26;
+  --accent-dim: rgba(215, 255, 95, 0.09);
+  --accent-line: rgba(215, 255, 95, 0.34);
+  --on-accent: #0c1005;
+  --chip-bg: rgba(255, 255, 255, 0.03);
+  --grid-dot: rgba(255, 255, 255, 0.07);
+  --spotlight: rgba(215, 255, 95, 0.07);
   --focus-line: #d7ff5f;
   --focus-glow: rgba(215, 255, 95, 0.16);
-  --shadow-card: 0 12px 36px rgba(0, 0, 0, 0.28);
+  --shadow-card: 0 18px 48px rgba(0, 0, 0, 0.42);
   font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI",
     Roboto, sans-serif;
 }
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #f5f5f4;
+  --bg: #f6f6f4;
+  --bg-elevated: #ffffff;
   --panel: #ffffff;
-  --panel-2: #efefed;
-  --line: #dcdcda;
-  --line-soft: #e7e7e5;
-  --line-hover: #bdbdba;
-  --muted: #616160;
-  --text: #16181a;
-  --text-2: #3d3f3f;
-  --faint: #70706f;
+  --panel-2: #eeeeec;
+  --line: #dcdcd8;
+  --line-soft: #e6e6e2;
+  --line-hover: #b8b8b3;
+  --muted: #5e5e5c;
+  --text: #141618;
+  --text-2: #393b3c;
+  --faint: #757573;
   --accent: #bfe94e;
-  --accent-ink: #3f5a08;
-  --accent-dim: #e9f6c9;
-  --accent-line: #a7ca64;
-  --on-accent: #141e07;
-  --chip-bg: #f0f0ee;
+  --accent-ink: #3b5506;
+  --accent-dim: rgba(112, 158, 12, 0.11);
+  --accent-line: rgba(91, 127, 18, 0.38);
+  --on-accent: #121b05;
+  --chip-bg: rgba(0, 0, 0, 0.03);
+  --grid-dot: rgba(0, 0, 0, 0.08);
+  --spotlight: rgba(112, 158, 12, 0.09);
   --focus-line: #5b7f12;
   --focus-glow: rgba(91, 127, 18, 0.18);
-  --shadow-card: 0 8px 28px rgba(0, 0, 0, 0.05);
+  --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.07);
 }
 
 *,

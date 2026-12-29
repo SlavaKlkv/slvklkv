@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type MouseEvent } from "react";
 import type { ProjectCategory, ProjectItem, UiStrings } from "../data/portfolio";
 
 const CATEGORY_ORDER: ProjectCategory[] = [
@@ -38,6 +38,12 @@ export function ProjectsSection({ projects, ui }: ProjectsSectionProps) {
     return projects.filter((project) => project.category === category);
   }, [category, projects]);
 
+  function handleTileMove(e: MouseEvent<HTMLElement>) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--px", `${e.clientX - rect.left}px`);
+    e.currentTarget.style.setProperty("--py", `${e.clientY - rect.top}px`);
+  }
+
   return (
     <section id="projects" className="section" aria-labelledby="projects-heading">
       <div className="container">
@@ -71,50 +77,66 @@ export function ProjectsSection({ projects, ui }: ProjectsSectionProps) {
           {ui.shownCountPrefix} {visibleProjects.length}
         </p>
 
-        <div className="projects-grid">
-          {visibleProjects.map((project) => (
-            <article key={project.id} className="card project-card">
-              <div>
-                <div className="project-head">
-                  <div>
-                    <h3 className="project-name">{project.name}</h3>
-                    <p className="project-tagline">{project.tagline}</p>
-                  </div>
-                  <div className="project-links">
-                    {project.liveUrl ? (
+        <div className="projects-bento">
+          {visibleProjects.map((project, idx) => {
+            const isSpotlight = idx === 0 && category === "all";
+            return (
+              <article
+                key={project.id}
+                className={`project-tile ${isSpotlight ? "project-tile--wide" : ""}`}
+                onMouseMove={handleTileMove}
+              >
+                <div className="project-tile-glow" aria-hidden="true" />
+                <div className="project-tile-content">
+                  <div className="project-head">
+                    <div className="project-title-wrap">
+                      <span className="project-index" aria-hidden="true">
+                        {String(idx + 1).padStart(2, "0")}
+                      </span>
+                      <div>
+                        <h3 className="project-name">{project.name}</h3>
+                        <p className="project-tagline">{project.tagline}</p>
+                      </div>
+                    </div>
+
+                    <div className="project-links">
+                      {project.liveUrl ? (
+                        <a
+                          className="project-link project-link-live"
+                          href={project.liveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`${ui.liveAriaPrefix} ${project.name}`}
+                        >
+                          <span className="live-pulse" aria-hidden="true" />
+                          {ui.liveLink}
+                        </a>
+                      ) : null}
                       <a
-                        className="project-link project-link-live"
-                        href={project.liveUrl}
+                        className="project-link"
+                        href={project.repoUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        aria-label={`${ui.liveAriaPrefix} ${project.name}`}
+                        aria-label={`${ui.codeAriaPrefix} ${project.name} ${ui.codeAriaSuffix}`}
                       >
-                        {ui.liveLink}
+                        {ui.codeLink}
                       </a>
-                    ) : null}
-                    <a
-                      className="project-link"
-                      href={project.repoUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`${ui.codeAriaPrefix} ${project.name} ${ui.codeAriaSuffix}`}
-                    >
-                      {ui.codeLink}
-                    </a>
+                    </div>
                   </div>
-                </div>
-                <p className="project-desc">{project.description}</p>
-              </div>
 
-              <div className="chips">
-                {project.stack.map((tech) => (
-                  <span key={tech} className="chip">
-                    {tech}
-                  </span>
-                ))}
-              </div>
-            </article>
-          ))}
+                  <p className="project-desc">{project.description}</p>
+                </div>
+
+                <div className="chips">
+                  {project.stack.map((tech) => (
+                    <span key={tech} className="chip">
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+              </article>
+            );
+          })}
         </div>
       </div>
     </section>
