@@ -1,47 +1,56 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { LanguageSwitcher } from "./components/LanguageSwitcher";
 import { Logo } from "./components/Logo";
 import { ThemeSwitcher } from "./components/ThemeSwitcher";
+import { getPortfolio, type ProjectCategory } from "./data/portfolio";
 import {
-  EXPERIENCE,
-  PROFILE,
-  PROJECTS,
-  SKILLS,
-  type ProjectCategory,
-} from "./data/portfolio";
+  applyDocumentLocale,
+  readInitialLocale,
+  saveLocale,
+  type Locale,
+} from "./i18n/locale";
 
-const CATEGORY_LABELS: { id: ProjectCategory; label: string }[] = [
-  { id: "all", label: "Все" },
-  { id: "ai", label: "AI и агенты" },
-  { id: "backend", label: "Backend" },
-  { id: "infra", label: "Инфраструктура" },
-];
+const CATEGORY_ORDER: ProjectCategory[] = ["all", "ai", "backend", "infra"];
 
 export function App() {
+  const [locale, setLocale] = useState<Locale>(readInitialLocale);
   const [category, setCategory] = useState<ProjectCategory>("all");
 
+  const { ui, profile, experience, projects, skills } = getPortfolio(locale);
+
+  useEffect(() => {
+    saveLocale(locale);
+    applyDocumentLocale(locale, ui.meta);
+  }, [locale, ui.meta]);
+
   const visibleProjects = useMemo(() => {
-    if (category === "all") return PROJECTS;
-    return PROJECTS.filter((project) => project.category === category);
-  }, [category]);
+    if (category === "all") return projects;
+    return projects.filter((project) => project.category === category);
+  }, [category, projects]);
 
   return (
     <div className="page">
       <header className="topbar">
         <div className="container topbar-inner">
-          <a href="#top" className="brand" aria-label="Наверх">
+          <a href="#top" className="brand" aria-label={ui.nav.toTopAria}>
             <Logo />
-            <span>{PROFILE.brand}</span>
+            <span>{profile.brand}</span>
           </a>
 
-          <nav className="nav" aria-label="Навигация по разделам">
-            <a href="#experience">Опыт</a>
-            <a href="#projects">Проекты</a>
-            <a href="#skills">Навыки</a>
-            <a href="#contact">Контакты</a>
+          <nav className="nav" aria-label={ui.nav.navAria}>
+            <a href="#experience">{ui.nav.experience}</a>
+            <a href="#projects">{ui.nav.projects}</a>
+            <a href="#skills">{ui.nav.skills}</a>
+            <a href="#contact">{ui.nav.contact}</a>
           </nav>
 
           <div className="topbar-actions">
-            <ThemeSwitcher />
+            <LanguageSwitcher
+              locale={locale}
+              onChange={setLocale}
+              ariaLabel={ui.lang.groupAria}
+            />
+            <ThemeSwitcher labels={ui.theme} />
           </div>
         </div>
       </header>
@@ -52,43 +61,43 @@ export function App() {
             <div className="hero-badge">
               <span className="hero-dot" aria-hidden="true" />
               <span>
-                {PROFILE.location} · {PROFILE.english}
+                {profile.location} · {profile.english}
               </span>
             </div>
 
-            <h1 className="hero-title">{PROFILE.name}</h1>
-            <p className="hero-role">{PROFILE.role}</p>
-            <p className="hero-summary">{PROFILE.summary}</p>
+            <h1 className="hero-title">{profile.name}</h1>
+            <p className="hero-role">{profile.role}</p>
+            <p className="hero-summary">{profile.summary}</p>
 
             <div className="hero-cta">
               <a
                 className="btn btn-primary"
-                href={PROFILE.resumeUrl}
+                href={profile.resumeUrl}
                 target="_blank"
                 rel="noreferrer"
               >
-                Открыть резюме (PDF)
+                {ui.hero.resumeCta}
               </a>
               <a
                 className="btn"
-                href={PROFILE.githubUrl}
+                href={profile.githubUrl}
                 target="_blank"
                 rel="noreferrer"
               >
-                GitHub
+                {ui.hero.githubCta}
               </a>
               <a
                 className="btn"
-                href={PROFILE.telegramUrl}
+                href={profile.telegramUrl}
                 target="_blank"
                 rel="noreferrer"
               >
-                Telegram {PROFILE.telegramHandle}
+                {ui.hero.telegramCta} {profile.telegramHandle}
               </a>
             </div>
 
             <div className="metrics-grid">
-              {PROFILE.metrics.map((item) => (
+              {profile.metrics.map((item) => (
                 <div key={item.value} className="metric-card">
                   <div className="metric-value">{item.value}</div>
                   <div className="metric-label">{item.label}</div>
@@ -102,13 +111,13 @@ export function App() {
           <div className="container">
             <div className="section-header">
               <div>
-                <p className="section-kicker">Коммерческий и проектный опыт</p>
-                <h2 className="section-title">Ключевые системы</h2>
+                <p className="section-kicker">{ui.experience.kicker}</p>
+                <h2 className="section-title">{ui.experience.title}</h2>
               </div>
             </div>
 
             <div className="exp-list">
-              {EXPERIENCE.map((item) => (
+              {experience.map((item) => (
                 <article key={item.id} className="card">
                   <div className="exp-top">
                     <h3 className="exp-title">{item.title}</h3>
@@ -140,20 +149,24 @@ export function App() {
           <div className="container">
             <div className="section-header">
               <div>
-                <p className="section-kicker">GitHub · SlavaKlkv</p>
-                <h2 className="section-title">Избранные репозитории</h2>
+                <p className="section-kicker">{ui.projects.kicker}</p>
+                <h2 className="section-title">{ui.projects.title}</h2>
               </div>
 
-              <div className="filter-bar" role="group" aria-label="Фильтр проектов">
-                {CATEGORY_LABELS.map((tab) => (
+              <div
+                className="filter-bar"
+                role="group"
+                aria-label={ui.projects.filterAria}
+              >
+                {CATEGORY_ORDER.map((id) => (
                   <button
-                    key={tab.id}
+                    key={id}
                     type="button"
                     className="filter-btn"
-                    aria-pressed={category === tab.id}
-                    onClick={() => setCategory(tab.id)}
+                    aria-pressed={category === id}
+                    onClick={() => setCategory(id)}
                   >
-                    {tab.label}
+                    {ui.projects.categories[id]}
                   </button>
                 ))}
               </div>
@@ -173,7 +186,7 @@ export function App() {
                             target="_blank"
                             rel="noreferrer"
                           >
-                            Live
+                            {ui.projects.liveLink}
                           </a>
                         ) : null}
                         <a
@@ -182,7 +195,7 @@ export function App() {
                           target="_blank"
                           rel="noreferrer"
                         >
-                          Code
+                          {ui.projects.codeLink}
                         </a>
                       </div>
                     </div>
@@ -206,13 +219,13 @@ export function App() {
           <div className="container">
             <div className="section-header">
               <div>
-                <p className="section-kicker">Стек и компетенции</p>
-                <h2 className="section-title">Навыки и технологии</h2>
+                <p className="section-kicker">{ui.skills.kicker}</p>
+                <h2 className="section-title">{ui.skills.title}</h2>
               </div>
             </div>
 
             <div className="skills-grid">
-              {SKILLS.map((group) => (
+              {skills.map((group) => (
                 <div key={group.id} className="card">
                   <h3 className="skill-title">{group.title}</h3>
                   <div className="chips">
@@ -232,16 +245,16 @@ export function App() {
           <div className="container">
             <div className="section-header">
               <div>
-                <p className="section-kicker">Образование и связь</p>
-                <h2 className="section-title">Контакты</h2>
+                <p className="section-kicker">{ui.contact.kicker}</p>
+                <h2 className="section-title">{ui.contact.title}</h2>
               </div>
             </div>
 
             <div className="two-col">
               <div className="card">
-                <h3 className="skill-title">Образование</h3>
+                <h3 className="skill-title">{ui.contact.educationTitle}</h3>
                 <ul className="edu-list">
-                  {PROFILE.education.map((edu) => (
+                  {profile.education.map((edu) => (
                     <li key={edu.title} className="edu-item">
                       <span>{edu.title}</span>
                       <span className="edu-year">{edu.year}</span>
@@ -251,23 +264,20 @@ export function App() {
               </div>
 
               <div className="card">
-                <h3 className="skill-title">Связаться напрямую</h3>
-                <p className="project-desc">
-                  Открыт к задачам по Python Backend, AI-инженерии, RAG-системам и
-                  агентной автоматизации.
-                </p>
+                <h3 className="skill-title">{ui.contact.directTitle}</h3>
+                <p className="project-desc">{ui.contact.directDesc}</p>
                 <div className="contact-links">
                   <a
                     className="btn btn-primary"
-                    href={PROFILE.telegramUrl}
+                    href={profile.telegramUrl}
                     target="_blank"
                     rel="noreferrer"
                   >
-                    Telegram {PROFILE.telegramHandle}
+                    {ui.hero.telegramCta} {profile.telegramHandle}
                   </a>
                   <a
                     className="btn"
-                    href={PROFILE.githubUrl}
+                    href={profile.githubUrl}
                     target="_blank"
                     rel="noreferrer"
                   >
@@ -275,11 +285,11 @@ export function App() {
                   </a>
                   <a
                     className="btn"
-                    href={PROFILE.resumeUrl}
+                    href={profile.resumeUrl}
                     target="_blank"
                     rel="noreferrer"
                   >
-                    Резюме (Google Drive)
+                    {ui.contact.resumeDriveCta}
                   </a>
                 </div>
               </div>
@@ -290,8 +300,10 @@ export function App() {
 
       <footer className="footer">
         <div className="container footer-inner">
-          <span>© 2026 {PROFILE.name}</span>
-          <span>Python Backend &amp; AI Engineer · {PROFILE.location}</span>
+          <span>© 2026 {profile.name}</span>
+          <span>
+            {profile.role} · {profile.location}
+          </span>
         </div>
       </footer>
     </div>

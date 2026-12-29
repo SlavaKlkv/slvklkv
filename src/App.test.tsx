@@ -1,8 +1,14 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it } from "vitest";
 import { App } from "./App";
-import { PROFILE, PROJECTS } from "./data/portfolio";
+import { getPortfolio, PROFILE, PROJECTS } from "./data/portfolio";
 
 describe("Portfolio App", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    window.history.replaceState({}, "", "/");
+  });
+
   it("renders profile identity and resume link", () => {
     render(<App />);
     expect(screen.getByRole("heading", { level: 1, name: PROFILE.name })).toBeInTheDocument();
@@ -29,5 +35,44 @@ describe("Portfolio App", () => {
     expect(lightBtn).toHaveAttribute("aria-pressed", "true");
     expect(document.documentElement.getAttribute("data-theme")).toBe("light");
     expect(document.documentElement.getAttribute("data-theme-mode")).toBe("light");
+  });
+
+  it("switches between Russian and English localization", () => {
+    const en = getPortfolio("en");
+    render(<App />);
+
+    const enBtn = screen.getByRole("button", { name: "EN" });
+    fireEvent.click(enBtn);
+
+    expect(enBtn).toHaveAttribute("aria-pressed", "true");
+    expect(document.documentElement.lang).toBe("en");
+    expect(document.title).toBe(en.ui.meta.title);
+    expect(localStorage.getItem("slvklkv-locale")).toBe("en");
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: en.profile.name }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: en.ui.hero.resumeCta }),
+    ).toHaveAttribute("href", en.profile.resumeUrl);
+    expect(
+      screen.getByRole("button", { name: en.ui.theme.light }),
+    ).toBeInTheDocument();
+
+    const aiCount = en.projects.filter((p) => p.category === "ai").length;
+    fireEvent.click(screen.getByRole("button", { name: en.ui.projects.categories.ai }));
+    expect(screen.getAllByRole("link", { name: "Code" })).toHaveLength(aiCount);
+  });
+
+  it("reads initial locale from query parameter", () => {
+    const en = getPortfolio("en");
+    window.history.replaceState({}, "", "/?lang=en");
+
+    render(<App />);
+
+    expect(screen.getByRole("button", { name: "EN" })).toHaveAttribute("aria-pressed", "true");
+    expect(
+      screen.getByRole("heading", { level: 1, name: en.profile.name }),
+    ).toBeInTheDocument();
   });
 });

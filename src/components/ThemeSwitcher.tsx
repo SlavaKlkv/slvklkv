@@ -37,7 +37,21 @@ function readSavedMode(): ThemeMode {
   return "system";
 }
 
-export function ThemeSwitcher() {
+export interface ThemeLabels {
+  groupAria: string;
+  dark: string;
+  light: string;
+  system: string;
+}
+
+const DEFAULT_LABELS: ThemeLabels = {
+  groupAria: "Тема оформления",
+  dark: "Тёмная тема",
+  light: "Светлая тема",
+  system: "Системная тема",
+};
+
+export function ThemeSwitcher({ labels = DEFAULT_LABELS }: { labels?: ThemeLabels }) {
   const [mode, setMode] = useState<ThemeMode>(readSavedMode);
 
   useEffect(() => {
@@ -62,12 +76,12 @@ export function ThemeSwitcher() {
   }, [mode]);
 
   return (
-    <div className="theme-pill" role="group" aria-label="Тема оформления">
+    <div className="theme-pill" role="group" aria-label={labels.groupAria}>
       <button
         type="button"
         className="theme-btn"
-        aria-label="Тёмная тема"
-        title="Тёмная тема"
+        aria-label={labels.dark}
+        title={labels.dark}
         aria-pressed={mode === "dark"}
         onClick={() => setMode("dark")}
       >
@@ -84,8 +98,8 @@ export function ThemeSwitcher() {
       <button
         type="button"
         className="theme-btn"
-        aria-label="Светлая тема"
-        title="Светлая тема"
+        aria-label={labels.light}
+        title={labels.light}
         aria-pressed={mode === "light"}
         onClick={() => setMode("light")}
       >
@@ -102,8 +116,8 @@ export function ThemeSwitcher() {
       <button
         type="button"
         className="theme-btn"
-        aria-label="Системная тема"
-        title="Системная тема"
+        aria-label={labels.system}
+        title={labels.system}
         aria-pressed={mode === "system"}
         onClick={() => setMode("system")}
       >
