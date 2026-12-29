@@ -31,58 +31,44 @@ export function ContactSection({ profile, ui }: ContactSectionProps) {
           </div>
         </div>
 
-        <div className="two-col">
-          <div className="card">
-            <h3 className="skill-title">{ui.educationTitle}</h3>
-            <ul className="edu-list">
-              {profile.education.map((edu) => (
-                <li key={edu.title} className="edu-item">
-                  <span>{edu.title}</span>
-                  <span className="edu-year">{edu.year}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="card">
-            <h3 className="skill-title">{ui.directTitle}</h3>
-            <p className="project-desc">{ui.directDesc}</p>
-            <div className="contact-links">
-              <a
-                className="btn btn-primary"
-                href={profile.telegramUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {ui.telegramCta}
-              </a>
-              <button
-                type="button"
-                className="btn"
-                onClick={handleCopyTelegram}
-                aria-live="polite"
-              >
-                {copied
-                  ? ui.copiedLabel
-                  : `${ui.copyPrefix} ${profile.telegramHandle}`}
-              </button>
-              <a
-                className="btn"
-                href={profile.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                github.com/SlavaKlkv
-              </a>
-              <a
-                className="btn"
-                href={profile.resumeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {ui.resumeCta}
-              </a>
-            </div>
+        <div className="card">
+          <h3 className="skill-title">{ui.directTitle}</h3>
+          <p className="project-desc">{ui.directDesc}</p>
+          <div className="contact-links">
+            <a
+              className="btn btn-primary"
+              href={profile.telegramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {ui.telegramCta}
+            </a>
+            <button
+              type="button"
+              className="btn"
+              onClick={handleCopyTelegram}
+              aria-live="polite"
+            >
+              {copied
+                ? ui.copiedLabel
+                : `${ui.copyPrefix} ${profile.telegramHandle}`}
+            </button>
+            <a
+              className="btn"
+              href={profile.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              github.com/SlavaKlkv
+            </a>
+            <a
+              className="btn"
+              href={profile.resumeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {ui.resumeCta}
+            </a>
           </div>
         </div>
       </div>

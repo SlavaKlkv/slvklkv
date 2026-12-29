@@ -626,44 +626,7 @@ main:focus {
   font-weight: 600;
 }
 
-/* Education & Contact */
-.two-col {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
-}
-
-.edu-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.edu-item {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding-bottom: 0.75rem;
-  border-bottom: 1px solid var(--line-soft);
-  font-size: 0.90625rem;
-}
-
-.edu-item:last-child {
-  padding-bottom: 0;
-  border-bottom: none;
-}
-
-.edu-year {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-variant-numeric: tabular-nums;
-  font-size: 0.8125rem;
-  color: var(--muted);
-  white-space: nowrap;
-}
-
+/* Contact */
 .contact-links {
   display: flex;
   flex-wrap: wrap;
@@ -695,8 +658,7 @@ main:focus {
   .skills-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .projects-grid,
-  .two-col {
+  .projects-grid {
     grid-template-columns: 1fr;
   }
 }
