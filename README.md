@@ -1,6 +1,6 @@
 # slvklkv
 
-Личный сайт-портфолио Вячеслава Куликова — **Python Backend & AI Engineer**.
+Сайт-портфолио — **Python Backend & AI Engineer**.
 
 - **Стек:** Vite, React 19, TypeScript, Vitest, Nginx, Docker Compose (DEV / TEST / PROD).
 - **Визуальная система:** монохромная палитра с семантическими CSS-токенами, переключение темы (`dark` / `light` / `system`) без вспышки при загрузке, SVG-логотип.
