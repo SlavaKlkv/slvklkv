@@ -580,6 +580,26 @@ main:focus {
   transition: fill 0.2s ease, opacity 0.2s ease;
 }
 
+.marquee-badge[data-branded="true"] {
+  border-color: color-mix(in srgb, var(--badge-color) 18%, var(--line-soft));
+  background: color-mix(in srgb, var(--badge-color) 4%, var(--chip-bg));
+}
+
+.marquee-badge[data-branded="true"] .marquee-icon {
+  fill: color-mix(in srgb, var(--badge-color) 68%, var(--text-2));
+  opacity: 0.9;
+}
+
+:root[data-theme="light"] .marquee-badge[data-branded="true"] {
+  border-color: color-mix(in srgb, var(--badge-color) 20%, var(--line-soft));
+  background: color-mix(in srgb, var(--badge-color) 4%, var(--chip-bg));
+}
+
+:root[data-theme="light"] .marquee-badge[data-branded="true"] .marquee-icon {
+  fill: color-mix(in srgb, var(--badge-color) 75%, #000000);
+  opacity: 0.88;
+}
+
 .marquee-badge:hover {
   border-color: var(--line-hover);
   color: var(--text);
@@ -604,6 +624,7 @@ main:focus {
 
 .marquee-badge[data-branded="true"]:hover .marquee-icon {
   fill: var(--badge-color);
+  opacity: 1;
 }
 
 /* Experience — Editorial Timeline (no grey boxes) */
