@@ -1,297 +1,192 @@
-import { useMemo, useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
+import { ContactSection } from "./components/ContactSection";
+import { ExperienceSection } from "./components/ExperienceSection";
+import { LanguageSwitcher } from "./components/LanguageSwitcher";
 import { Logo } from "./components/Logo";
+import { ProjectsSection } from "./components/ProjectsSection";
+import { SkillsSection } from "./components/SkillsSection";
+import { TechMarquee } from "./components/TechMarquee";
 import { ThemeSwitcher } from "./components/ThemeSwitcher";
+import { getPortfolio } from "./data/portfolio";
+import { useActiveSection } from "./hooks/useActiveSection";
+import { useScrollProgress } from "./hooks/useScrollProgress";
 import {
-  EXPERIENCE,
-  PROFILE,
-  PROJECTS,
-  SKILLS,
-  type ProjectCategory,
-} from "./data/portfolio";
+  applyDocumentLocale,
+  readInitialLocale,
+  saveLocale,
+  type Locale,
+} from "./i18n/locale";
 
-const CATEGORY_LABELS: { id: ProjectCategory; label: string }[] = [
-  { id: "all", label: "Все" },
-  { id: "ai", label: "AI и агенты" },
-  { id: "backend", label: "Backend" },
-  { id: "infra", label: "Инфраструктура" },
-];
+const SECTION_IDS = ["projects", "experience", "skills", "contact"] as const;
 
 export function App() {
-  const [category, setCategory] = useState<ProjectCategory>("all");
+  const currentYear = new Date().getFullYear();
+  const [locale, setLocale] = useState<Locale>(readInitialLocale);
+  const activeSection = useActiveSection(SECTION_IDS);
+  const scrollProgress = useScrollProgress();
 
-  const visibleProjects = useMemo(() => {
-    if (category === "all") return PROJECTS;
-    return PROJECTS.filter((project) => project.category === category);
-  }, [category]);
+  const { ui, profile, experience, projects, skills } = getPortfolio(locale);
+
+  useEffect(() => {
+    saveLocale(locale);
+    applyDocumentLocale(locale, ui.meta);
+  }, [locale, ui.meta]);
+
+  function handleHeroMouseMove(e: MouseEvent<HTMLElement>) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    e.currentTarget.style.setProperty("--mx", `${x.toFixed(1)}%`);
+    e.currentTarget.style.setProperty("--my", `${y.toFixed(1)}%`);
+  }
+
+  const navItems = [
+    { id: "projects", href: "#projects", label: ui.nav.projects },
+    { id: "experience", href: "#experience", label: ui.nav.experience },
+    { id: "skills", href: "#skills", label: ui.nav.skills },
+    { id: "contact", href: "#contact", label: ui.nav.contact },
+  ] as const;
 
   return (
-    <div className="page">
+    <div id="top" className="page">
+      <a href="#main-content" className="skip-link">
+        {ui.skipToContent}
+      </a>
+
       <header className="topbar">
+        <div
+          className="scroll-progress"
+          style={{ transform: `scaleX(${scrollProgress})` }}
+          aria-hidden="true"
+        />
         <div className="container topbar-inner">
-          <a href="#top" className="brand" aria-label="Наверх">
+          <a href="#top" className="brand" aria-label={ui.nav.toTopAria}>
             <Logo />
-            <span>{PROFILE.brand}</span>
+            <span>{profile.brand}</span>
           </a>
 
-          <nav className="nav" aria-label="Навигация по разделам">
-            <a href="#experience">Опыт</a>
-            <a href="#projects">Проекты</a>
-            <a href="#skills">Навыки</a>
-            <a href="#contact">Контакты</a>
+          <nav className="nav" aria-label={ui.nav.navAria}>
+            {navItems.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                aria-current={activeSection === item.id ? "location" : undefined}
+              >
+                {item.label}
+              </a>
+            ))}
           </nav>
 
           <div className="topbar-actions">
-            <ThemeSwitcher />
+            <LanguageSwitcher
+              locale={locale}
+              onChange={setLocale}
+              ariaLabel={ui.lang.groupAria}
+            />
+            <ThemeSwitcher labels={ui.theme} />
           </div>
         </div>
+
+        <nav className="mobile-nav" aria-label={ui.nav.mobileNavAria}>
+          <div className="container mobile-nav-inner">
+            {navItems.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                aria-current={activeSection === item.id ? "location" : undefined}
+              >
+                {item.label}
+              </a>
+            ))}
+          </div>
+        </nav>
       </header>
 
-      <main id="top">
-        <section className="hero">
-          <div className="container">
-            <div className="hero-badge">
+      <main id="main-content" tabIndex={-1}>
+        <section className="hero" onMouseMove={handleHeroMouseMove}>
+          <div className="hero-bg-grid" aria-hidden="true" />
+          <div className="hero-spotlight" aria-hidden="true" />
+
+          <div className="container hero-inner">
+            <div className="hero-badge reveal-1">
               <span className="hero-dot" aria-hidden="true" />
-              <span>
-                {PROFILE.location} · {PROFILE.english}
-              </span>
+              <span>{profile.availability} · {profile.location}</span>
             </div>
 
-            <h1 className="hero-title">{PROFILE.name}</h1>
-            <p className="hero-role">{PROFILE.role}</p>
-            <p className="hero-summary">{PROFILE.summary}</p>
+            <h1 className="hero-title reveal-2">{profile.name}</h1>
+            <p className="hero-role reveal-3">
+              <span className="hero-role-dash" aria-hidden="true" />
+              {profile.role}
+            </p>
+            <p className="hero-summary reveal-4">{profile.summary}</p>
 
-            <div className="hero-cta">
+            <div className="hero-cta reveal-5">
               <a
-                className="btn btn-primary"
-                href={PROFILE.resumeUrl}
+                className="btn btn-primary btn-shimmer"
+                href={profile.telegramUrl}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
               >
-                Открыть резюме (PDF)
+                {ui.hero.telegramCta}
+                <span className="btn-arrow" aria-hidden="true">
+                  ↗
+                </span>
               </a>
               <a
                 className="btn"
-                href={PROFILE.githubUrl}
+                href={profile.resumeUrl}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
               >
-                GitHub
+                {ui.hero.resumeCta}
               </a>
               <a
                 className="btn"
-                href={PROFILE.telegramUrl}
+                href={profile.githubUrl}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
               >
-                Telegram {PROFILE.telegramHandle}
+                {ui.hero.githubCta}
               </a>
             </div>
 
-            <div className="metrics-grid">
-              {PROFILE.metrics.map((item) => (
-                <div key={item.value} className="metric-card">
-                  <div className="metric-value">{item.value}</div>
-                  <div className="metric-label">{item.label}</div>
+            <dl className="metrics-strip reveal-6">
+              {profile.metrics.filter((_, index) => index !== 1).map((item) => (
+                <div key={item.value} className="metric-item">
+                  <dt className="metric-value">{item.value}</dt>
+                  <dd className="metric-label">{item.label}</dd>
                 </div>
               ))}
-            </div>
+            </dl>
           </div>
         </section>
 
-        <section id="experience" className="section">
-          <div className="container">
-            <div className="section-header">
-              <div>
-                <p className="section-kicker">Коммерческий и проектный опыт</p>
-                <h2 className="section-title">Ключевые системы</h2>
-              </div>
-            </div>
+        <ProjectsSection projects={projects} ui={ui.projects} />
 
-            <div className="exp-list">
-              {EXPERIENCE.map((item) => (
-                <article key={item.id} className="card">
-                  <div className="exp-top">
-                    <h3 className="exp-title">{item.title}</h3>
-                    <span className="exp-period">{item.period}</span>
-                  </div>
-                  <p className="exp-summary">{item.summary}</p>
-                  {item.team ? <p className="exp-team">{item.team}</p> : null}
+        <TechMarquee
+          skills={skills}
+          experience={experience}
+          projects={projects}
+          ariaLabel={ui.skills.title}
+        />
 
-                  <ul className="exp-highlights">
-                    {item.highlights.map((bullet) => (
-                      <li key={bullet}>{bullet}</li>
-                    ))}
-                  </ul>
-
-                  <div className="chips">
-                    {item.stack.map((tech) => (
-                      <span key={tech} className="chip">
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section id="projects" className="section">
-          <div className="container">
-            <div className="section-header">
-              <div>
-                <p className="section-kicker">GitHub · SlavaKlkv</p>
-                <h2 className="section-title">Избранные репозитории</h2>
-              </div>
-
-              <div className="filter-bar" role="group" aria-label="Фильтр проектов">
-                {CATEGORY_LABELS.map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    className="filter-btn"
-                    aria-pressed={category === tab.id}
-                    onClick={() => setCategory(tab.id)}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="projects-grid">
-              {visibleProjects.map((project) => (
-                <article key={project.id} className="card project-card">
-                  <div>
-                    <div className="project-head">
-                      <h3 className="project-name">{project.name}</h3>
-                      <div className="project-links">
-                        {project.liveUrl ? (
-                          <a
-                            className="project-link project-link-live"
-                            href={project.liveUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                          >
-                            Live
-                          </a>
-                        ) : null}
-                        <a
-                          className="project-link"
-                          href={project.repoUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          Code
-                        </a>
-                      </div>
-                    </div>
-                    <p className="project-desc">{project.description}</p>
-                  </div>
-
-                  <div className="chips">
-                    {project.stack.map((tech) => (
-                      <span key={tech} className="chip">
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section id="skills" className="section">
-          <div className="container">
-            <div className="section-header">
-              <div>
-                <p className="section-kicker">Стек и компетенции</p>
-                <h2 className="section-title">Навыки и технологии</h2>
-              </div>
-            </div>
-
-            <div className="skills-grid">
-              {SKILLS.map((group) => (
-                <div key={group.id} className="card">
-                  <h3 className="skill-title">{group.title}</h3>
-                  <div className="chips">
-                    {group.items.map((skill) => (
-                      <span key={skill} className="chip">
-                        {skill}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section id="contact" className="section">
-          <div className="container">
-            <div className="section-header">
-              <div>
-                <p className="section-kicker">Образование и связь</p>
-                <h2 className="section-title">Контакты</h2>
-              </div>
-            </div>
-
-            <div className="two-col">
-              <div className="card">
-                <h3 className="skill-title">Образование</h3>
-                <ul className="edu-list">
-                  {PROFILE.education.map((edu) => (
-                    <li key={edu.title} className="edu-item">
-                      <span>{edu.title}</span>
-                      <span className="edu-year">{edu.year}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="card">
-                <h3 className="skill-title">Связаться напрямую</h3>
-                <p className="project-desc">
-                  Открыт к задачам по Python Backend, AI-инженерии, RAG-системам и
-                  агентной автоматизации.
-                </p>
-                <div className="contact-links">
-                  <a
-                    className="btn btn-primary"
-                    href={PROFILE.telegramUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Telegram {PROFILE.telegramHandle}
-                  </a>
-                  <a
-                    className="btn"
-                    href={PROFILE.githubUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    github.com/SlavaKlkv
-                  </a>
-                  <a
-                    className="btn"
-                    href={PROFILE.resumeUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Резюме (Google Drive)
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
+        <ExperienceSection
+          experience={experience}
+          ui={ui.experience}
+          locale={locale}
+        />
+        <SkillsSection skills={skills} ui={ui.skills} />
+        <ContactSection profile={profile} ui={ui.contact} />
       </main>
 
       <footer className="footer">
         <div className="container footer-inner">
-          <span>© 2026 {PROFILE.name}</span>
-          <span>Python Backend &amp; AI Engineer · {PROFILE.location}</span>
+          <span>
+            © {currentYear} {profile.name}
+          </span>
+          <span>
+            {profile.role} · {profile.location}
+          </span>
         </div>
       </footer>
     </div>

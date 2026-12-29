@@ -1,10 +1,13 @@
 # slvklkv
 
-Сайт-портфолио — **Python Backend & AI Engineer**.
+Личный сайт-портфолио Вячеслава Куликова — **Fullstack-разработчик**.
+
+**Постоянная ссылка:** [slvklkv.com](https://slvklkv.com)  
+**Локальная разработка (DEV):** [http://localhost:5173](http://localhost:5173)
 
 - **Стек:** Vite, React 19, TypeScript, Vitest, Nginx, Docker Compose (DEV / TEST / PROD).
 - **Визуальная система:** монохромная палитра с семантическими CSS-токенами, переключение темы (`dark` / `light` / `system`) без вспышки при загрузке, SVG-логотип.
-- **Контент:** опыт работы (Enterprise Docs Assistant, AI Automation Platform), избранные репозитории GitHub с фильтрацией по категориям, матрица навыков, образование и контакты.
+- **Контент:** опыт работы, проекты с демо и фильтрацией по категориям, навыки и контакты.
 
 ## Окружения Docker
 
