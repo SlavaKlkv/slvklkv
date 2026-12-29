@@ -555,6 +555,7 @@ main:focus {
 .marquee-badge {
   display: inline-flex;
   align-items: center;
+  gap: 0.4375rem;
   padding: 0.3125rem 0.75rem;
   border-radius: 999px;
   border: 1px solid var(--line-soft);
@@ -564,22 +565,19 @@ main:focus {
   color: var(--text-2);
   white-space: nowrap;
   transition:
-    border-color 0.18s ease,
-    color 0.18s ease,
-    background-color 0.18s ease,
-    transform 0.18s ease;
+    border-color 0.2s ease,
+    color 0.2s ease,
+    background-color 0.2s ease,
+    transform 0.2s ease;
 }
 
-.marquee-badge[data-branded="true"] {
-  border-color: color-mix(in srgb, var(--badge-color) 32%, var(--line));
-  background: color-mix(in srgb, var(--badge-color) 11%, var(--panel));
-  color: color-mix(in srgb, var(--badge-color) 65%, #ffffff);
-}
-
-:root[data-theme="light"] .marquee-badge[data-branded="true"] {
-  border-color: color-mix(in srgb, var(--badge-color) 32%, var(--line));
-  background: color-mix(in srgb, var(--badge-color) 10%, var(--panel));
-  color: color-mix(in srgb, var(--badge-color) 70%, #000000);
+.marquee-icon {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex-shrink: 0;
+  fill: currentColor;
+  opacity: 0.72;
+  transition: fill 0.2s ease, opacity 0.2s ease;
 }
 
 .marquee-badge:hover {
@@ -588,9 +586,24 @@ main:focus {
   transform: translateY(-1px);
 }
 
+.marquee-badge:hover .marquee-icon {
+  opacity: 1;
+}
+
 .marquee-badge[data-branded="true"]:hover {
-  border-color: color-mix(in srgb, var(--badge-color) 55%, var(--line));
-  background: color-mix(in srgb, var(--badge-color) 18%, var(--panel));
+  border-color: color-mix(in srgb, var(--badge-color) 48%, var(--line));
+  background: color-mix(in srgb, var(--badge-color) 11%, var(--panel));
+  color: color-mix(in srgb, var(--badge-color) 65%, #ffffff);
+}
+
+:root[data-theme="light"] .marquee-badge[data-branded="true"]:hover {
+  border-color: color-mix(in srgb, var(--badge-color) 44%, var(--line));
+  background: color-mix(in srgb, var(--badge-color) 10%, var(--panel));
+  color: color-mix(in srgb, var(--badge-color) 70%, #000000);
+}
+
+.marquee-badge[data-branded="true"]:hover .marquee-icon {
+  fill: var(--badge-color);
 }
 
 /* Experience — Editorial Timeline (no grey boxes) */
