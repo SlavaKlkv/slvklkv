@@ -35,6 +35,10 @@ describe("Portfolio App", () => {
     ).length;
     const aiCount = PROJECTS.filter((p) => p.category === "ai").length;
 
+    expect(screen.getAllByRole("link", { name: /Исходный код/i })).toHaveLength(liveCount);
+    fireEvent.click(screen.getByRole("button", { name: /Все проекты/i }));
+    expect(screen.getAllByRole("link", { name: /Исходный код/i })).toHaveLength(PROJECTS.length);
+
     fireEvent.click(screen.getByRole("button", { name: /С демо/i }));
     expect(screen.getAllByRole("link", { name: /Исходный код/i })).toHaveLength(
       liveCount
