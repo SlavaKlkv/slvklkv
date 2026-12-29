@@ -17,7 +17,7 @@ import {
   type Locale,
 } from "./i18n/locale";
 
-const SECTION_IDS = ["experience", "projects", "skills", "contact"] as const;
+const SECTION_IDS = ["projects", "experience", "skills", "contact"] as const;
 
 export function App() {
   const currentYear = new Date().getFullYear();
@@ -41,8 +41,8 @@ export function App() {
   }
 
   const navItems = [
-    { id: "experience", href: "#experience", label: ui.nav.experience },
     { id: "projects", href: "#projects", label: ui.nav.projects },
+    { id: "experience", href: "#experience", label: ui.nav.experience },
     { id: "skills", href: "#skills", label: ui.nav.skills },
     { id: "contact", href: "#contact", label: ui.nav.contact },
   ] as const;
@@ -110,9 +110,7 @@ export function App() {
           <div className="container hero-inner">
             <div className="hero-badge reveal-1">
               <span className="hero-dot" aria-hidden="true" />
-              <span>
-                {profile.availability} · {profile.location} · {profile.english}
-              </span>
+              <span>{profile.availability} · {profile.location}</span>
             </div>
 
             <h1 className="hero-title reveal-2">{profile.name}</h1>
@@ -153,7 +151,7 @@ export function App() {
             </div>
 
             <dl className="metrics-strip reveal-6">
-              {profile.metrics.map((item) => (
+              {profile.metrics.filter((_, index) => index !== 1).map((item) => (
                 <div key={item.value} className="metric-item">
                   <dt className="metric-value">{item.value}</dt>
                   <dd className="metric-label">{item.label}</dd>
@@ -162,6 +160,8 @@ export function App() {
             </dl>
           </div>
         </section>
+
+        <ProjectsSection projects={projects} ui={ui.projects} />
 
         <TechMarquee
           skills={skills}
@@ -175,7 +175,6 @@ export function App() {
           ui={ui.experience}
           locale={locale}
         />
-        <ProjectsSection projects={projects} ui={ui.projects} />
         <SkillsSection skills={skills} ui={ui.skills} />
         <ContactSection profile={profile} ui={ui.contact} />
       </main>

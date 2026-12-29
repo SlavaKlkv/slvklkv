@@ -86,6 +86,8 @@ export interface UiStrings {
   projects: {
     kicker: string;
     title: string;
+    showAll: string;
+    showLess: string;
     filterAria: string;
     categories: Record<ProjectCategory, string>;
     shownCountPrefix: string;
@@ -165,10 +167,12 @@ const RU_CONTENT: PortfolioContent = {
     },
     projects: {
       kicker: "GitHub · SlavaKlkv",
-      title: "Избранные репозитории",
+      title: "Проекты, которые можно открыть",
+      showAll: "Все проекты",
+      showLess: "Свернуть проекты",
       filterAria: "Фильтр проектов",
       categories: {
-        all: "Все",
+        all: "Избранное",
         live: "С демо",
         fullstack: "Fullstack и UI",
         ai: "AI и агенты",
@@ -205,7 +209,7 @@ const RU_CONTENT: PortfolioContent = {
     availability: "Открыт к предложениям",
     english: "Английский B1–B2",
     summary:
-      "Собираю веб-приложения и AI-продукты под ключ: от интерфейсов на React и TypeScript до backend-сервисов на Python (FastAPI, Django), Telegram Mini Apps, Electron и стабильной работы в production.",
+      "Превращаю сложные идеи в понятные продукты: проектирую интерфейс, пишу серверную часть и довожу всё до работающего сервиса.",
     metrics: [
       { value: "2× быстрее", label: "ускорение RAG-пайплайна (16.9s → 8.1s)" },
       { value: "10+ систем", label: "веб-сервисы, Mini Apps, Electron, API" },
@@ -533,10 +537,12 @@ const EN_CONTENT: PortfolioContent = {
     },
     projects: {
       kicker: "GitHub · SlavaKlkv",
-      title: "Featured Repositories",
+      title: "Projects you can explore",
+      showAll: "All projects",
+      showLess: "Show fewer projects",
       filterAria: "Filter projects",
       categories: {
-        all: "All",
+        all: "Featured",
         live: "Live Demo",
         fullstack: "Fullstack & UI",
         ai: "AI & Agents",
@@ -573,7 +579,7 @@ const EN_CONTENT: PortfolioContent = {
     availability: "Open to offers",
     english: "English B1–B2",
     summary:
-      "I build web applications and AI products end-to-end: from React and TypeScript interfaces to Python backend services (FastAPI, Django), Telegram Mini Apps, Electron, and reliable production deployments.",
+      "I turn complex ideas into clear products: design the interface, build the backend, and ship a service people can use.",
     metrics: [
       { value: "2× faster", label: "RAG pipeline speedup (16.9s → 8.1s)" },
       { value: "10+ systems", label: "web apps, Mini Apps, Electron, APIs" },

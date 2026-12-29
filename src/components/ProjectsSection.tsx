@@ -16,6 +16,7 @@ interface ProjectsSectionProps {
 
 export function ProjectsSection({ projects, ui }: ProjectsSectionProps) {
   const [category, setCategory] = useState<ProjectCategory>("all");
+  const [showAll, setShowAll] = useState(false);
 
   const categoryCounts = useMemo(
     () =>
@@ -31,12 +32,12 @@ export function ProjectsSection({ projects, ui }: ProjectsSectionProps) {
   );
 
   const visibleProjects = useMemo(() => {
-    if (category === "all") return projects;
+    if (category === "all") return showAll ? projects : projects.filter((project) => project.liveUrl);
     if (category === "live") {
       return projects.filter((project) => Boolean(project.liveUrl));
     }
     return projects.filter((project) => project.category === category);
-  }, [category, projects]);
+  }, [category, projects, showAll]);
 
   function handleTileMove(e: MouseEvent<HTMLElement>) {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -62,11 +63,11 @@ export function ProjectsSection({ projects, ui }: ProjectsSectionProps) {
                 type="button"
                 className="filter-btn"
                 aria-pressed={category === id}
-                onClick={() => setCategory(id)}
+                onClick={() => { setCategory(id); if (id !== "all") setShowAll(false); }}
               >
                 <span>{ui.categories[id]}</span>
                 <span className="filter-count" aria-hidden="true">
-                  {categoryCounts[id]}
+                  {id === "all" && !showAll ? visibleProjects.length : categoryCounts[id]}
                 </span>
               </button>
             ))}
@@ -87,6 +88,13 @@ export function ProjectsSection({ projects, ui }: ProjectsSectionProps) {
                 onMouseMove={handleTileMove}
               >
                 <div className="project-tile-glow" aria-hidden="true" />
+                {project.liveUrl ? (
+                  <div className={`project-scene project-scene--${project.id}`} aria-hidden="true">
+                    <div className="scene-window"><span /><span /><span /></div>
+                    <div className="scene-lines"><i /><i /><i /></div>
+                    <div className="scene-orb" />
+                  </div>
+                ) : null}
                 <div className="project-tile-content">
                   <div className="project-head">
                     <div className="project-title-wrap">
@@ -138,6 +146,12 @@ export function ProjectsSection({ projects, ui }: ProjectsSectionProps) {
             );
           })}
         </div>
+        {category === "all" ? (
+          <button type="button" className="projects-more" aria-expanded={showAll} onClick={() => setShowAll((value) => !value)}>
+            {showAll ? ui.showLess : `${ui.showAll} (${projects.length - visibleProjects.length})`}
+            <span aria-hidden="true">{showAll ? "↑" : "↓"}</span>
+          </button>
+        ) : null}
       </div>
     </section>
   );
