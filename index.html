@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru" data-theme="dark" data-theme-mode="system">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
+    <title>Вячеслав Куликов — Python Backend &amp; AI Engineer</title>
+    <meta
+      name="description"
+      content="Портфолио Вячеслава Куликова (SlavaKlkv): Python Backend &amp; AI Engineer — FastAPI, микросервисы, RAG, LLM, LangGraph, MCP и серверная инфраструктура."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      (function () {
+        var STORAGE_KEY = "slvklkv-theme-mode";
+        var mode = "system";
+        try {
+          var saved = localStorage.getItem(STORAGE_KEY);
+          if (saved === "dark" || saved === "light" || saved === "system") {
+            mode = saved;
+          }
+        } catch (e) {}
+        var resolved =
+          mode === "system"
+            ? window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches
+              ? "light"
+              : "dark"
+            : mode;
+        var root = document.documentElement;
+        root.setAttribute("data-theme-mode", mode);
+        root.setAttribute("data-theme", resolved);
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) meta.setAttribute("content", resolved);
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

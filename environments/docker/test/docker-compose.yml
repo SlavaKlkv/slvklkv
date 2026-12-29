@@ -1,0 +1,7 @@
+services:
+  web:
+    build:
+      target: test
+    restart: "no"
+    environment:
+      NODE_ENV: test

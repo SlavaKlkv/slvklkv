@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+dist/
+
+# Local environment secrets
+environments/**/.env
+.env
+.env.*
+!.env.example
+!environments/**/.env.example
+
+# Local AI / project rules & changelog
+COMMON_RULES.md
+PROJECT_SOURCES.md
+docs/changelog/
+.agents/
+
+# OS & editor
+.DS_Store
+.idea/
+.vscode/
+*.log

@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Run TEST environment checks
+        run: make test
+
+      - name: Build PROD Docker image
+        run: |
+          make env-init
+          docker compose --project-directory . --env-file environments/docker/prod/.env \
+            -f environments/docker/base/docker-compose.yml \
+            -f environments/docker/prod/docker-compose.yml build

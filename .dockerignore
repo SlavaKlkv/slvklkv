@@ -1,0 +1,11 @@
+node_modules
+dist
+.git
+.gitignore
+.agents
+COMMON_RULES.md
+PROJECT_SOURCES.md
+docs/changelog
+environments/**/.env
+*.log
+.DS_Store
