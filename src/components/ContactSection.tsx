@@ -1,12 +1,17 @@
 import { useState } from "react";
-import { PROFILE } from "../data/portfolio";
+import type { ProfileData, UiStrings } from "../data/portfolio";
 
-export function ContactSection() {
+interface ContactSectionProps {
+  profile: ProfileData;
+  ui: UiStrings["contact"];
+}
+
+export function ContactSection({ profile, ui }: ContactSectionProps) {
   const [copied, setCopied] = useState(false);
 
   async function handleCopyTelegram() {
     try {
-      await navigator.clipboard.writeText(PROFILE.telegramHandle);
+      await navigator.clipboard.writeText(profile.telegramHandle);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -19,18 +24,18 @@ export function ContactSection() {
       <div className="container">
         <div className="section-header">
           <div>
-            <p className="section-kicker">Образование и связь</p>
+            <p className="section-kicker">{ui.kicker}</p>
             <h2 id="contact-heading" className="section-title">
-              Контакты
+              {ui.title}
             </h2>
           </div>
         </div>
 
         <div className="two-col">
           <div className="card">
-            <h3 className="skill-title">Образование</h3>
+            <h3 className="skill-title">{ui.educationTitle}</h3>
             <ul className="edu-list">
-              {PROFILE.education.map((edu) => (
+              {profile.education.map((edu) => (
                 <li key={edu.title} className="edu-item">
                   <span>{edu.title}</span>
                   <span className="edu-year">{edu.year}</span>
@@ -40,20 +45,16 @@ export function ContactSection() {
           </div>
 
           <div className="card">
-            <h3 className="skill-title">Связаться напрямую</h3>
-            <p className="project-desc">
-              Рассматриваю full-time (удалённо / гибрид в Москве) и проектные
-              задачи по fullstack-разработке (React / TypeScript + Python /
-              FastAPI), веб-приложениям и AI-интеграциям.
-            </p>
+            <h3 className="skill-title">{ui.directTitle}</h3>
+            <p className="project-desc">{ui.directDesc}</p>
             <div className="contact-links">
               <a
                 className="btn btn-primary"
-                href={PROFILE.telegramUrl}
+                href={profile.telegramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Написать в Telegram
+                {ui.telegramCta}
               </a>
               <button
                 type="button"
@@ -61,11 +62,13 @@ export function ContactSection() {
                 onClick={handleCopyTelegram}
                 aria-live="polite"
               >
-                {copied ? "Скопировано ✓" : `Копировать ${PROFILE.telegramHandle}`}
+                {copied
+                  ? ui.copiedLabel
+                  : `${ui.copyPrefix} ${profile.telegramHandle}`}
               </button>
               <a
                 className="btn"
-                href={PROFILE.githubUrl}
+                href={profile.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -73,11 +76,11 @@ export function ContactSection() {
               </a>
               <a
                 className="btn"
-                href={PROFILE.resumeUrl}
+                href={profile.resumeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Резюме (PDF)
+                {ui.resumeCta}
               </a>
             </div>
           </div>

@@ -1,6 +1,11 @@
-import { EXPERIENCE } from "../data/portfolio";
+import type { ExperienceItem, UiStrings } from "../data/portfolio";
 
-export function ExperienceSection() {
+interface ExperienceSectionProps {
+  experience: ExperienceItem[];
+  ui: UiStrings["experience"];
+}
+
+export function ExperienceSection({ experience, ui }: ExperienceSectionProps) {
   return (
     <section
       id="experience"
@@ -10,15 +15,15 @@ export function ExperienceSection() {
       <div className="container">
         <div className="section-header">
           <div>
-            <p className="section-kicker">Коммерческий и проектный опыт</p>
+            <p className="section-kicker">{ui.kicker}</p>
             <h2 id="experience-heading" className="section-title">
-              Ключевые системы
+              {ui.title}
             </h2>
           </div>
         </div>
 
         <div className="exp-list">
-          {EXPERIENCE.map((item) => (
+          {experience.map((item) => (
             <article key={item.id} className="card">
               <div className="exp-top">
                 <h3 className="exp-title">{item.title}</h3>

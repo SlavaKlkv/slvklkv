@@ -1,55 +1,66 @@
 import { useMemo, useState } from "react";
-import { PROJECTS, type ProjectCategory } from "../data/portfolio";
+import type { ProjectCategory, ProjectItem, UiStrings } from "../data/portfolio";
 
-const CATEGORY_LABELS: { id: ProjectCategory; label: string }[] = [
-  { id: "all", label: "Все" },
-  { id: "live", label: "С демо" },
-  { id: "fullstack", label: "Fullstack и UI" },
-  { id: "ai", label: "AI и агенты" },
-  { id: "backend", label: "Backend" },
+const CATEGORY_ORDER: ProjectCategory[] = [
+  "all",
+  "live",
+  "fullstack",
+  "ai",
+  "backend",
 ];
 
-const CATEGORY_COUNTS: Record<ProjectCategory, number> = PROJECTS.reduce(
-  (acc, project) => {
-    acc[project.category] += 1;
-    if (project.liveUrl) acc.live += 1;
-    return acc;
-  },
-  { all: PROJECTS.length, live: 0, fullstack: 0, ai: 0, backend: 0 }
-);
+interface ProjectsSectionProps {
+  projects: ProjectItem[];
+  ui: UiStrings["projects"];
+}
 
-export function ProjectsSection() {
+export function ProjectsSection({ projects, ui }: ProjectsSectionProps) {
   const [category, setCategory] = useState<ProjectCategory>("all");
 
+  const categoryCounts = useMemo(
+    () =>
+      projects.reduce<Record<ProjectCategory, number>>(
+        (acc, project) => {
+          acc[project.category] += 1;
+          if (project.liveUrl) acc.live += 1;
+          return acc;
+        },
+        { all: projects.length, live: 0, fullstack: 0, ai: 0, backend: 0 }
+      ),
+    [projects]
+  );
+
   const visibleProjects = useMemo(() => {
-    if (category === "all") return PROJECTS;
-    if (category === "live") return PROJECTS.filter((project) => Boolean(project.liveUrl));
-    return PROJECTS.filter((project) => project.category === category);
-  }, [category]);
+    if (category === "all") return projects;
+    if (category === "live") {
+      return projects.filter((project) => Boolean(project.liveUrl));
+    }
+    return projects.filter((project) => project.category === category);
+  }, [category, projects]);
 
   return (
     <section id="projects" className="section" aria-labelledby="projects-heading">
       <div className="container">
         <div className="section-header">
           <div>
-            <p className="section-kicker">GitHub · SlavaKlkv</p>
+            <p className="section-kicker">{ui.kicker}</p>
             <h2 id="projects-heading" className="section-title">
-              Избранные репозитории
+              {ui.title}
             </h2>
           </div>
 
-          <div className="filter-bar" role="group" aria-label="Фильтр проектов">
-            {CATEGORY_LABELS.map((tab) => (
+          <div className="filter-bar" role="group" aria-label={ui.filterAria}>
+            {CATEGORY_ORDER.map((id) => (
               <button
-                key={tab.id}
+                key={id}
                 type="button"
                 className="filter-btn"
-                aria-pressed={category === tab.id}
-                onClick={() => setCategory(tab.id)}
+                aria-pressed={category === id}
+                onClick={() => setCategory(id)}
               >
-                <span>{tab.label}</span>
+                <span>{ui.categories[id]}</span>
                 <span className="filter-count" aria-hidden="true">
-                  {CATEGORY_COUNTS[tab.id]}
+                  {categoryCounts[id]}
                 </span>
               </button>
             ))}
@@ -57,7 +68,7 @@ export function ProjectsSection() {
         </div>
 
         <p className="sr-only" role="status" aria-live="polite">
-          Показано проектов: {visibleProjects.length}
+          {ui.shownCountPrefix} {visibleProjects.length}
         </p>
 
         <div className="projects-grid">
@@ -76,9 +87,9 @@ export function ProjectsSection() {
                         href={project.liveUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        aria-label={`Открыть демо ${project.name}`}
+                        aria-label={`${ui.liveAriaPrefix} ${project.name}`}
                       >
-                        Live
+                        {ui.liveLink}
                       </a>
                     ) : null}
                     <a
@@ -86,9 +97,9 @@ export function ProjectsSection() {
                       href={project.repoUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label={`Исходный код ${project.name} на GitHub`}
+                      aria-label={`${ui.codeAriaPrefix} ${project.name} ${ui.codeAriaSuffix}`}
                     >
-                      Code
+                      {ui.codeLink}
                     </a>
                   </div>
                 </div>

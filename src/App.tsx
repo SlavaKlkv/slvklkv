@@ -1,40 +1,56 @@
+import { useEffect, useState } from "react";
 import { ContactSection } from "./components/ContactSection";
 import { ExperienceSection } from "./components/ExperienceSection";
+import { LanguageSwitcher } from "./components/LanguageSwitcher";
 import { Logo } from "./components/Logo";
 import { ProjectsSection } from "./components/ProjectsSection";
 import { SkillsSection } from "./components/SkillsSection";
 import { ThemeSwitcher } from "./components/ThemeSwitcher";
-import { PROFILE } from "./data/portfolio";
+import { getPortfolio } from "./data/portfolio";
 import { useActiveSection } from "./hooks/useActiveSection";
+import {
+  applyDocumentLocale,
+  readInitialLocale,
+  saveLocale,
+  type Locale,
+} from "./i18n/locale";
 
-const NAV_ITEMS = [
-  { id: "experience", href: "#experience", label: "Опыт" },
-  { id: "projects", href: "#projects", label: "Проекты" },
-  { id: "skills", href: "#skills", label: "Навыки" },
-  { id: "contact", href: "#contact", label: "Контакты" },
-] as const;
-
-const SECTION_IDS = NAV_ITEMS.map((item) => item.id);
+const SECTION_IDS = ["experience", "projects", "skills", "contact"] as const;
 
 export function App() {
   const currentYear = new Date().getFullYear();
+  const [locale, setLocale] = useState<Locale>(readInitialLocale);
   const activeSection = useActiveSection(SECTION_IDS);
+
+  const { ui, profile, experience, projects, skills } = getPortfolio(locale);
+
+  useEffect(() => {
+    saveLocale(locale);
+    applyDocumentLocale(locale, ui.meta);
+  }, [locale, ui.meta]);
+
+  const navItems = [
+    { id: "experience", href: "#experience", label: ui.nav.experience },
+    { id: "projects", href: "#projects", label: ui.nav.projects },
+    { id: "skills", href: "#skills", label: ui.nav.skills },
+    { id: "contact", href: "#contact", label: ui.nav.contact },
+  ] as const;
 
   return (
     <div id="top" className="page">
       <a href="#main-content" className="skip-link">
-        Перейти к основному содержимому
+        {ui.skipToContent}
       </a>
 
       <header className="topbar">
         <div className="container topbar-inner">
-          <a href="#top" className="brand" aria-label="Наверх">
+          <a href="#top" className="brand" aria-label={ui.nav.toTopAria}>
             <Logo />
-            <span>{PROFILE.brand}</span>
+            <span>{profile.brand}</span>
           </a>
 
-          <nav className="nav" aria-label="Навигация по разделам">
-            {NAV_ITEMS.map((item) => (
+          <nav className="nav" aria-label={ui.nav.navAria}>
+            {navItems.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
@@ -46,13 +62,18 @@ export function App() {
           </nav>
 
           <div className="topbar-actions">
-            <ThemeSwitcher />
+            <LanguageSwitcher
+              locale={locale}
+              onChange={setLocale}
+              ariaLabel={ui.lang.groupAria}
+            />
+            <ThemeSwitcher labels={ui.theme} />
           </div>
         </div>
 
-        <nav className="mobile-nav" aria-label="Мобильная навигация по разделам">
+        <nav className="mobile-nav" aria-label={ui.nav.mobileNavAria}>
           <div className="container mobile-nav-inner">
-            {NAV_ITEMS.map((item) => (
+            {navItems.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
@@ -71,43 +92,43 @@ export function App() {
             <div className="hero-badge">
               <span className="hero-dot" aria-hidden="true" />
               <span>
-                {PROFILE.availability} · {PROFILE.location} · {PROFILE.english}
+                {profile.availability} · {profile.location} · {profile.english}
               </span>
             </div>
 
-            <h1 className="hero-title">{PROFILE.name}</h1>
-            <p className="hero-role">{PROFILE.role}</p>
-            <p className="hero-summary">{PROFILE.summary}</p>
+            <h1 className="hero-title">{profile.name}</h1>
+            <p className="hero-role">{profile.role}</p>
+            <p className="hero-summary">{profile.summary}</p>
 
             <div className="hero-cta">
               <a
                 className="btn btn-primary"
-                href={PROFILE.telegramUrl}
+                href={profile.telegramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Написать в Telegram
+                {ui.hero.telegramCta}
               </a>
               <a
                 className="btn"
-                href={PROFILE.resumeUrl}
+                href={profile.resumeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Резюме (PDF)
+                {ui.hero.resumeCta}
               </a>
               <a
                 className="btn"
-                href={PROFILE.githubUrl}
+                href={profile.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                GitHub
+                {ui.hero.githubCta}
               </a>
             </div>
 
             <div className="metrics-grid">
-              {PROFILE.metrics.map((item) => (
+              {profile.metrics.map((item) => (
                 <div key={item.value} className="metric-card">
                   <div className="metric-value">{item.value}</div>
                   <div className="metric-label">{item.label}</div>
@@ -117,19 +138,19 @@ export function App() {
           </div>
         </section>
 
-        <ExperienceSection />
-        <ProjectsSection />
-        <SkillsSection />
-        <ContactSection />
+        <ExperienceSection experience={experience} ui={ui.experience} />
+        <ProjectsSection projects={projects} ui={ui.projects} />
+        <SkillsSection skills={skills} ui={ui.skills} />
+        <ContactSection profile={profile} ui={ui.contact} />
       </main>
 
       <footer className="footer">
         <div className="container footer-inner">
           <span>
-            © {currentYear} {PROFILE.name}
+            © {currentYear} {profile.name}
           </span>
           <span>
-            {PROFILE.role} · {PROFILE.location}
+            {profile.role} · {profile.location}
           </span>
         </div>
       </footer>
