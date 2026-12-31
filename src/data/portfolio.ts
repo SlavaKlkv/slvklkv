@@ -135,9 +135,9 @@ const SHARED_LINKS = {
 const RU_CONTENT: PortfolioContent = {
   ui: {
     meta: {
-      title: "Вячеслав Куликов — FullStack Developer & AI Engineer",
+      title: "Вячеслав Куликов — FullStack-разработчик & AI-инженер",
       description:
-        "Портфолио Вячеслава Куликова (SlavaKlkv): FullStack Developer & AI Engineer — React, TypeScript, Python, FastAPI, LLM/RAG-системы, AI-агенты (LangGraph, MCP), Telegram Mini Apps, Electron и production-инфраструктура.",
+        "Портфолио Вячеслава Куликова (SlavaKlkv): FullStack-разработчик & AI-инженер — React, TypeScript, Python, FastAPI, LLM/RAG-системы, AI-агенты (LangGraph, MCP), Telegram Mini Apps, Electron и production-инфраструктура.",
     },
     skipToContent: "Перейти к основному содержимому",
     nav: {
@@ -206,8 +206,8 @@ const RU_CONTENT: PortfolioContent = {
   profile: {
     ...SHARED_LINKS,
     name: "Вячеслав Куликов",
-    role: "FullStack Developer & AI Engineer",
-    roleParts: ["FullStack Developer", "AI Engineer"],
+    role: "FullStack-разработчик & AI-инженер",
+    roleParts: ["FullStack-разработчик", "AI-инженер"],
     location: "Москва / Удалённо",
     english: "Английский B1–B2",
     summary:
