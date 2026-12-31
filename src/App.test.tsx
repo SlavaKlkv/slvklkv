@@ -1,5 +1,5 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
 import { getPortfolio, PROFILE, PROJECTS } from "./data/portfolio";
 
@@ -136,6 +136,40 @@ describe("Portfolio App", () => {
     ).toBeInTheDocument();
   });
 
+  it("renders email contact link and copies email to clipboard", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText },
+      configurable: true,
+    });
+
+    render(<App />);
+
+    const emailLink = screen.getByRole("link", { name: PROFILE.email });
+    expect(emailLink).toHaveAttribute("href", `mailto:${PROFILE.email}`);
+
+    const copyBtn = screen.getByRole("button", {
+      name: `Копировать ${PROFILE.email}`,
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "EN" }));
+    expect(screen.getByRole("link", { name: PROFILE.email })).toHaveAttribute(
+      "href",
+      `mailto:${PROFILE.email}`
+    );
+    expect(
+      screen.getByRole("button", { name: `Copy ${PROFILE.email}` })
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "RU" }));
+    fireEvent.click(copyBtn);
+
+    await waitFor(() => {
+      expect(writeText).toHaveBeenCalledWith(PROFILE.email);
+      expect(copyBtn).toHaveAttribute("aria-label", "Скопировано ✓");
+    });
+  });
+
   it("blurs buttons and links after pointer clicks", () => {
     render(<App />);
 
@@ -149,6 +183,8 @@ describe("Portfolio App", () => {
       ...allFilterAndMore,
       screen.getAllByRole("button", { name: /Показать ещё/i })[0],
       screen.getByRole("button", { name: /Копировать @/i }),
+      screen.getByRole("button", { name: `Копировать ${PROFILE.email}` }),
+      screen.getByRole("link", { name: PROFILE.email }),
     ];
 
     for (const control of controls) {

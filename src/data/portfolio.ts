@@ -19,6 +19,7 @@ export interface ProfileData {
   githubUrl: string;
   telegramUrl: string;
   telegramHandle: string;
+  email: string;
   metrics: MetricItem[];
 }
 
@@ -128,6 +129,7 @@ const SHARED_LINKS = {
   githubUrl: "https://github.com/SlavaKlkv",
   telegramUrl: "https://t.me/knvJzx",
   telegramHandle: "@knvJzx",
+  email: "slava_kulikov@outlook.com",
 } as const;
 
 const RU_CONTENT: PortfolioContent = {
