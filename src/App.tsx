@@ -9,6 +9,7 @@ import { TechMarquee } from "./components/TechMarquee";
 import { ThemeSwitcher } from "./components/ThemeSwitcher";
 import { getPortfolio } from "./data/portfolio";
 import { useActiveSection } from "./hooks/useActiveSection";
+import { useBlurOnInteraction } from "./hooks/useBlurOnInteraction";
 import { useScrollProgress } from "./hooks/useScrollProgress";
 import {
   applyDocumentLocale,
@@ -24,6 +25,7 @@ export function App() {
   const [locale, setLocale] = useState<Locale>(readInitialLocale);
   const activeSection = useActiveSection(SECTION_IDS);
   const scrollProgress = useScrollProgress();
+  useBlurOnInteraction();
 
   const { ui, profile, experience, projects, skills } = getPortfolio(locale);
 

@@ -135,4 +135,84 @@ describe("Portfolio App", () => {
       screen.getByRole("heading", { level: 1, name: en.profile.name })
     ).toBeInTheDocument();
   });
+
+  it("blurs buttons and links after pointer clicks", () => {
+    render(<App />);
+
+    const allFilterAndMore = screen.getAllByRole("button", {
+      name: /Все проекты/i,
+    });
+    const controls: HTMLElement[] = [
+      screen.getByRole("button", { name: "EN" }),
+      screen.getByRole("button", { name: "RU" }),
+      screen.getByRole("button", { name: "Светлая тема" }),
+      ...allFilterAndMore,
+      screen.getAllByRole("button", { name: /Показать ещё/i })[0],
+      screen.getByRole("button", { name: /Копировать @/i }),
+    ];
+
+    for (const control of controls) {
+      control.focus();
+      expect(control).toHaveFocus();
+      fireEvent.click(control, { detail: 1 });
+      expect(control).not.toHaveFocus();
+    }
+
+    const navLink = screen
+      .getAllByRole("link", { name: /Проекты/i })
+      .find((link) => link.closest("nav.nav"));
+    expect(navLink).toBeDefined();
+    navLink!.focus();
+    expect(navLink!).toHaveFocus();
+    fireEvent.click(navLink!, { detail: 1 });
+    expect(navLink!).not.toHaveFocus();
+
+    const heroCta = screen.getAllByRole("link", { name: /Написать в Telegram/i })[0];
+    heroCta.focus();
+    expect(heroCta).toHaveFocus();
+    fireEvent.click(heroCta, { detail: 1 });
+    expect(heroCta).not.toHaveFocus();
+  });
+
+  it("keeps focus on keyboard activation", () => {
+    render(<App />);
+
+    const enBtn = screen.getByRole("button", { name: "EN" });
+    enBtn.focus();
+    expect(enBtn).toHaveFocus();
+
+    fireEvent.click(enBtn, { detail: 0 });
+    expect(enBtn).toHaveAttribute("aria-pressed", "true");
+    expect(enBtn).toHaveFocus();
+  });
+
+  it("blurs focused control on outside pointer down, drag release outside, and Escape", () => {
+    render(<App />);
+
+    const ruBtn = screen.getByRole("button", { name: "RU" });
+    const heading = screen.getByRole("heading", { level: 1, name: PROFILE.name });
+
+    // Клик вне сфокусированного элемента
+    ruBtn.focus();
+    expect(ruBtn).toHaveFocus();
+    fireEvent.mouseDown(heading, { button: 0 });
+    expect(ruBtn).not.toHaveFocus();
+
+    // Нажатие на кнопку и отпускание за её пределами
+    ruBtn.focus();
+    expect(ruBtn).toHaveFocus();
+    fireEvent.mouseDown(ruBtn, { button: 0 });
+    fireEvent.mouseUp(document.body, { button: 0 });
+    expect(ruBtn).not.toHaveFocus();
+
+    // Нажатие Escape
+    const navLink = screen
+      .getAllByRole("link", { name: /Опыт/i })
+      .find((link) => link.closest("nav.nav"));
+    expect(navLink).toBeDefined();
+    navLink!.focus();
+    expect(navLink!).toHaveFocus();
+    fireEvent.keyDown(navLink!, { key: "Escape" });
+    expect(navLink!).not.toHaveFocus();
+  });
 });
