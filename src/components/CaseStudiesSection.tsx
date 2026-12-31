@@ -75,7 +75,7 @@ export function CaseStudiesSection({
     >
       <div className="cases-sticky-stage">
         <div className="container">
-          <div className="section-header cases-header">
+          <div className="section-header cases-header" data-reveal="up">
             <div>
               <p className="section-kicker">{ui.kicker}</p>
               <h2 id="cases-heading" className="section-title">
@@ -102,7 +102,11 @@ export function CaseStudiesSection({
             </div>
           </div>
 
-          <div className="cases-progress-rail" aria-hidden="true">
+          <div
+            className="cases-progress-rail"
+            data-reveal="line"
+            aria-hidden="true"
+          >
             <div
               className="cases-progress-fill"
               style={{
@@ -114,7 +118,8 @@ export function CaseStudiesSection({
             />
           </div>
 
-          {activeCase ? (
+          <div data-reveal="scale">
+            {activeCase ? (
             <article
               key={activeCase.id}
               className="case-showcase"
@@ -197,9 +202,10 @@ export function CaseStudiesSection({
                 </div>
               </div>
             </article>
-          ) : null}
+            ) : null}
+          </div>
 
-          <div className="cases-footer">
+          <div className="cases-footer" data-reveal="fade">
             <a
               className="cases-more-link"
               href={githubUrl}

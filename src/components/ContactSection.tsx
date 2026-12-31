@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import type { ProfileData, UiStrings } from "../data/portfolio";
 
 type CopiedTarget = "telegram" | "email" | null;
@@ -48,14 +48,31 @@ export function ContactSection({ profile, ui }: ContactSectionProps) {
     <section id="contact" className="section" aria-labelledby="contact-heading">
       <div className="container">
         <div className="contact-stage">
-          <p className="section-kicker">{ui.kicker}</p>
-          <h2 id="contact-heading" className="contact-headline">
+          <p className="section-kicker" data-reveal="up">
+            {ui.kicker}
+          </p>
+          <h2
+            id="contact-heading"
+            className="contact-headline"
+            data-reveal="up"
+            style={{ "--reveal-delay": "70ms" } as CSSProperties}
+          >
             {ui.directTitle}
           </h2>
-          <p className="contact-desc">{ui.directDesc}</p>
+          <p
+            className="contact-desc"
+            data-reveal="up"
+            style={{ "--reveal-delay": "140ms" } as CSSProperties}
+          >
+            {ui.directDesc}
+          </p>
 
           <div className="contact-links">
-            <div className="contact-links-row">
+            <div
+              className="contact-links-row"
+              data-reveal="up"
+              style={{ "--reveal-delay": "210ms" } as CSSProperties}
+            >
               <a
                 className="btn btn-primary btn-shimmer"
                 href={profile.telegramUrl}
@@ -78,7 +95,11 @@ export function ContactSection({ profile, ui }: ContactSectionProps) {
                   : `${ui.copyPrefix} ${profile.telegramHandle}`}
               </button>
             </div>
-            <div className="contact-links-row">
+            <div
+              className="contact-links-row"
+              data-reveal="up"
+              style={{ "--reveal-delay": "280ms" } as CSSProperties}
+            >
               <div className="btn-group">
                 <a className="btn-group-main" href={`mailto:${profile.email}`}>
                   {profile.email}

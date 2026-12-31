@@ -229,6 +229,8 @@ export function TechMarquee({ cases, ariaLabel }: TechMarqueeProps) {
           <div
             key={rowIdx}
             className={`marquee-row ${rowIdx % 2 === 1 ? "marquee-row--reverse" : ""}`}
+            data-reveal="up"
+            style={{ "--reveal-delay": `${rowIdx * 90}ms` } as CSSProperties}
           >
             <div className="marquee-track">
               {items.map((tech) => renderBadge(tech, "a"))}
