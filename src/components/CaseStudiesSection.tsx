@@ -260,7 +260,7 @@ export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseSt
         buttons[nextIdx]?.focus();
       } else if (event.key === "Escape" && activeId) {
         event.preventDefault();
-        setActiveId(null);
+        closeDetails(activeId);
       } else if (event.key === "Enter" && hoveredId && !activeId &&
         (event.target === document.body || event.target === document.documentElement)) {
         event.preventDefault();
@@ -273,7 +273,10 @@ export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseSt
 
   function closeDetails(id: string) {
     setActiveId(null);
-    triggerRefs.current.get(id)?.focus({ preventScroll: true });
+    triggerRefs.current.get(id)?.blur();
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
   }
 
   function selectCategory(next: CaseCategory | "all") {
