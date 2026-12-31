@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
   <style>
     .chevron { stroke: #f3f4f6; }
-    .spark { fill: #d7ff5f; }
+    .spark { fill: #e5e7eb; }
     @media (prefers-color-scheme: light) {
-      .chevron { stroke: #16181a; }
-      .spark { fill: #3f5a08; }
+      .chevron { stroke: #141618; }
+      .spark { fill: #141618; }
     }
   </style>
   <path class="chevron" d="M5.5 10.5L14.5 18L5.5 25.5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
