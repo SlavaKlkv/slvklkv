@@ -688,8 +688,6 @@ main:focus {
 /* Tech Marquee */
 .marquee-section {
   padding: 1.5rem 0;
-  border-top: 1px solid var(--line-soft);
-  border-bottom: 1px solid var(--line-soft);
   overflow: hidden;
   mask-image: linear-gradient(
     90deg,
