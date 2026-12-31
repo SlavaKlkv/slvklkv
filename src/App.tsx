@@ -11,6 +11,7 @@ import { getPortfolio } from "./data/portfolio";
 import { useActiveSection } from "./hooks/useActiveSection";
 import { useBlurOnInteraction } from "./hooks/useBlurOnInteraction";
 import { useScrollProgress } from "./hooks/useScrollProgress";
+import { useScrollReveal } from "./hooks/useScrollReveal";
 import {
   applyDocumentLocale,
   readInitialLocale,
@@ -26,6 +27,7 @@ export function App() {
   const activeSection = useActiveSection(SECTION_IDS);
   const scrollProgress = useScrollProgress();
   useBlurOnInteraction();
+  useScrollReveal();
 
   const { ui, profile, caseStudies, capabilities } = getPortfolio(locale);
 
@@ -195,7 +197,7 @@ export function App() {
       </main>
 
       <footer className="footer">
-        <div className="container footer-inner">
+        <div className="container footer-inner" data-reveal="fade">
           <span>{profile.name}</span>
           <span>{profile.role}</span>
         </div>

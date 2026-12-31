@@ -49,7 +49,7 @@ export function CaseStudiesSection({
       aria-labelledby="cases-heading"
     >
       <div className="container">
-        <div className="section-header cases-header">
+        <div className="section-header cases-header" data-reveal="up">
           <div>
             <p className="section-kicker">{ui.kicker}</p>
             <h2 id="cases-heading" className="section-title">
@@ -76,24 +76,29 @@ export function CaseStudiesSection({
             const actionLabel = item.liveLabel ?? ui.liveLink;
 
             return (
-              <article
+              <div
                 key={item.id}
-                className={`case-card case-card--${item.id} ${
-                  isExpanded ? "is-expanded" : ""
-                } ${isPinned ? "is-pinned" : ""}`}
-                style={
-                  {
-                    "--card-tilt": transform.tilt,
-                    "--card-offset-y": transform.offsetY,
-                  } as CSSProperties
-                }
-                aria-expanded={isExpanded}
-                onMouseEnter={() => setHoveredId(item.id)}
-                onMouseLeave={() =>
-                  setHoveredId((prev) => (prev === item.id ? null : prev))
-                }
-                onClick={() => handleCardClick(item.id)}
+                className="case-card-slot"
+                data-reveal="scale"
+                style={{ "--reveal-delay": `${idx * 80}ms` } as CSSProperties}
               >
+                <article
+                  className={`case-card case-card--${item.id} ${
+                    isExpanded ? "is-expanded" : ""
+                  } ${isPinned ? "is-pinned" : ""}`}
+                  style={
+                    {
+                      "--card-tilt": transform.tilt,
+                      "--card-offset-y": transform.offsetY,
+                    } as CSSProperties
+                  }
+                  aria-expanded={isExpanded}
+                  onMouseEnter={() => setHoveredId(item.id)}
+                  onMouseLeave={() =>
+                    setHoveredId((prev) => (prev === item.id ? null : prev))
+                  }
+                  onClick={() => handleCardClick(item.id)}
+                >
                 <div className="case-card-top">
                   <div className="case-card-heading">
                     <span className="case-counter" aria-hidden="true">
@@ -160,7 +165,8 @@ export function CaseStudiesSection({
                     <TechBadge key={tech} tech={tech} compact />
                   ))}
                 </div>
-              </article>
+                </article>
+              </div>
             );
           })}
         </div>
