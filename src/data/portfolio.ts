@@ -158,7 +158,7 @@ const RU_CONTENT: PortfolioContent = {
     },
     hero: {
       telegramCta: "Написать в Telegram",
-      resumeCta: "Резюме (PDF)",
+      resumeCta: "Резюме",
       githubCta: "GitHub",
     },
     experience: {
@@ -198,7 +198,7 @@ const RU_CONTENT: PortfolioContent = {
       telegramCta: "Написать в Telegram",
       copyPrefix: "Копировать",
       copiedLabel: "Скопировано ✓",
-      resumeCta: "Резюме (PDF)",
+      resumeCta: "Резюме",
     },
   },
   profile: {
@@ -528,7 +528,7 @@ const EN_CONTENT: PortfolioContent = {
     },
     hero: {
       telegramCta: "Message on Telegram",
-      resumeCta: "Resume (PDF)",
+      resumeCta: "Resume",
       githubCta: "GitHub",
     },
     experience: {
@@ -568,7 +568,7 @@ const EN_CONTENT: PortfolioContent = {
       telegramCta: "Message on Telegram",
       copyPrefix: "Copy",
       copiedLabel: "Copied ✓",
-      resumeCta: "Resume (PDF)",
+      resumeCta: "Resume",
     },
   },
   profile: {

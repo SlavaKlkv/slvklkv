@@ -19,7 +19,8 @@ describe("Portfolio App", () => {
     ).toBeInTheDocument();
     expect(screen.getByText(PROFILE.role)).toBeInTheDocument();
 
-    const resumeLinks = screen.getAllByRole("link", { name: /резюме/i });
+    const resumeLinks = screen.getAllByRole("link", { name: "Резюме" });
+    expect(resumeLinks).toHaveLength(2);
     expect(resumeLinks[0]).toHaveAttribute("href", PROFILE.resumeUrl);
     expect(screen.queryByText(/Образование/i)).not.toBeInTheDocument();
     expect(
@@ -92,8 +93,9 @@ describe("Portfolio App", () => {
       screen.getByRole("heading", { level: 1, name: en.profile.name })
     ).toBeInTheDocument();
     const enResumeLinks = screen.getAllByRole("link", {
-      name: en.ui.hero.resumeCta,
+      name: "Resume",
     });
+    expect(enResumeLinks).toHaveLength(2);
     expect(enResumeLinks[0]).toHaveAttribute("href", en.profile.resumeUrl);
     expect(
       screen.getByRole("button", { name: en.ui.theme.light })
