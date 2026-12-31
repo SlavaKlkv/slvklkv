@@ -108,6 +108,8 @@ export interface UiStrings {
     categories: Record<CaseCategory | "all", string>;
     showDetails: string;
     hideDetails: string;
+    pinDetails: string;
+    unpinDetails: string;
     problemLabel: string;
     solutionLabel: string;
     outcomeLabel: string;
@@ -191,11 +193,13 @@ const RU_CONTENT: PortfolioContent = {
       title: "Кейсы",
       filterAria: "Фильтр проектов",
       categories: {
-        all: "Все", backend: "Бэк", frontend: "Фронт", ai: "AI", web: "Веб",
-        desktop: "Десктоп", telegram: "ТГ", automation: "Автоматизация",
+        all: "Все", backend: "Бэкенд", frontend: "Фронтенд", ai: "Искусственный интеллект", web: "Веб-приложение",
+        desktop: "Десктопное приложение", telegram: "Telegram", automation: "Автоматизация",
       },
       showDetails: "Подробнее",
       hideDetails: "Свернуть",
+      pinDetails: "Закрепить",
+      unpinDetails: "Открепить",
       problemLabel: "Задача",
       solutionLabel: "Решение",
       outcomeLabel: "Результат",
@@ -434,6 +438,8 @@ const EN_CONTENT: PortfolioContent = {
       },
       showDetails: "Details",
       hideDetails: "Close",
+      pinDetails: "Pin",
+      unpinDetails: "Unpin",
       problemLabel: "Problem",
       solutionLabel: "Solution",
       outcomeLabel: "Outcome",

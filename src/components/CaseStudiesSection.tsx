@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import type { CaseCategory, CaseStudyItem, UiStrings } from "../data/portfolio";
 import type { Locale } from "../i18n/locale";
 import { CasePreview } from "./CasePreviews";
@@ -15,33 +15,77 @@ const CATEGORIES: readonly (CaseCategory | "all")[] = [
   "all", "backend", "frontend", "ai", "web", "desktop", "telegram", "automation",
 ];
 
+function CaseDetails({
+  item,
+  locale,
+  ui,
+  pinned,
+  onTogglePin,
+  onClose,
+}: {
+  item: CaseStudyItem;
+  locale: Locale;
+  ui: UiStrings["cases"];
+  pinned: boolean;
+  onTogglePin: () => void;
+  onClose: () => void;
+}) {
+  return (
+    <article className="case-detail" aria-label={item.name}>
+      <div className="case-detail-header">
+        <div>
+          <h3 className="case-detail-title">{item.name}</h3>
+          <p className="case-tagline">{item.tagline}</p>
+        </div>
+        <div className="project-links">
+          {item.liveUrl ? (
+            <a className="project-link" href={item.liveUrl} target="_blank" rel="noopener noreferrer">
+              {item.liveLabel ?? ui.liveLink}
+            </a>
+          ) : null}
+          <a className="project-link" href={item.repoUrl} target="_blank" rel="noopener noreferrer">{ui.codeLink}</a>
+          <button type="button" className="project-link case-detail-pin" aria-pressed={pinned} onClick={onTogglePin}>
+            {pinned ? ui.unpinDetails : ui.pinDetails}
+          </button>
+          <button type="button" className="project-link case-detail-close" onClick={onClose} aria-label={ui.hideDetails}>×</button>
+        </div>
+      </div>
+      <div className="case-card-grid">
+        <div className="case-card-preview"><CasePreview caseId={item.id} locale={locale} /></div>
+        <dl className="case-breakdown">
+          <div className="case-row"><dt>{ui.problemLabel}</dt><dd>{item.problem}</dd></div>
+          <div className="case-row"><dt>{ui.solutionLabel}</dt><dd>{item.solution}</dd></div>
+          <div className="case-row"><dt>{ui.outcomeLabel}</dt><dd>{item.outcome}</dd></div>
+        </dl>
+      </div>
+      <div className="case-card-stack">{item.stack.map((tech) => <TechBadge key={tech} tech={tech} compact />)}</div>
+    </article>
+  );
+}
+
 export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseStudiesSectionProps) {
   const [category, setCategory] = useState<CaseCategory | "all">("all");
   const [pinnedId, setPinnedId] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const detailRef = useRef<HTMLElement>(null);
+  const [dismissedId, setDismissedId] = useState<string | null>(null);
   const visibleCases = cases.filter((item) => category === "all" || item.categories.includes(category));
-  const activeCase = visibleCases.find((item) => item.id === (pinnedId ?? hoveredId));
+  const activeId = pinnedId ?? (hoveredId === dismissedId ? null : hoveredId);
 
-  useEffect(() => {
-    if (!pinnedId) return;
-    const frame = requestAnimationFrame(() => {
-      detailRef.current?.scrollIntoView({
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-        block: "start",
-      });
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [pinnedId]);
+  function closeDetails(id: string) {
+    setPinnedId(null);
+    setHoveredId(null);
+    setDismissedId(id);
+  }
 
   function selectCategory(next: CaseCategory | "all") {
     setCategory(next);
     setPinnedId(null);
     setHoveredId(null);
+    setDismissedId(null);
   }
 
   return (
-    <section id="cases" className="section cases-section" aria-labelledby="cases-heading" onMouseLeave={() => setHoveredId(null)}>
+    <section id="cases" className="section cases-section" aria-labelledby="cases-heading">
       <div className="container">
         <div className="section-header cases-header" data-reveal="up">
           <div>
@@ -55,7 +99,7 @@ export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseSt
 
         <div className="case-filters" role="group" aria-label={ui.filterAria}>
           {CATEGORIES.map((tag) => (
-            <button key={tag} type="button" className="case-filter" aria-pressed={category === tag} onClick={() => selectCategory(tag)}>
+            <button key={tag} type="button" className="case-filter" data-category={tag} aria-pressed={category === tag} onClick={() => selectCategory(tag)}>
               {ui.categories[tag]}
             </button>
           ))}
@@ -63,56 +107,45 @@ export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseSt
 
         <div className="cases-deck">
           {visibleCases.map((item) => {
-            const isActive = activeCase?.id === item.id;
+            const isActive = activeId === item.id;
             const isPinned = pinnedId === item.id;
             return (
-              <button
+              <div
                 key={item.id}
-                type="button"
-                className={`case-card${isActive ? " is-active" : ""}`}
-                aria-expanded={isActive}
-                aria-controls="case-detail"
+                className={`case-card-slot${isActive ? " is-active" : ""}`}
                 onMouseEnter={() => setHoveredId(item.id)}
-                onFocus={() => setHoveredId(item.id)}
-                onClick={() => setPinnedId((previous) => previous === item.id ? null : item.id)}
+                onMouseLeave={() => { setHoveredId(null); setDismissedId(null); }}
+                onBlur={(event) => {
+                  if (!event.currentTarget.contains(event.relatedTarget)) setHoveredId(null);
+                }}
               >
-                <div className="case-card-heading">
+                <button
+                  type="button"
+                  className="case-card"
+                  aria-expanded={isActive}
+                  onFocus={() => setHoveredId(item.id)}
+                  onClick={() => { setDismissedId(null); setPinnedId((previous) => previous === item.id ? null : item.id); }}
+                >
                   <h3 className="case-title">{item.name}</h3>
-                </div>
-                <p className="case-tagline">{item.tagline}</p>
-                <div className="case-category-list">
-                  {item.categories.map((tag) => <span className="case-category" key={tag}>{ui.categories[tag]}</span>)}
-                </div>
-                <span className="case-card-action">{isPinned ? ui.hideDetails : ui.showDetails}<span aria-hidden="true">↗</span></span>
-              </button>
+                  <p className="case-tagline">{item.tagline}</p>
+                  <div className="case-category-list">
+                    {item.categories.map((tag) => <span className="case-category" data-category={tag} key={tag}>{ui.categories[tag]}</span>)}
+                  </div>
+                </button>
+                {isActive ? (
+                  <CaseDetails
+                    item={item}
+                    locale={locale}
+                    ui={ui}
+                    pinned={isPinned}
+                    onTogglePin={() => setPinnedId((previous) => previous === item.id ? null : item.id)}
+                    onClose={() => closeDetails(item.id)}
+                  />
+                ) : null}
+              </div>
             );
           })}
         </div>
-
-        {activeCase ? (
-          <article id="case-detail" ref={detailRef} className="case-detail" aria-live="polite">
-            <div className="case-detail-header">
-              <div>
-                <h3 className="case-detail-title">{activeCase.name}</h3>
-                <p className="case-tagline">{activeCase.tagline}</p>
-              </div>
-              <div className="project-links">
-                {activeCase.liveUrl ? <a className="project-link" href={activeCase.liveUrl} target="_blank" rel="noopener noreferrer">{activeCase.liveLabel ?? ui.liveLink}</a> : null}
-                <a className="project-link" href={activeCase.repoUrl} target="_blank" rel="noopener noreferrer">{ui.codeLink}</a>
-                <button type="button" className="project-link case-detail-close" onClick={() => { setPinnedId(null); setHoveredId(null); }}>{ui.hideDetails}</button>
-              </div>
-            </div>
-            <div className="case-card-grid">
-              <div className="case-card-preview"><CasePreview caseId={activeCase.id} locale={locale} /></div>
-              <dl className="case-breakdown">
-                <div className="case-row"><dt>{ui.problemLabel}</dt><dd>{activeCase.problem}</dd></div>
-                <div className="case-row"><dt>{ui.solutionLabel}</dt><dd>{activeCase.solution}</dd></div>
-                <div className="case-row"><dt>{ui.outcomeLabel}</dt><dd>{activeCase.outcome}</dd></div>
-              </dl>
-            </div>
-            <div className="case-card-stack">{activeCase.stack.map((tech) => <TechBadge key={tech} tech={tech} compact />)}</div>
-          </article>
-        ) : null}
       </div>
     </section>
   );
