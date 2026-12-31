@@ -43,21 +43,25 @@ export function CapabilitiesSection({
 
               <p className="capability-desc">{item.description}</p>
 
-              <div className="capability-proof">
-                <span className="capability-proof-label">{ui.proofPrefix}</span>{" "}
-                {item.proofUrl ? (
-                  <a
-                    href={item.proofUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="capability-proof-link"
-                  >
-                    {item.proofLabel} ↗
-                  </a>
-                ) : (
-                  <span>{item.proofLabel}</span>
-                )}
-              </div>
+              {item.proofLabel && (
+                <div className="capability-proof">
+                  <span className="capability-proof-label">
+                    {ui.proofPrefix}
+                  </span>{" "}
+                  {item.proofUrl ? (
+                    <a
+                      href={item.proofUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="capability-proof-link"
+                    >
+                      {item.proofLabel} ↗
+                    </a>
+                  ) : (
+                    <span>{item.proofLabel}</span>
+                  )}
+                </div>
+              )}
 
               <div className="chips">
                 {item.stack.map((tech) => (
