@@ -177,13 +177,13 @@ const RU_CONTENT: PortfolioContent = {
       paletteHint: "Быстрая навигация",
     },
     cases: {
-      kicker: "Продукты в проде",
-      title: "Кейсы, которые можно открыть",
+      kicker: "Избранные проекты",
+      title: "Кейсы, которые можно посмотреть",
       problemLabel: "Задача",
       solutionLabel: "Решение",
       outcomeLabel: "Результат",
-      liveLink: "Live",
-      liveAriaPrefix: "Открыть демо",
+      liveLink: "Открыть",
+      liveAriaPrefix: "Открыть",
       codeLink: "Code",
       codeAriaPrefix: "Исходный код",
       codeAriaSuffix: "на GitHub",
@@ -210,12 +210,12 @@ const RU_CONTENT: PortfolioContent = {
       triggerLabel: "⌘K",
       triggerAria: "Открыть командную палитру (Cmd+K)",
       dialogAria: "Командная палитра",
-      placeholder: "Перейти к разделу, открыть демо или сменить тему...",
+      placeholder: "Перейти к разделу, открыть проект или сменить тему...",
       empty: "Ничего не найдено",
       closeHint: "Esc — закрыть",
       groups: {
         navigation: "Навигация",
-        demos: "Живые демо",
+        demos: "Проекты",
         links: "Ссылки и контакты",
         preferences: "Интерфейс",
       },
@@ -243,24 +243,10 @@ const RU_CONTENT: PortfolioContent = {
     metrics: [
       { value: "2× быстрее", label: "ускорение RAG-пайплайна (16.9s → 8.1s)" },
       { value: "End-to-End", label: "от UI и API до Docker и VPS в проде" },
-      { value: "3 live-демо", label: "работающие продукты с открытым кодом" },
+      { value: "Open Source", label: "проекты, которые можно открыть и изучить" },
     ],
   },
   caseStudies: [
-    {
-      id: "marketplace-autolisting",
-      name: "MP Autolisting",
-      tagline: "Telegram Mini App для маркетплейсов",
-      problem:
-        "Продавцы тратят часы на ручной перенос описаний, фото и характеристик товаров из переписок в карточки маркетплейсов.",
-      solution:
-        "Собрал Telegram Mini App на React/TypeScript и backend на FastAPI с асинхронным LLM-пайплайном, валидацией схем и предпросмотром карточки.",
-      outcome:
-        "Работающий production-сервис на собственном домене: создание готовой карточки из сообщения и файлов за секунды.",
-      stack: ["Telegram Mini App", "React", "TypeScript", "FastAPI", "LLM", "Docker"],
-      repoUrl: "https://github.com/SlavaKlkv/marketplace-autolisting",
-      liveUrl: "https://mp-autolisting.slvklkv.com",
-    },
     {
       id: "photo-metadata-ai",
       name: "Photo Metadata AI",
@@ -305,8 +291,8 @@ const RU_CONTENT: PortfolioContent = {
       title: "Fullstack-продукты и Telegram Mini Apps",
       description:
         "Собираю веб-приложения и Mini Apps под ключ: от чистого адаптивного интерфейса на React и TypeScript до типизированного API, базы данных и деплоя.",
-      proofLabel: "MP Autolisting · Live",
-      proofUrl: "https://mp-autolisting.slvklkv.com",
+      proofLabel: "MP Autolisting · GitHub",
+      proofUrl: "https://github.com/SlavaKlkv/marketplace-autolisting",
       stack: ["React", "TypeScript", "FastAPI", "PostgreSQL", "Telegram"],
     },
     {
@@ -314,7 +300,7 @@ const RU_CONTENT: PortfolioContent = {
       title: "Десктоп и мультимодальные пайплайны",
       description:
         "Разрабатываю кроссплатформенные клиенты на Electron и пакетную обработку медиафайлов с локальным inference, профилями нагрузки и fallback между моделями.",
-      proofLabel: "Photo Metadata AI · Live",
+      proofLabel: "Photo Metadata AI · Обзор",
       proofUrl: "https://slavaklkv.github.io/photo_metadata_ai/landing/",
       stack: ["Electron", "React", "Python", "Multimodal AI", "vLLM"],
     },
@@ -362,13 +348,13 @@ const EN_CONTENT: PortfolioContent = {
       paletteHint: "Quick navigation",
     },
     cases: {
-      kicker: "Products in Production",
-      title: "Cases you can open",
+      kicker: "Selected Projects",
+      title: "Cases you can explore",
       problemLabel: "Problem",
       solutionLabel: "Solution",
       outcomeLabel: "Outcome",
-      liveLink: "Live",
-      liveAriaPrefix: "Open live demo of",
+      liveLink: "Open",
+      liveAriaPrefix: "Open",
       codeLink: "Code",
       codeAriaPrefix: "Source code of",
       codeAriaSuffix: "on GitHub",
@@ -395,12 +381,12 @@ const EN_CONTENT: PortfolioContent = {
       triggerLabel: "⌘K",
       triggerAria: "Open command palette (Cmd+K)",
       dialogAria: "Command palette",
-      placeholder: "Jump to a section, open a live demo, or switch theme...",
+      placeholder: "Jump to a section, open a project, or switch theme...",
       empty: "No matching commands",
       closeHint: "Esc to close",
       groups: {
         navigation: "Navigation",
-        demos: "Live Demos",
+        demos: "Projects",
         links: "Links & Contact",
         preferences: "Preferences",
       },
@@ -428,24 +414,10 @@ const EN_CONTENT: PortfolioContent = {
     metrics: [
       { value: "2× faster", label: "RAG pipeline speedup (16.9s → 8.1s)" },
       { value: "End-to-End", label: "from UI & API to Docker & VPS in prod" },
-      { value: "3 live demos", label: "working open-source products" },
+      { value: "Open Source", label: "projects you can open and explore" },
     ],
   },
   caseStudies: [
-    {
-      id: "marketplace-autolisting",
-      name: "MP Autolisting",
-      tagline: "Telegram Mini App for marketplaces",
-      problem:
-        "Sellers spend hours manually copying product descriptions, photos, and attributes from chat threads into marketplace listings.",
-      solution:
-        "Built a React/TypeScript Telegram Mini App and a FastAPI backend with an async LLM extraction pipeline, schema validation, and card preview.",
-      outcome:
-        "A live production service on a custom domain that turns raw messages and files into ready-to-publish listings in seconds.",
-      stack: ["Telegram Mini App", "React", "TypeScript", "FastAPI", "LLM", "Docker"],
-      repoUrl: "https://github.com/SlavaKlkv/marketplace-autolisting",
-      liveUrl: "https://mp-autolisting.slvklkv.com",
-    },
     {
       id: "photo-metadata-ai",
       name: "Photo Metadata AI",
@@ -490,8 +462,8 @@ const EN_CONTENT: PortfolioContent = {
       title: "Fullstack Products & Telegram Mini Apps",
       description:
         "End-to-end web apps and Mini Apps: from clean responsive React/TypeScript interfaces to typed APIs, databases, and production deployment.",
-      proofLabel: "MP Autolisting · Live",
-      proofUrl: "https://mp-autolisting.slvklkv.com",
+      proofLabel: "MP Autolisting · GitHub",
+      proofUrl: "https://github.com/SlavaKlkv/marketplace-autolisting",
       stack: ["React", "TypeScript", "FastAPI", "PostgreSQL", "Telegram"],
     },
     {
@@ -499,7 +471,7 @@ const EN_CONTENT: PortfolioContent = {
       title: "Desktop & Multimodal Pipelines",
       description:
         "Cross-platform Electron clients and batch media processing with local inference, hardware profiles, and multi-model fallback.",
-      proofLabel: "Photo Metadata AI · Live",
+      proofLabel: "Photo Metadata AI · Overview",
       proofUrl: "https://slavaklkv.github.io/photo_metadata_ai/landing/",
       stack: ["Electron", "React", "Python", "Multimodal AI", "vLLM"],
     },
