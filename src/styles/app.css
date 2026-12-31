@@ -375,12 +375,7 @@ main:focus {
 
 .section {
   padding: 4.75rem 0;
-  border-bottom: 1px solid var(--line-soft);
   scroll-margin-top: 4.5rem;
-}
-
-.section:last-of-type {
-  border-bottom: none;
 }
 
 .section-header {
