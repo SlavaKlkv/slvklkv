@@ -55,101 +55,105 @@ export function ContactSection({ profile, ui }: ContactSectionProps) {
           <p className="contact-desc">{ui.directDesc}</p>
 
           <div className="contact-links">
-            <a
-              className="btn btn-primary btn-shimmer"
-              href={profile.telegramUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {ui.telegramCta}
-              <span className="btn-arrow" aria-hidden="true">
-                ↗
-              </span>
-            </a>
-            <button
-              type="button"
-              className="btn"
-              onClick={() => handleCopy("telegram", profile.telegramHandle)}
-              aria-live="polite"
-            >
-              {copiedTarget === "telegram"
-                ? ui.copiedLabel
-                : `${ui.copyPrefix} ${profile.telegramHandle}`}
-            </button>
-            <div className="btn-group">
-              <a className="btn-group-main" href={`mailto:${profile.email}`}>
-                {profile.email}
+            <div className="contact-links-row">
+              <a
+                className="btn btn-primary btn-shimmer"
+                href={profile.telegramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {ui.telegramCta}
+                <span className="btn-arrow" aria-hidden="true">
+                  ↗
+                </span>
               </a>
               <button
                 type="button"
-                className="btn-group-action"
-                onClick={() => handleCopy("email", profile.email)}
-                aria-label={emailCopyLabel}
-                title={emailCopyLabel}
-                data-copied={copiedTarget === "email" ? "true" : undefined}
+                className="btn"
+                onClick={() => handleCopy("telegram", profile.telegramHandle)}
+                aria-live="polite"
               >
-                {copiedTarget === "email" ? (
-                  <svg
-                    width="15"
-                    height="15"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M5 13l4 4L19 7"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                ) : (
-                  <svg
-                    width="15"
-                    height="15"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    aria-hidden="true"
-                  >
-                    <rect
-                      x="9"
-                      y="9"
-                      width="11"
-                      height="11"
-                      rx="2"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                    />
-                    <path
-                      d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                )}
+                {copiedTarget === "telegram"
+                  ? ui.copiedLabel
+                  : `${ui.copyPrefix} ${profile.telegramHandle}`}
               </button>
-              <span className="sr-only" aria-live="polite">
-                {copiedTarget === "email" ? ui.copiedLabel : ""}
-              </span>
             </div>
-            <a
-              className="btn"
-              href={profile.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              github.com/SlavaKlkv
-            </a>
-            <a
-              className="btn"
-              href={profile.resumeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {ui.resumeCta}
-            </a>
+            <div className="contact-links-row">
+              <div className="btn-group">
+                <a className="btn-group-main" href={`mailto:${profile.email}`}>
+                  {profile.email}
+                </a>
+                <button
+                  type="button"
+                  className="btn-group-action"
+                  onClick={() => handleCopy("email", profile.email)}
+                  aria-label={emailCopyLabel}
+                  title={emailCopyLabel}
+                  data-copied={copiedTarget === "email" ? "true" : undefined}
+                >
+                  {copiedTarget === "email" ? (
+                    <svg
+                      width="15"
+                      height="15"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M5 13l4 4L19 7"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  ) : (
+                    <svg
+                      width="15"
+                      height="15"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <rect
+                        x="9"
+                        y="9"
+                        width="11"
+                        height="11"
+                        rx="2"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                      />
+                      <path
+                        d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                  )}
+                </button>
+                <span className="sr-only" aria-live="polite">
+                  {copiedTarget === "email" ? ui.copiedLabel : ""}
+                </span>
+              </div>
+              <a
+                className="btn"
+                href={profile.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                github.com/SlavaKlkv
+              </a>
+              <a
+                className="btn"
+                href={profile.resumeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {ui.resumeCta}
+              </a>
+            </div>
           </div>
         </div>
       </div>

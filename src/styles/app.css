@@ -1181,9 +1181,16 @@ main:focus {
 
 .contact-links {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 0.625rem;
   margin-top: 1.5rem;
+}
+
+.contact-links-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem;
 }
 
 /* Footer */
