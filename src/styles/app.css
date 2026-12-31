@@ -2246,7 +2246,8 @@ main:focus {
 }
 .case-shot-open:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
 
-.case-shot-img {
+.case-shot-img,
+.case-shot-video {
   display: block;
   width: 100%;
   height: auto;
@@ -2298,7 +2299,8 @@ main:focus {
   background: rgba(0, 0, 0, 0.9);
   cursor: zoom-out;
 }
-.case-lightbox img {
+.case-lightbox img,
+.case-lightbox video {
   display: block;
   width: auto;
   height: auto;

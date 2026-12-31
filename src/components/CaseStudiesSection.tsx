@@ -369,7 +369,20 @@ export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseSt
             </button>
           </>
         ) : null}
-        <img src={lightbox.images[lightbox.index].src} alt={lightbox.images[lightbox.index].alt} />
+        {lightbox.images[lightbox.index].kind === "video" ? (
+          <video
+            src={lightbox.images[lightbox.index].src}
+            poster={lightbox.images[lightbox.index].poster}
+            controls
+            autoPlay
+            loop
+            muted
+            playsInline
+            aria-label={lightbox.images[lightbox.index].alt}
+          />
+        ) : (
+          <img src={lightbox.images[lightbox.index].src} alt={lightbox.images[lightbox.index].alt} />
+        )}
         {lightbox.images.length > 1 ? (
           <span className="case-lightbox-counter" aria-live="polite">
             {lightbox.index + 1} / {lightbox.images.length}

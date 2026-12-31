@@ -1,7 +1,9 @@
 import type { Locale } from "../i18n/locale";
 
 export interface LightboxImage {
+  kind?: "image" | "video";
   src: string;
+  poster?: string;
   alt: string;
 }
 
@@ -18,6 +20,13 @@ interface SingleScreenshotConfig {
   alt: { ru: string; en: string };
 }
 
+interface VideoScreencastConfig {
+  kind: "video";
+  src: string;
+  poster: string;
+  alt: { ru: string; en: string };
+}
+
 interface PhonesScreenshotConfig {
   kind: "phones";
   screens: readonly {
@@ -26,30 +35,20 @@ interface PhonesScreenshotConfig {
   }[];
 }
 
-type CaseScreenshotConfig = SingleScreenshotConfig | PhonesScreenshotConfig;
+type CaseMediaConfig = SingleScreenshotConfig | VideoScreencastConfig | PhonesScreenshotConfig;
 
 /**
- * Реальные скриншоты интерфейсов проектов из `public/cases/`.
+ * Скринкасты и реальные скриншоты интерфейсов проектов из `public/cases/`.
  */
-const CASE_SCREENSHOTS: Record<string, CaseScreenshotConfig> = {
+const CASE_MEDIA: Record<string, CaseMediaConfig> = {
   "marketplace-autolisting": {
-    kind: "phones",
-    screens: [
-      {
-        src: "/cases/mp-autolisting-card.png",
-        alt: {
-          ru: "MP Autolisting — экран генерации карточки товара в Telegram Mini App",
-          en: "MP Autolisting — product card generation screen in Telegram Mini App",
-        },
-      },
-      {
-        src: "/cases/mp-autolisting-dashboard.png",
-        alt: {
-          ru: "MP Autolisting — дашборд карточек товаров в Telegram Mini App",
-          en: "MP Autolisting — product cards dashboard in Telegram Mini App",
-        },
-      },
-    ],
+    kind: "video",
+    src: "/cases/mp-autolisting-demo.mp4",
+    poster: "/cases/mp-autolisting-card.png",
+    alt: {
+      ru: "MP Autolisting — скринкаст работы Telegram Mini App",
+      en: "MP Autolisting — Telegram Mini App demo screencast",
+    },
   },
   ent_docs_assist: {
     kind: "single",
@@ -61,11 +60,12 @@ const CASE_SCREENSHOTS: Record<string, CaseScreenshotConfig> = {
     },
   },
   "keitaro-campaign-manager": {
-    kind: "single",
-    src: "/cases/keitaro-campaign-manager.png",
+    kind: "video",
+    src: "/cases/keitaro-campaign-manager-demo.mp4",
+    poster: "/cases/keitaro-campaign-manager.png",
     alt: {
-      ru: "Keitaro Campaign Manager — веб-интерфейс управления кампаниями и потоками",
-      en: "Keitaro Campaign Manager — web interface for managing campaigns and streams",
+      ru: "Keitaro Campaign Manager — скринкаст веб-интерфейса управления кампаниями",
+      en: "Keitaro Campaign Manager — campaign management web UI demo screencast",
     },
   },
   agency_leads_crm: {
@@ -87,8 +87,34 @@ const CASE_SCREENSHOTS: Record<string, CaseScreenshotConfig> = {
 };
 
 export function CasePreview({ caseId, locale, onOpen }: CasePreviewProps) {
-  const config = CASE_SCREENSHOTS[caseId];
+  const config = CASE_MEDIA[caseId];
   if (!config) return null;
+
+  if (config.kind === "video") {
+    return (
+      <figure className="case-shot">
+        <button type="button" className="case-shot-open"
+          aria-label={`${locale === "ru" ? "Открыть видео" : "Open video"}: ${config.alt[locale]}`}
+          onClick={(event) => onOpen(
+            [{ kind: "video", src: config.src, poster: config.poster, alt: config.alt[locale] }],
+            0,
+            event.currentTarget,
+          )}>
+          <video
+            className="case-shot-video"
+            src={config.src}
+            poster={config.poster}
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="metadata"
+            aria-label={config.alt[locale]}
+          />
+        </button>
+      </figure>
+    );
+  }
 
   if (config.kind === "phones") {
     const images: LightboxImage[] = config.screens.map((screen) => ({
