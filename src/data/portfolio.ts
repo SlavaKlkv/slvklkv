@@ -193,8 +193,8 @@ const RU_CONTENT: PortfolioContent = {
       title: "Кейсы",
       filterAria: "Фильтр проектов",
       categories: {
-        all: "Все", backend: "Бэкенд", frontend: "Фронтенд", ai: "Искусственный интеллект", web: "Веб-приложение",
-        desktop: "Десктопное приложение", telegram: "Telegram", automation: "Автоматизация",
+        all: "Все", backend: "Бэкенд", frontend: "Фронтенд", ai: "ИИ", web: "Веб",
+        desktop: "Десктоп", telegram: "Telegram", automation: "Автоматизация",
       },
       showDetails: "Подробнее",
       hideDetails: "Свернуть",
@@ -271,7 +271,7 @@ const RU_CONTENT: PortfolioContent = {
     {
       id: "marketplace-autolisting",
       name: "MP Autolisting",
-      tagline: "Telegram Mini App для маркетплейсов",
+      tagline: "Автоматизация подготовки карточек товаров для маркетплейсов",
       problem:
         "Продавцы тратят часы на ручной перенос описаний, фото и характеристик товаров из переписок в карточки маркетплейсов.",
       solution:
@@ -286,7 +286,7 @@ const RU_CONTENT: PortfolioContent = {
     {
       id: "ent_docs_assist",
       name: "Enterprise Docs Assistant",
-      tagline: "RAG-помощник по корпоративным документам",
+      tagline: "Поиск ответов в документах с проверяемыми источниками",
       problem:
         "Сотрудники тратят время на поиск регламентов в разрозненных PDF, Google Drive и чатах, а обычные LLM галлюцинируют без ссылок.",
       solution:
@@ -294,13 +294,13 @@ const RU_CONTENT: PortfolioContent = {
       outcome:
         "Ответы со ссылками на конкретные разделы документов и ускорение RAG-пайплайна в 2 раза (16.9s → 8.1s).",
       stack: ["Python", "FastAPI", "Qdrant", "RAG", "Google Drive API", "Telegram"],
-      categories: ["backend", "ai", "web", "telegram", "automation"],
+      categories: ["backend", "frontend", "ai", "web", "telegram", "automation"],
       repoUrl: "https://github.com/SlavaKlkv/ent_docs_assist",
     },
     {
       id: "keitaro-campaign-manager",
       name: "Keitaro Campaign Manager",
-      tagline: "Веб-сервис управления кампаниями Keitaro",
+      tagline: "Управление рекламными кампаниями и потоками Keitaro",
       problem:
         "Ручная настройка потоков, сплитов и долей офферов в трекере Keitaro для десятков кампаний отнимает время и ведёт к ошибкам.",
       solution:
@@ -314,7 +314,7 @@ const RU_CONTENT: PortfolioContent = {
     {
       id: "agency_leads_crm",
       name: "Agency Leads CRM",
-      tagline: "Веб-CRM для заявок агентства",
+      tagline: "Единая система обработки заявок агентства",
       problem:
         "Лиды приходят одновременно в Telegram-бота и личные сообщения, из-за чего заявки теряются и нет единой воронки.",
       solution:
@@ -329,15 +329,15 @@ const RU_CONTENT: PortfolioContent = {
     {
       id: "photo_metadata_ai",
       name: "Photo Metadata AI",
-      tagline: "Десктопное приложение для фотостоков",
+      tagline: "ИИ-обработка фотографий и генерация метаданных",
       problem:
-        "Атрибуция больших серий фотографий (заголовки, описания, ключевые слова) под требования стоков занимает больше времени, чем сама съёмка.",
+        "Ручное создание заголовков, описаний и ключевых слов для больших серий фотографий занимает часы.",
       solution:
         "Связал десктопный клиент на Electron + React с мультимодальным Python-пайплайном, локальным/облачным inference и записью IPTC + CSV.",
       outcome:
-        "Пакетная генерация метаданных под Adobe Stock, Shutterstock и Getty Images с автоматическим вшиванием тегов в файлы.",
+        "Пакетная генерация метаданных, экспорт CSV и запись IPTC-тегов в файлы для разных каналов публикации.",
       stack: ["Electron", "React", "TypeScript", "Python", "Multimodal AI"],
-      categories: ["frontend", "ai", "desktop", "automation"],
+      categories: ["backend", "frontend", "ai", "desktop", "automation"],
       repoUrl: "https://github.com/SlavaKlkv/photo_metadata_ai",
       liveUrl: "https://slavaklkv.github.io/photo_metadata_ai/landing/",
       liveLabel: "Лендинг",
@@ -511,7 +511,7 @@ const EN_CONTENT: PortfolioContent = {
     {
       id: "marketplace-autolisting",
       name: "MP Autolisting",
-      tagline: "Telegram Mini App for marketplaces",
+      tagline: "Marketplace product listing automation",
       problem:
         "Sellers spend hours manually copying product descriptions, photos, and attributes from chat threads into marketplace listings.",
       solution:
@@ -526,7 +526,7 @@ const EN_CONTENT: PortfolioContent = {
     {
       id: "ent_docs_assist",
       name: "Enterprise Docs Assistant",
-      tagline: "RAG assistant for internal docs",
+      tagline: "Document answers with verifiable sources",
       problem:
         "Teams waste time searching policies across scattered PDFs, Google Drive, and chats, while plain LLMs hallucinate without citations.",
       solution:
@@ -534,13 +534,13 @@ const EN_CONTENT: PortfolioContent = {
       outcome:
         "Answers linked to exact document sections and a 2× RAG pipeline speedup (16.9s → 8.1s).",
       stack: ["Python", "FastAPI", "Qdrant", "RAG", "Google Drive API", "Telegram"],
-      categories: ["backend", "ai", "web", "telegram", "automation"],
+      categories: ["backend", "frontend", "ai", "web", "telegram", "automation"],
       repoUrl: "https://github.com/SlavaKlkv/ent_docs_assist",
     },
     {
       id: "keitaro-campaign-manager",
       name: "Keitaro Campaign Manager",
-      tagline: "Web manager for Keitaro campaigns",
+      tagline: "Campaign and traffic flow management for Keitaro",
       problem:
         "Manually configuring streams, splits, and offer weights across dozens of campaigns in Keitaro is slow and error-prone.",
       solution:
@@ -554,7 +554,7 @@ const EN_CONTENT: PortfolioContent = {
     {
       id: "agency_leads_crm",
       name: "Agency Leads CRM",
-      tagline: "Web CRM for agency leads",
+      tagline: "Unified workspace for agency leads",
       problem:
         "Client inquiries arrive across both a Telegram bot and personal DMs, causing lost leads and no unified pipeline.",
       solution:
@@ -569,15 +569,15 @@ const EN_CONTENT: PortfolioContent = {
     {
       id: "photo_metadata_ai",
       name: "Photo Metadata AI",
-      tagline: "Desktop app for stock photographers",
+      tagline: "AI photo processing and metadata generation",
       problem:
-        "Tagging large photo batches with titles, descriptions, and keywords for stock agencies takes longer than shooting.",
+        "Writing titles, descriptions, and keywords for large photo batches takes hours of manual work.",
       solution:
         "Connected an Electron + React desktop client to a multimodal Python pipeline with local/cloud inference and IPTC + CSV export.",
       outcome:
-        "Batch metadata generation for Adobe Stock, Shutterstock, and Getty Images with automated IPTC embedding.",
+        "Batch metadata generation, CSV export, and IPTC embedding for different publishing channels.",
       stack: ["Electron", "React", "TypeScript", "Python", "Multimodal AI"],
-      categories: ["frontend", "ai", "desktop", "automation"],
+      categories: ["backend", "frontend", "ai", "desktop", "automation"],
       repoUrl: "https://github.com/SlavaKlkv/photo_metadata_ai",
       liveUrl: "https://slavaklkv.github.io/photo_metadata_ai/landing/",
       liveLabel: "Landing",

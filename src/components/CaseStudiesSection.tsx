@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { siTelegram } from "simple-icons";
 import type { CaseCategory, CaseStudyItem, UiStrings } from "../data/portfolio";
 import type { Locale } from "../i18n/locale";
 import { CasePreview } from "./CasePreviews";
@@ -15,19 +16,22 @@ const CATEGORIES: readonly (CaseCategory | "all")[] = [
   "all", "backend", "frontend", "ai", "web", "desktop", "telegram", "automation",
 ];
 
-function CaseDetails({
-  item,
-  locale,
-  ui,
-  pinned,
-  onTogglePin,
-  onClose,
-}: {
+const CATEGORY_GLYPHS: Record<Exclude<CaseCategory, "telegram">, string> = {
+  backend: "⚙", frontend: "▦", ai: "✦", web: "◎", desktop: "▣", automation: "↻",
+};
+
+function CategoryIcon({ category }: { category: CaseCategory }) {
+  return category === "telegram" ? (
+    <svg className="case-category-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d={siTelegram.path} />
+    </svg>
+  ) : <span className="case-category-icon" aria-hidden="true">{CATEGORY_GLYPHS[category]}</span>;
+}
+
+function CaseDetails({ item, locale, ui, onClose }: {
   item: CaseStudyItem;
   locale: Locale;
   ui: UiStrings["cases"];
-  pinned: boolean;
-  onTogglePin: () => void;
   onClose: () => void;
 }) {
   return (
@@ -44,9 +48,6 @@ function CaseDetails({
             </a>
           ) : null}
           <a className="project-link" href={item.repoUrl} target="_blank" rel="noopener noreferrer">{ui.codeLink}</a>
-          <button type="button" className="project-link case-detail-pin" aria-pressed={pinned} onClick={onTogglePin}>
-            {pinned ? ui.unpinDetails : ui.pinDetails}
-          </button>
           <button type="button" className="project-link case-detail-close" onClick={onClose} aria-label={ui.hideDetails}>×</button>
         </div>
       </div>
@@ -65,23 +66,36 @@ function CaseDetails({
 
 export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseStudiesSectionProps) {
   const [category, setCategory] = useState<CaseCategory | "all">("all");
-  const [pinnedId, setPinnedId] = useState<string | null>(null);
+  const [activeId, setActiveId] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const [dismissedId, setDismissedId] = useState<string | null>(null);
+  const triggerRefs = useRef(new Map<string, HTMLButtonElement>());
   const visibleCases = cases.filter((item) => category === "all" || item.categories.includes(category));
-  const activeId = pinnedId ?? (hoveredId === dismissedId ? null : hoveredId);
+
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape" && activeId) {
+        event.preventDefault();
+        setActiveId(null);
+        triggerRefs.current.get(activeId)?.focus();
+      } else if (event.key === "Enter" && hoveredId && !activeId &&
+        (event.target === document.body || event.target === document.documentElement)) {
+        event.preventDefault();
+        setActiveId(hoveredId);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [activeId, hoveredId]);
 
   function closeDetails(id: string) {
-    setPinnedId(null);
-    setHoveredId(null);
-    setDismissedId(id);
+    setActiveId(null);
+    triggerRefs.current.get(id)?.focus();
   }
 
   function selectCategory(next: CaseCategory | "all") {
     setCategory(next);
-    setPinnedId(null);
+    setActiveId(null);
     setHoveredId(null);
-    setDismissedId(null);
   }
 
   return (
@@ -100,7 +114,7 @@ export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseSt
         <div className="case-filters" role="group" aria-label={ui.filterAria}>
           {CATEGORIES.map((tag) => (
             <button key={tag} type="button" className="case-filter" data-category={tag} aria-pressed={category === tag} onClick={() => selectCategory(tag)}>
-              {ui.categories[tag]}
+              {tag === "all" ? null : <CategoryIcon category={tag} />}{ui.categories[tag]}
             </button>
           ))}
         </div>
@@ -108,40 +122,27 @@ export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseSt
         <div className="cases-deck">
           {visibleCases.map((item) => {
             const isActive = activeId === item.id;
-            const isPinned = pinnedId === item.id;
             return (
-              <div
-                key={item.id}
-                className={`case-card-slot${isActive ? " is-active" : ""}`}
+              <div key={item.id} className={`case-card-slot${isActive ? " is-active" : ""}`}
                 onMouseEnter={() => setHoveredId(item.id)}
-                onMouseLeave={() => { setHoveredId(null); setDismissedId(null); }}
-                onBlur={(event) => {
-                  if (!event.currentTarget.contains(event.relatedTarget)) setHoveredId(null);
-                }}
-              >
-                <button
-                  type="button"
-                  className="case-card"
-                  aria-expanded={isActive}
-                  onFocus={() => setHoveredId(item.id)}
-                  onClick={() => { setDismissedId(null); setPinnedId((previous) => previous === item.id ? null : item.id); }}
-                >
+                onMouseLeave={() => setHoveredId(null)}>
+                <article className="case-card">
                   <h3 className="case-title">{item.name}</h3>
                   <p className="case-tagline">{item.tagline}</p>
-                  <div className="case-category-list">
-                    {item.categories.map((tag) => <span className="case-category" data-category={tag} key={tag}>{ui.categories[tag]}</span>)}
+                  <div className="case-card-footer">
+                    <div className="case-category-list" aria-label={locale === "ru" ? "Категории проекта" : "Project categories"}>
+                      {item.categories.map((tag) => (
+                        <span className="case-category" data-category={tag} key={tag} role="img" aria-label={ui.categories[tag]} title={ui.categories[tag]}>
+                          <CategoryIcon category={tag} />
+                        </span>
+                      ))}
+                    </div>
+                    <button type="button" className="case-open" aria-expanded={isActive}
+                      ref={(node) => { if (node) triggerRefs.current.set(item.id, node); else triggerRefs.current.delete(item.id); }}
+                      onClick={() => setActiveId(item.id)}>{ui.showDetails}<span aria-hidden="true">↗</span></button>
                   </div>
-                </button>
-                {isActive ? (
-                  <CaseDetails
-                    item={item}
-                    locale={locale}
-                    ui={ui}
-                    pinned={isPinned}
-                    onTogglePin={() => setPinnedId((previous) => previous === item.id ? null : item.id)}
-                    onClose={() => closeDetails(item.id)}
-                  />
-                ) : null}
+                </article>
+                {isActive ? <CaseDetails item={item} locale={locale} ui={ui} onClose={() => closeDetails(item.id)} /> : null}
               </div>
             );
           })}
