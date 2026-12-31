@@ -18,6 +18,15 @@ const CATEGORIES: readonly (CaseCategory | "all")[] = [
   "all", "backend", "frontend", "ai", "web", "desktop", "telegram", "automation",
 ];
 
+// Параметры плавного покачивания для каждой карточки (смещение px, угол deg, период s, фаза rad).
+const FLOAT_PROFILES = [
+  { x: 1.8, y: 3.4, rot: 0.85, period: 6.4, phase: 0.4 },
+  { x: 1.6, y: 3.2, rot: 0.75, period: 7.2, phase: 2.1 },
+  { x: 1.9, y: 3.6, rot: 0.8, period: 6.8, phase: 3.9 },
+  { x: 1.7, y: 3.3, rot: 0.85, period: 7.6, phase: 1.3 },
+  { x: 1.8, y: 3.5, rot: 0.75, period: 6.2, phase: 5.0 },
+] as const;
+
 function CategoryIcon({ category }: { category: CaseCategory }) {
   switch (category) {
     case "backend":
@@ -119,7 +128,57 @@ export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseSt
   const activeDetailRef = useRef<HTMLElement | null>(null);
   const sectionRef = useRef<HTMLElement | null>(null);
   const wasActiveRef = useRef(false);
+  const hoveredIdRef = useRef<string | null>(null);
+  const focusedIdRef = useRef<string | null>(null);
+  const activeIdRef = useRef<string | null>(null);
+  const floatAmpRef = useRef(new Map<string, number>());
   const visibleCases = cases.filter((item) => category === "all" || item.categories.includes(category));
+
+  hoveredIdRef.current = hoveredId;
+  activeIdRef.current = activeId;
+
+  useEffect(() => {
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    let rafId = 0;
+    let lastTime = performance.now();
+
+    const tick = (now: number) => {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+      const t = now / 1000;
+      const smooth = 1 - Math.exp(-dt * 10);
+
+      let index = 0;
+      triggerRefs.current.forEach((node, id) => {
+        const profile = FLOAT_PROFILES[index % FLOAT_PROFILES.length];
+        index += 1;
+        const settled =
+          hoveredIdRef.current === id ||
+          focusedIdRef.current === id ||
+          activeIdRef.current === id;
+        const targetAmp = settled ? 0 : 1;
+        const prevAmp = floatAmpRef.current.get(id) ?? targetAmp;
+        let nextAmp = prevAmp + (targetAmp - prevAmp) * smooth;
+        if (Math.abs(nextAmp - targetAmp) < 0.005) nextAmp = targetAmp;
+        floatAmpRef.current.set(id, nextAmp);
+
+        if (nextAmp === 0) {
+          node.style.transform = "translate3d(0px, 0px, 0px) rotate(0deg)";
+        } else {
+          const angle = (t * Math.PI * 2) / profile.period + profile.phase;
+          const dx = Math.cos(angle * 0.85) * profile.x * nextAmp;
+          const dy = Math.sin(angle) * profile.y * nextAmp;
+          const rot = Math.sin(angle * 0.7 + 0.6) * profile.rot * nextAmp;
+          node.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0px) rotate(${rot.toFixed(3)}deg)`;
+        }
+      });
+
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, []);
 
   useEffect(() => {
     const behavior = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
@@ -220,10 +279,12 @@ export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseSt
             return (
               <div key={item.id} className={`case-card-slot${isActive ? " is-active" : ""}`}
                 onMouseEnter={() => setHoveredId(item.id)}
-                onMouseLeave={() => setHoveredId(null)}>
+                onMouseLeave={() => setHoveredId((prev) => (prev === item.id ? null : prev))}>
                 <button type="button" className="case-card" aria-label={`${ui.showDetails}: ${item.name}`}
                   aria-expanded={isActive}
                   ref={(node) => { if (node) triggerRefs.current.set(item.id, node); else triggerRefs.current.delete(item.id); }}
+                  onFocus={() => { focusedIdRef.current = item.id; }}
+                  onBlur={() => { if (focusedIdRef.current === item.id) focusedIdRef.current = null; }}
                   onClick={() => setActiveId(item.id)}>
                   <span className="case-name-row"><CaseLogo caseId={item.id} /><span className="case-title" role="heading" aria-level={3}>{item.name}</span></span>
                   <span className="case-tagline">{item.tagline}</span>

@@ -2060,31 +2060,7 @@ main:focus {
 .cases-deck:has(> .case-card-slot:nth-child(5):last-child) .case-card-slot:nth-child(5) { grid-column: 4 / span 2; }
 .case-card-slot.is-active { z-index: 20; }
 
-@property --case-float-amp {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 1;
-}
-
-@keyframes caseCardFloat {
-  0%, 100% {
-    transform: translate3d(
-      calc(var(--float-x-a, -0.1rem) * var(--case-float-amp)),
-      calc(var(--float-y-a, 0.22rem) * var(--case-float-amp)),
-      0
-    ) rotate(calc(var(--float-r-a, -0.95deg) * var(--case-float-amp)));
-  }
-  50% {
-    transform: translate3d(
-      calc(var(--float-x-b, 0.1rem) * var(--case-float-amp)),
-      calc(var(--float-y-b, -0.18rem) * var(--case-float-amp)),
-      0
-    ) rotate(calc(var(--float-r-b, 0.55deg) * var(--case-float-amp)));
-  }
-}
-
 .case-card {
-  --case-float-amp: 1;
   width: 100%;
   min-height: 10.5rem;
   display: flex;
@@ -2100,72 +2076,12 @@ main:focus {
   text-align: left;
   cursor: pointer;
   will-change: transform;
-  animation: caseCardFloat 6.6s ease-in-out infinite;
-  transition:
-    --case-float-amp 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
-}
-
-.case-card-slot:nth-child(5n + 1) .case-card {
-  --float-x-a: -0.1rem;
-  --float-y-a: 0.22rem;
-  --float-r-a: -0.95deg;
-  --float-x-b: 0.1rem;
-  --float-y-b: -0.18rem;
-  --float-r-b: 0.55deg;
-  animation-duration: 6.4s;
-  animation-delay: -0.8s;
-}
-
-.case-card-slot:nth-child(5n + 2) .case-card {
-  --float-x-a: 0.1rem;
-  --float-y-a: -0.2rem;
-  --float-r-a: 0.85deg;
-  --float-x-b: -0.08rem;
-  --float-y-b: 0.2rem;
-  --float-r-b: -0.6deg;
-  animation-duration: 7.2s;
-  animation-delay: -2.9s;
-}
-
-.case-card-slot:nth-child(5n + 3) .case-card {
-  --float-x-a: -0.08rem;
-  --float-y-a: 0.26rem;
-  --float-r-a: -0.7deg;
-  --float-x-b: 0.12rem;
-  --float-y-b: -0.16rem;
-  --float-r-b: 0.75deg;
-  animation-duration: 6.8s;
-  animation-delay: -4.5s;
-}
-
-.case-card-slot:nth-child(5n + 4) .case-card {
-  --float-x-a: 0.12rem;
-  --float-y-a: 0.18rem;
-  --float-r-a: 0.75deg;
-  --float-x-b: -0.1rem;
-  --float-y-b: -0.22rem;
-  --float-r-b: -0.85deg;
-  animation-duration: 7.6s;
-  animation-delay: -1.7s;
-}
-
-.case-card-slot:nth-child(5n + 5) .case-card {
-  --float-x-a: -0.12rem;
-  --float-y-a: -0.18rem;
-  --float-r-a: -0.8deg;
-  --float-x-b: 0.08rem;
-  --float-y-b: 0.24rem;
-  --float-r-b: 0.7deg;
-  animation-duration: 6.2s;
-  animation-delay: -3.6s;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .case-card-slot:hover .case-card,
 .case-card-slot:focus-within .case-card,
 .case-card-slot.is-active .case-card {
-  --case-float-amp: 0;
   border-color: var(--line-hover);
   box-shadow: var(--shadow-card);
 }
@@ -2422,9 +2338,7 @@ main:focus {
 
 @media (prefers-reduced-motion: reduce) {
   .case-card {
-    --case-float-amp: 0;
-    animation: none;
-    transform: none;
+    transform: none !important;
     transition: none;
   }
 }
