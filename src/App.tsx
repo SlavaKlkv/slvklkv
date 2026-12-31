@@ -177,14 +177,14 @@ export function App() {
           </div>
         </section>
 
+        <TechMarquee cases={caseStudies} ariaLabel={ui.marqueeAria} />
+
         <CaseStudiesSection
           cases={caseStudies}
           githubReposUrl={profile.githubReposUrl}
           locale={locale}
           ui={ui.cases}
         />
-
-        <TechMarquee cases={caseStudies} ariaLabel={ui.marqueeAria} />
 
         <CapabilitiesSection
           capabilities={capabilities}
