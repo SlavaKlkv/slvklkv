@@ -51,37 +51,71 @@ describe("Portfolio App", () => {
     expect(CASE_STUDIES).toHaveLength(5);
     const heading = screen.getByRole("heading", { level: 3, name: "Enterprise Docs Assistant" });
     const slot = heading.closest(".case-card-slot")!;
-    const trigger = slot.querySelector(".case-open") as HTMLButtonElement;
+    const trigger = slot.querySelector(".case-card") as HTMLButtonElement;
     fireEvent.mouseEnter(slot);
     expect(trigger).toHaveAttribute("aria-expanded", "false");
-    fireEvent.click(trigger);
+    fireEvent.click(heading);
     fireEvent.mouseLeave(slot);
     expect(trigger).toHaveAttribute("aria-expanded", "true");
     expect(screen.getAllByRole("heading", { level: 3, name: "Enterprise Docs Assistant" })).toHaveLength(2);
-    fireEvent.keyDown(window, { key: "Escape" });
+    trigger.focus();
+    fireEvent.keyDown(trigger, { key: "Escape" });
     expect(trigger).toHaveAttribute("aria-expanded", "false");
-    expect(trigger).toHaveFocus();
+    expect(trigger).not.toHaveFocus();
 
     fireEvent.click(screen.getByRole("button", { name: "Десктоп" }));
     expect(screen.getByRole("heading", { level: 3, name: "Photo Metadata AI" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { level: 3, name: "Enterprise Docs Assistant" })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Все" }));
-    expect(screen.getAllByRole("button", { name: "Подробнее" })).toHaveLength(5);
+    expect(screen.getByRole("heading", { level: 2, name: "Кейсы, которые можно посмотреть" })).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: /^Подробнее:/ })).toHaveLength(5);
     expect(screen.getByRole("link", { name: /Все репозитории на GitHub/i })).toHaveAttribute("href", "https://github.com/SlavaKlkv?tab=repositories");
-    fireEvent.click(screen.getAllByRole("button", { name: "Подробнее" })[4]);
+    fireEvent.click(screen.getAllByRole("button", { name: /^Подробнее:/ })[4].querySelector(".case-category")!);
     expect(screen.getByRole("link", { name: "Лендинг" })).toBeInTheDocument();
   });
 
   it("opens hovered project with Enter and closes it with Escape", () => {
     render(<App />);
     const slot = screen.getByRole("heading", { level: 3, name: "MP Autolisting" }).closest(".case-card-slot")!;
-    const trigger = slot.querySelector(".case-open") as HTMLButtonElement;
+    const trigger = slot.querySelector(".case-card") as HTMLButtonElement;
     fireEvent.mouseEnter(slot);
     fireEvent.keyDown(document.body, { key: "Enter" });
     expect(trigger).toHaveAttribute("aria-expanded", "true");
-    fireEvent.keyDown(window, { key: "Escape" });
+    trigger.focus();
+    fireEvent.keyDown(trigger, { key: "Escape" });
     expect(trigger).toHaveAttribute("aria-expanded", "false");
-    expect(screen.getByRole("heading", { level: 2, name: "Кейсы" })).toBeInTheDocument();
+    expect(trigger).not.toHaveFocus();
+    expect(screen.getByRole("heading", { level: 2, name: "Кейсы, которые можно посмотреть" })).toBeInTheDocument();
+  });
+
+  it("opens full screenshots and dismisses image before project details", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Подробнее: Enterprise Docs Assistant" }));
+    const screenshot = screen.getAllByRole("button", { name: /Открыть изображение: Enterprise Docs Assistant/ })[0];
+    fireEvent.click(screenshot);
+    const dialog = screen.getByRole("dialog", { name: /Enterprise Docs Assistant/ });
+    expect(dialog.querySelector("img")).toHaveAttribute("src", "/cases/ent-docs-assist-dark.png");
+    const close = screen.getByRole("button", { name: "Закрыть изображение" });
+    fireEvent.keyDown(close, { key: "Escape" });
+    expect(screen.queryByRole("dialog", { name: /Enterprise Docs Assistant/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Подробнее: Enterprise Docs Assistant" })).toHaveAttribute("aria-expanded", "true");
+    expect(close).not.toHaveFocus();
+  });
+
+  it("removes focus with Escape across navigation, filters and theme controls", () => {
+    render(<App />);
+    const controls = [
+      screen.getByRole("button", { name: "EN" }),
+      screen.getByRole("button", { name: "Светлая тема" }),
+      screen.getByRole("button", { name: "ИИ" }),
+      screen.getByRole("link", { name: /Все репозитории на GitHub/ }),
+    ];
+    for (const control of controls) {
+      control.focus();
+      expect(control).toHaveFocus();
+      fireEvent.keyDown(control, { key: "Escape" });
+      expect(control).not.toHaveFocus();
+    }
   });
 
   it("opens and filters the Cmd+K command palette", () => {
@@ -99,6 +133,7 @@ describe("Portfolio App", () => {
 
     fireEvent.keyDown(input, { key: "Escape" });
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(input).not.toHaveFocus();
   });
 
   it("switches theme mode via topbar pill", () => {

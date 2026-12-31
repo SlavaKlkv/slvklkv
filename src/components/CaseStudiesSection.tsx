@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { siTelegram } from "simple-icons";
 import type { CaseCategory, CaseStudyItem, UiStrings } from "../data/portfolio";
 import type { Locale } from "../i18n/locale";
 import { CasePreview } from "./CasePreviews";
+import { CaseLogo } from "./CaseLogo";
 import { TechBadge } from "./TechBadge";
 
 interface CaseStudiesSectionProps {
@@ -16,11 +18,16 @@ const CATEGORIES: readonly (CaseCategory | "all")[] = [
   "all", "backend", "frontend", "ai", "web", "desktop", "telegram", "automation",
 ];
 
-const CATEGORY_GLYPHS: Record<Exclude<CaseCategory, "telegram">, string> = {
-  backend: "⚙", frontend: "▦", ai: "✦", web: "◎", desktop: "▣", automation: "↻",
+const CATEGORY_GLYPHS: Record<Exclude<CaseCategory, "backend" | "telegram">, string> = {
+  frontend: "▦", ai: "✦", web: "◎", desktop: "▣", automation: "↻",
 };
 
 function CategoryIcon({ category }: { category: CaseCategory }) {
+  if (category === "backend") return (
+    <svg className="case-category-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M19.14 12.94a7.84 7.84 0 0 0 .05-1.88l2.03-1.58-2-3.46-2.39.96a7.95 7.95 0 0 0-1.63-.94L14.84 3h-4l-.36 3.04c-.58.22-1.12.53-1.63.94l-2.39-.96-2 3.46 2.03 1.58a7.84 7.84 0 0 0 0 1.88l-2.03 1.58 2 3.46 2.39-.96c.51.4 1.05.72 1.63.94l.36 3.04h4l.36-3.04c.58-.22 1.12-.53 1.63-.94l2.39.96 2-3.46-2.08-1.58ZM12.84 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8Z" transform="translate(-.84)" />
+    </svg>
+  );
   return category === "telegram" ? (
     <svg className="case-category-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
       <path d={siTelegram.path} />
@@ -28,17 +35,19 @@ function CategoryIcon({ category }: { category: CaseCategory }) {
   ) : <span className="case-category-icon" aria-hidden="true">{CATEGORY_GLYPHS[category]}</span>;
 }
 
-function CaseDetails({ item, locale, ui, onClose }: {
+function CaseDetails({ item, locale, ui, onClose, onOpenImage, onMount }: {
   item: CaseStudyItem;
   locale: Locale;
   ui: UiStrings["cases"];
   onClose: () => void;
+  onOpenImage: (src: string, alt: string, trigger: HTMLButtonElement) => void;
+  onMount: (node: HTMLElement | null) => void;
 }) {
   return (
-    <article className="case-detail" aria-label={item.name}>
+    <article ref={onMount} className="case-detail" aria-label={item.name}>
       <div className="case-detail-header">
         <div>
-          <h3 className="case-detail-title">{item.name}</h3>
+          <div className="case-name-row"><CaseLogo caseId={item.id} /><h3 className="case-detail-title">{item.name}</h3></div>
           <p className="case-tagline">{item.tagline}</p>
         </div>
         <div className="project-links">
@@ -52,7 +61,7 @@ function CaseDetails({ item, locale, ui, onClose }: {
         </div>
       </div>
       <div className="case-card-grid">
-        <div className="case-card-preview"><CasePreview caseId={item.id} locale={locale} /></div>
+        <div className="case-card-preview"><CasePreview caseId={item.id} locale={locale} onOpen={onOpenImage} /></div>
         <dl className="case-breakdown">
           <div className="case-row"><dt>{ui.problemLabel}</dt><dd>{item.problem}</dd></div>
           <div className="case-row"><dt>{ui.solutionLabel}</dt><dd>{item.solution}</dd></div>
@@ -68,15 +77,58 @@ export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseSt
   const [category, setCategory] = useState<CaseCategory | "all">("all");
   const [activeId, setActiveId] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(null);
   const triggerRefs = useRef(new Map<string, HTMLButtonElement>());
+  const imageTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const lightboxCloseRef = useRef<HTMLButtonElement | null>(null);
+  const activeDetailRef = useRef<HTMLElement | null>(null);
   const visibleCases = cases.filter((item) => category === "all" || item.categories.includes(category));
 
   useEffect(() => {
+    if (!activeId) return;
+    const frame = requestAnimationFrame(() => {
+      const detail = activeDetailRef.current;
+      if (!detail) return;
+      const rect = detail.getBoundingClientRect();
+      const headerBottom = Math.max(
+        document.querySelector(".topbar")?.getBoundingClientRect().bottom ?? 0,
+        document.querySelector(".mobile-nav")?.getBoundingClientRect().bottom ?? 0,
+      );
+      const top = rect.height < window.innerHeight - headerBottom - 32
+        ? Math.max(headerBottom + 24, (window.innerHeight - rect.height) / 2)
+        : headerBottom + 32;
+      window.scrollBy({
+        top: rect.top - top,
+        behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [activeId]);
+
+  useEffect(() => {
+    if (!lightbox) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    lightboxCloseRef.current?.focus();
+    return () => { document.body.style.overflow = previousOverflow; };
+  }, [lightbox]);
+
+  function closeImage(restoreFocus = true) {
+    setLightbox(null);
+    if (restoreFocus) imageTriggerRef.current?.focus();
+  }
+
+  useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape" && activeId) {
+      if (event.key === "Escape" && lightbox) {
+        event.preventDefault();
+        closeImage(false);
+      } else if (event.key === "Tab" && lightbox) {
+        event.preventDefault();
+        lightboxCloseRef.current?.focus();
+      } else if (event.key === "Escape" && activeId) {
         event.preventDefault();
         setActiveId(null);
-        triggerRefs.current.get(activeId)?.focus();
       } else if (event.key === "Enter" && hoveredId && !activeId &&
         (event.target === document.body || event.target === document.documentElement)) {
         event.preventDefault();
@@ -85,7 +137,7 @@ export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseSt
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [activeId, hoveredId]);
+  }, [activeId, hoveredId, lightbox]);
 
   function closeDetails(id: string) {
     setActiveId(null);
@@ -99,7 +151,7 @@ export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseSt
   }
 
   return (
-    <section id="cases" className="section cases-section" aria-labelledby="cases-heading">
+    <><section id="cases" className="section cases-section" aria-labelledby="cases-heading">
       <div className="container">
         <div className="section-header cases-header" data-reveal="up">
           <div>
@@ -126,28 +178,39 @@ export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseSt
               <div key={item.id} className={`case-card-slot${isActive ? " is-active" : ""}`}
                 onMouseEnter={() => setHoveredId(item.id)}
                 onMouseLeave={() => setHoveredId(null)}>
-                <article className="case-card">
-                  <h3 className="case-title">{item.name}</h3>
-                  <p className="case-tagline">{item.tagline}</p>
-                  <div className="case-card-footer">
-                    <div className="case-category-list" aria-label={locale === "ru" ? "Категории проекта" : "Project categories"}>
+                <button type="button" className="case-card" aria-label={`${ui.showDetails}: ${item.name}`}
+                  aria-expanded={isActive}
+                  ref={(node) => { if (node) triggerRefs.current.set(item.id, node); else triggerRefs.current.delete(item.id); }}
+                  onClick={() => setActiveId(item.id)}>
+                  <span className="case-name-row"><CaseLogo caseId={item.id} /><span className="case-title" role="heading" aria-level={3}>{item.name}</span></span>
+                  <span className="case-tagline">{item.tagline}</span>
+                  <span className="case-card-footer">
+                    <span className="case-category-list" aria-label={locale === "ru" ? "Категории проекта" : "Project categories"}>
                       {item.categories.map((tag) => (
                         <span className="case-category" data-category={tag} key={tag} role="img" aria-label={ui.categories[tag]} title={ui.categories[tag]}>
                           <CategoryIcon category={tag} />
                         </span>
                       ))}
-                    </div>
-                    <button type="button" className="case-open" aria-expanded={isActive}
-                      ref={(node) => { if (node) triggerRefs.current.set(item.id, node); else triggerRefs.current.delete(item.id); }}
-                      onClick={() => setActiveId(item.id)}>{ui.showDetails}<span aria-hidden="true">↗</span></button>
-                  </div>
-                </article>
-                {isActive ? <CaseDetails item={item} locale={locale} ui={ui} onClose={() => closeDetails(item.id)} /> : null}
+                    </span>
+                    <span className="case-open-hint" aria-hidden="true">↗</span>
+                  </span>
+                </button>
+                {isActive ? <CaseDetails item={item} locale={locale} ui={ui} onClose={() => closeDetails(item.id)}
+                  onOpenImage={(src, alt, trigger) => { imageTriggerRef.current = trigger; setLightbox({ src, alt }); }}
+                  onMount={(node) => { activeDetailRef.current = node; }} /> : null}
               </div>
             );
           })}
         </div>
       </div>
     </section>
+    {lightbox ? createPortal(
+      <div className="case-lightbox" role="dialog" aria-modal="true" aria-label={lightbox.alt}
+        onMouseDown={(event) => { if (event.target === event.currentTarget) closeImage(); }}>
+        <button ref={lightboxCloseRef} type="button" className="case-lightbox-close" onClick={() => closeImage()}
+          aria-label={locale === "ru" ? "Закрыть изображение" : "Close image"}>×</button>
+        <img src={lightbox.src} alt={lightbox.alt} />
+      </div>, document.body,
+    ) : null}</>
   );
 }

@@ -190,7 +190,7 @@ const RU_CONTENT: PortfolioContent = {
     },
     cases: {
       kicker: "Портфолио",
-      title: "Кейсы",
+      title: "Кейсы, которые можно посмотреть",
       filterAria: "Фильтр проектов",
       categories: {
         all: "Все", backend: "Бэкенд", frontend: "Фронтенд", ai: "ИИ", web: "Веб",
@@ -430,7 +430,7 @@ const EN_CONTENT: PortfolioContent = {
     },
     cases: {
       kicker: "Portfolio",
-      title: "Case Studies",
+      title: "Cases you can explore",
       filterAria: "Filter projects",
       categories: {
         all: "All", backend: "Backend", frontend: "Frontend", ai: "AI", web: "Web",
