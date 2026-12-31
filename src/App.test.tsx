@@ -124,6 +124,47 @@ describe("Portfolio App", () => {
     });
   });
 
+  it("keeps the cases section header visible even when scrolled past or remounted", async () => {
+    const observe = vi.fn();
+    const unobserve = vi.fn();
+    const disconnect = vi.fn();
+    vi.stubGlobal(
+      "IntersectionObserver",
+      vi.fn(() => ({
+        observe,
+        unobserve,
+        disconnect,
+        root: null,
+        rootMargin: "0px",
+        thresholds: [0.05],
+        takeRecords: () => [],
+      }))
+    );
+
+    try {
+      const { container } = render(<App />);
+      const header = container.querySelector(".cases-header") as HTMLElement;
+      expect(header).toBeInTheDocument();
+      expect(header).toHaveClass("is-visible");
+
+      // Имитируем перерисовку/HMR заголовка, когда он уже выше области просмотра
+      const parent = header.parentElement!;
+      header.remove();
+      const remounted = document.createElement("div");
+      remounted.className = "section-header cases-header";
+      remounted.setAttribute("data-reveal", "up");
+      remounted.getBoundingClientRect = () =>
+        ({ top: -120, bottom: -40, left: 0, right: 0, width: 0, height: 80, x: 0, y: -120, toJSON: () => ({}) });
+      parent.prepend(remounted);
+
+      await waitFor(() => {
+        expect(remounted).toHaveClass("is-visible");
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("removes focus with Escape across navigation, filters and theme controls", () => {
     render(<App />);
     const controls = [
