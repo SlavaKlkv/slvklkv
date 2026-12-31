@@ -1,5 +1,7 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ProfileData, UiStrings } from "../data/portfolio";
+
+type CopiedTarget = "telegram" | "email" | null;
 
 interface ContactSectionProps {
   profile: ProfileData;
@@ -7,17 +9,40 @@ interface ContactSectionProps {
 }
 
 export function ContactSection({ profile, ui }: ContactSectionProps) {
-  const [copied, setCopied] = useState(false);
+  const [copiedTarget, setCopiedTarget] = useState<CopiedTarget>(null);
+  const copyTimerRef = useRef<number | null>(null);
 
-  async function handleCopyTelegram() {
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
+
+  async function handleCopy(
+    target: Exclude<CopiedTarget, null>,
+    value: string
+  ) {
     try {
-      await navigator.clipboard.writeText(profile.telegramHandle);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
+      await navigator.clipboard.writeText(value);
+      setCopiedTarget(target);
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = window.setTimeout(() => {
+        setCopiedTarget(null);
+        copyTimerRef.current = null;
+      }, 2000);
     } catch {
       // ignore clipboard errors in restricted environments
     }
   }
+
+  const emailCopyLabel =
+    copiedTarget === "email"
+      ? ui.copiedLabel
+      : `${ui.copyPrefix} ${profile.email}`;
 
   return (
     <section id="contact" className="section" aria-labelledby="contact-heading">
@@ -44,13 +69,71 @@ export function ContactSection({ profile, ui }: ContactSectionProps) {
             <button
               type="button"
               className="btn"
-              onClick={handleCopyTelegram}
+              onClick={() => handleCopy("telegram", profile.telegramHandle)}
               aria-live="polite"
             >
-              {copied
+              {copiedTarget === "telegram"
                 ? ui.copiedLabel
                 : `${ui.copyPrefix} ${profile.telegramHandle}`}
             </button>
+            <div className="btn-group">
+              <a className="btn-group-main" href={`mailto:${profile.email}`}>
+                {profile.email}
+              </a>
+              <button
+                type="button"
+                className="btn-group-action"
+                onClick={() => handleCopy("email", profile.email)}
+                aria-label={emailCopyLabel}
+                title={emailCopyLabel}
+                data-copied={copiedTarget === "email" ? "true" : undefined}
+              >
+                {copiedTarget === "email" ? (
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M5 13l4 4L19 7"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                ) : (
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <rect
+                      x="9"
+                      y="9"
+                      width="11"
+                      height="11"
+                      rx="2"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                    />
+                    <path
+                      d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                )}
+              </button>
+              <span className="sr-only" aria-live="polite">
+                {copiedTarget === "email" ? ui.copiedLabel : ""}
+              </span>
+            </div>
             <a
               className="btn"
               href={profile.githubUrl}
