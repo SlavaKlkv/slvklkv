@@ -31,7 +31,7 @@ function CategoryIcon({ category }: { category: CaseCategory }) {
   switch (category) {
     case "backend":
       return (
-        <svg className="case-category-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <svg className="case-category-icon" viewBox="2 2 20 20" fill="currentColor" aria-hidden="true">
           <path d="M19.14 12.94a7.84 7.84 0 0 0 .05-1.88l2.03-1.58-2-3.46-2.39.96a7.95 7.95 0 0 0-1.63-.94L14.84 3h-4l-.36 3.04c-.58.22-1.12.53-1.63.94l-2.39-.96-2 3.46 2.03 1.58a7.84 7.84 0 0 0 0 1.88l-2.03 1.58 2 3.46 2.39-.96c.51.4 1.05.72 1.63.94l.36 3.04h4l.36-3.04c.58-.22 1.12-.53 1.63-.94l2.39.96 2-3.46-2.08-1.58ZM12.84 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8Z" transform="translate(-.84)" />
         </svg>
       );
@@ -65,7 +65,7 @@ function CategoryIcon({ category }: { category: CaseCategory }) {
       );
     case "telegram":
       return (
-        <svg className="case-category-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <svg className="case-category-icon" viewBox="-2.5 -2.5 29 29" fill="currentColor" aria-hidden="true">
           <path d={siTelegram.path} />
         </svg>
       );

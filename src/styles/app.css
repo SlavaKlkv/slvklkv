@@ -2096,7 +2096,7 @@ main:focus {
 .case-name-row { display: flex; align-items: center; gap: 0.65rem; min-width: 0; }
 .case-logo { display: block; flex: none; width: 1.75rem; height: 1.75rem; object-fit: contain; }
 .case-logo--marketplace-autolisting { width: 3.25rem; }
-.case-logo--agency { display: grid; place-items: center; font-size: 1.65rem; font-weight: 750; letter-spacing: -0.06em; }
+.case-logo--agency { display: grid; place-items: center; font-size: 1.65rem; font-weight: 750; line-height: 1; letter-spacing: -0.06em; }
 [data-theme="light"] .case-logo--marketplace-autolisting,
 [data-theme="light"] .case-logo--ent_docs_assist { filter: invert(1); }
 
