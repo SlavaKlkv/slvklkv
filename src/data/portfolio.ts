@@ -260,7 +260,7 @@ const RU_CONTENT: PortfolioContent = {
     roleParts: ["FullStack-разработчик", "AI-инженер"],
     english: "Английский B1–B2",
     summary:
-      "Создаю полноценные веб-продукты и AI-системы: от интерфейса и backend-архитектуры до LLM/RAG-пайплайнов, агентов и запуска в продакшн.",
+      "Создаю полноценные цифровые продукты и AI-системы: от интерфейса и backend-архитектуры до LLM/RAG-пайплайнов, агентов и запуска в продакшн.",
     metrics: [
       { value: "2× быстрее", label: "ускорение RAG-пайплайна (16.9s → 8.1s)" },
       { value: "End-to-End", label: "от UI и API до Docker и VPS в проде" },
@@ -500,7 +500,7 @@ const EN_CONTENT: PortfolioContent = {
     roleParts: ["FullStack Developer", "AI Engineer"],
     english: "English B1–B2",
     summary:
-      "I build end-to-end web products and AI systems — from UI and backend architecture to LLM/RAG pipelines, agents, and production deployment.",
+      "I build end-to-end digital products and AI systems — from UI and backend architecture to LLM/RAG pipelines, agents, and production deployment.",
     metrics: [
       { value: "2× faster", label: "RAG pipeline speedup (16.9s → 8.1s)" },
       { value: "End-to-End", label: "from UI & API to Docker & VPS in prod" },
