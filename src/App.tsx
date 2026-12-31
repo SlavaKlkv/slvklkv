@@ -181,7 +181,8 @@ export function App() {
 
         <CaseStudiesSection
           cases={caseStudies}
-          githubUrl={profile.githubUrl}
+          githubReposUrl={profile.githubReposUrl}
+          locale={locale}
           ui={ui.cases}
         />
 
