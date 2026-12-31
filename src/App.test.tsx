@@ -67,17 +67,38 @@ describe("Portfolio App", () => {
     fireEvent.click(card!);
     expect(card).toHaveAttribute("aria-expanded", "true");
     expect(screen.getAllByRole("heading", { level: 3, name: secondCase.name })).toHaveLength(2);
-    fireEvent.click(screen.getByRole("button", { name: "Десктоп" }));
+    fireEvent.mouseLeave(card!.parentElement!);
+    expect(card).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(screen.getByRole("button", { name: "Десктопное приложение" }));
     expect(screen.getByRole("heading", { level: 3, name: "Photo Metadata AI" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { level: 3, name: secondCase.name })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Все" }));
-    expect(screen.getAllByRole("button", { name: /Подробнее/ }).length).toBe(5);
+    expect(screen.getAllByRole("button", { name: /MP Autolisting|Enterprise Docs Assistant|Keitaro Campaign Manager|Agency Leads CRM|Photo Metadata AI/ }).length).toBe(5);
 
     expect(
       screen.getByRole("link", { name: /Все репозитории на GitHub/i })
     ).toHaveAttribute("href", "https://github.com/SlavaKlkv?tab=repositories");
     fireEvent.click(screen.getByRole("button", { name: /Photo Metadata AI/ }));
     expect(screen.getByRole("link", { name: "Лендинг" })).toBeInTheDocument();
+  });
+
+  it("opens a project on hover and keeps it open after pinning", () => {
+    render(<App />);
+    const card = screen.getByRole("heading", { level: 3, name: "MP Autolisting" }).closest("button")!;
+    const slot = card.parentElement!;
+
+    fireEvent.mouseEnter(slot);
+    expect(screen.getByRole("button", { name: "Закрепить" })).toBeInTheDocument();
+    fireEvent.mouseLeave(slot);
+    expect(screen.queryByRole("button", { name: "Закрепить" })).not.toBeInTheDocument();
+
+    fireEvent.mouseEnter(slot);
+    fireEvent.click(screen.getByRole("button", { name: "Закрепить" }));
+    fireEvent.mouseLeave(slot);
+    expect(screen.getByRole("button", { name: "Открепить" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("heading", { level: 2, name: "Кейсы" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Свернуть" }));
+    expect(screen.queryByRole("button", { name: "Открепить" })).not.toBeInTheDocument();
   });
 
   it("opens and filters the Cmd+K command palette", () => {
