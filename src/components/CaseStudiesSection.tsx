@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { siTelegram } from "simple-icons";
 import type { CaseCategory, CaseStudyItem, UiStrings } from "../data/portfolio";
 import type { Locale } from "../i18n/locale";
-import { CasePreview } from "./CasePreviews";
+import { CasePreview, type LightboxImage } from "./CasePreviews";
 import { CaseLogo } from "./CaseLogo";
 import { TechBadge } from "./TechBadge";
 
@@ -84,7 +84,7 @@ function CaseDetails({ item, locale, ui, onClose, onOpenImage, onMount }: {
   locale: Locale;
   ui: UiStrings["cases"];
   onClose: () => void;
-  onOpenImage: (src: string, alt: string, trigger: HTMLButtonElement) => void;
+  onOpenImage: (images: LightboxImage[], index: number, trigger: HTMLButtonElement) => void;
   onMount: (node: HTMLElement | null) => void;
 }) {
   return (
@@ -121,9 +121,10 @@ export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseSt
   const [category, setCategory] = useState<CaseCategory | "all">("all");
   const [activeId, setActiveId] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(null);
+  const [lightbox, setLightbox] = useState<{ images: LightboxImage[]; index: number } | null>(null);
   const triggerRefs = useRef(new Map<string, HTMLButtonElement>());
   const imageTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const lightboxRef = useRef<HTMLDivElement | null>(null);
   const lightboxCloseRef = useRef<HTMLButtonElement | null>(null);
   const activeDetailRef = useRef<HTMLElement | null>(null);
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -207,27 +208,56 @@ export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseSt
     return () => cancelAnimationFrame(frame);
   }, [activeId]);
 
+  const isLightboxOpen = lightbox !== null;
+
   useEffect(() => {
-    if (!lightbox) return;
+    if (!isLightboxOpen) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     lightboxCloseRef.current?.focus();
     return () => { document.body.style.overflow = previousOverflow; };
-  }, [lightbox]);
+  }, [isLightboxOpen]);
 
-  function closeImage(restoreFocus = true) {
+  function closeImage() {
     setLightbox(null);
-    if (restoreFocus) imageTriggerRef.current?.focus();
+    imageTriggerRef.current?.blur();
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+  }
+
+  function stepImage(delta: number) {
+    setLightbox((prev) => {
+      if (!prev || prev.images.length < 2) return prev;
+      const nextIndex = (prev.index + delta + prev.images.length) % prev.images.length;
+      return { ...prev, index: nextIndex };
+    });
   }
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape" && lightbox) {
         event.preventDefault();
-        closeImage(false);
+        closeImage();
+      } else if (event.key === "ArrowLeft" && lightbox && lightbox.images.length > 1) {
+        event.preventDefault();
+        stepImage(-1);
+      } else if (event.key === "ArrowRight" && lightbox && lightbox.images.length > 1) {
+        event.preventDefault();
+        stepImage(1);
       } else if (event.key === "Tab" && lightbox) {
         event.preventDefault();
-        lightboxCloseRef.current?.focus();
+        const buttons = Array.from(
+          lightboxRef.current?.querySelectorAll<HTMLButtonElement>("button") ?? [],
+        );
+        if (buttons.length === 0) {
+          lightboxCloseRef.current?.focus();
+          return;
+        }
+        const currentIdx = buttons.indexOf(document.activeElement as HTMLButtonElement);
+        const dir = event.shiftKey ? -1 : 1;
+        const nextIdx = currentIdx === -1 ? 0 : (currentIdx + dir + buttons.length) % buttons.length;
+        buttons[nextIdx]?.focus();
       } else if (event.key === "Escape" && activeId) {
         event.preventDefault();
         setActiveId(null);
@@ -300,7 +330,7 @@ export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseSt
                   </span>
                 </button>
                 {isActive ? <CaseDetails item={item} locale={locale} ui={ui} onClose={() => closeDetails(item.id)}
-                  onOpenImage={(src, alt, trigger) => { imageTriggerRef.current = trigger; setLightbox({ src, alt }); }}
+                  onOpenImage={(images, index, trigger) => { imageTriggerRef.current = trigger; setLightbox({ images, index }); }}
                   onMount={(node) => { activeDetailRef.current = node; }} /> : null}
               </div>
             );
@@ -309,7 +339,8 @@ export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseSt
       </div>
     </section>
     {lightbox ? createPortal(
-      <div className="case-lightbox" role="dialog" aria-modal="true" aria-label={lightbox.alt}
+      <div ref={lightboxRef} className="case-lightbox" role="dialog" aria-modal="true"
+        aria-label={lightbox.images[lightbox.index].alt}
         onMouseDown={(event) => { if (event.target === event.currentTarget) closeImage(); }}>
         <button ref={lightboxCloseRef} type="button" className="case-lightbox-close" onClick={() => closeImage()}
           aria-label={locale === "ru" ? "Закрыть изображение" : "Close image"}>
@@ -317,7 +348,30 @@ export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseSt
             <path d="M4 4l10 10M14 4L4 14" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
           </svg>
         </button>
-        <img src={lightbox.src} alt={lightbox.alt} />
+        {lightbox.images.length > 1 ? (
+          <>
+            <button type="button" className="case-lightbox-nav case-lightbox-nav--prev"
+              onClick={() => stepImage(-1)}
+              aria-label={locale === "ru" ? "Предыдущее изображение" : "Previous image"}>
+              <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <path d="M11.25 3.75 6 9l5.25 5.25" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+            <button type="button" className="case-lightbox-nav case-lightbox-nav--next"
+              onClick={() => stepImage(1)}
+              aria-label={locale === "ru" ? "Следующее изображение" : "Next image"}>
+              <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <path d="M6.75 3.75 12 9l-5.25 5.25" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+          </>
+        ) : null}
+        <img src={lightbox.images[lightbox.index].src} alt={lightbox.images[lightbox.index].alt} />
+        {lightbox.images.length > 1 ? (
+          <span className="case-lightbox-counter" aria-live="polite">
+            {lightbox.index + 1} / {lightbox.images.length}
+          </span>
+        ) : null}
       </div>, document.body,
     ) : null}</>
   );

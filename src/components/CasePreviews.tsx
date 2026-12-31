@@ -1,9 +1,14 @@
 import type { Locale } from "../i18n/locale";
 
+export interface LightboxImage {
+  src: string;
+  alt: string;
+}
+
 interface CasePreviewProps {
   caseId: string;
   locale: Locale;
-  onOpen: (src: string, alt: string, trigger: HTMLButtonElement) => void;
+  onOpen: (images: LightboxImage[], index: number, trigger: HTMLButtonElement) => void;
 }
 
 interface SingleScreenshotConfig {
@@ -86,12 +91,16 @@ export function CasePreview({ caseId, locale, onOpen }: CasePreviewProps) {
   if (!config) return null;
 
   if (config.kind === "phones") {
+    const images: LightboxImage[] = config.screens.map((screen) => ({
+      src: screen.src,
+      alt: screen.alt[locale],
+    }));
     return (
       <div className="case-shot case-shot--phones">
-        {config.screens.map((screen) => (
+        {config.screens.map((screen, index) => (
           <button key={screen.src} type="button" className="case-shot-phone case-shot-open"
             aria-label={`${locale === "ru" ? "Открыть изображение" : "Open image"}: ${screen.alt[locale]}`}
-            onClick={(event) => onOpen(screen.src, screen.alt[locale], event.currentTarget)}>
+            onClick={(event) => onOpen(images, index, event.currentTarget)}>
             <img
               className="case-shot-img"
               src={screen.src}
@@ -109,12 +118,12 @@ export function CasePreview({ caseId, locale, onOpen }: CasePreviewProps) {
       <figure className="case-shot">
         <button type="button" className="case-shot-open case-shot-open--dark"
           aria-label={`${locale === "ru" ? "Открыть изображение" : "Open image"}: ${config.alt[locale]}`}
-          onClick={(event) => onOpen(config.src, config.alt[locale], event.currentTarget)}>
+          onClick={(event) => onOpen([{ src: config.src, alt: config.alt[locale] }], 0, event.currentTarget)}>
           <img className="case-shot-img" src={config.src} alt={config.alt[locale]} decoding="async" />
         </button>
         <button type="button" className="case-shot-open case-shot-open--light"
           aria-label={`${locale === "ru" ? "Открыть изображение" : "Open image"}: ${config.alt[locale]}`}
-          onClick={(event) => onOpen(config.lightSrc!, config.alt[locale], event.currentTarget)}>
+          onClick={(event) => onOpen([{ src: config.lightSrc!, alt: config.alt[locale] }], 0, event.currentTarget)}>
           <img className="case-shot-img" src={config.lightSrc} alt={config.alt[locale]} decoding="async" />
         </button>
       </figure>
@@ -125,7 +134,7 @@ export function CasePreview({ caseId, locale, onOpen }: CasePreviewProps) {
     <figure className="case-shot">
       <button type="button" className="case-shot-open"
         aria-label={`${locale === "ru" ? "Открыть изображение" : "Open image"}: ${config.alt[locale]}`}
-        onClick={(event) => onOpen(config.src, config.alt[locale], event.currentTarget)}>
+        onClick={(event) => onOpen([{ src: config.src, alt: config.alt[locale] }], 0, event.currentTarget)}>
         <img className="case-shot-img" src={config.src} alt={config.alt[locale]} decoding="async" />
       </button>
     </figure>

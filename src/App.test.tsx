@@ -95,11 +95,47 @@ describe("Portfolio App", () => {
     fireEvent.click(screenshot);
     const dialog = screen.getByRole("dialog", { name: /Enterprise Docs Assistant/ });
     expect(dialog.querySelector("img")).toHaveAttribute("src", "/cases/ent-docs-assist-dark.png");
+    expect(screen.queryByRole("button", { name: "Следующее изображение" })).not.toBeInTheDocument();
     const close = screen.getByRole("button", { name: "Закрыть изображение" });
     fireEvent.keyDown(close, { key: "Escape" });
     expect(screen.queryByRole("dialog", { name: /Enterprise Docs Assistant/ })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Подробнее: Enterprise Docs Assistant" })).toHaveAttribute("aria-expanded", "true");
     expect(close).not.toHaveFocus();
+    expect(screenshot).not.toHaveFocus();
+  });
+
+  it("switches multi-screen case screenshots with arrows and blurs trigger on close", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Подробнее: MP Autolisting" }));
+    const screenshots = screen.getAllByRole("button", { name: /Открыть изображение: MP Autolisting/ });
+    expect(screenshots).toHaveLength(2);
+
+    fireEvent.click(screenshots[0]);
+    const getDialogImg = () => screen.getByRole("dialog").querySelector("img");
+    expect(getDialogImg()).toHaveAttribute("src", "/cases/mp-autolisting-card.png");
+
+    // Переключение клавишами ArrowRight и ArrowLeft
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    expect(getDialogImg()).toHaveAttribute("src", "/cases/mp-autolisting-dashboard.png");
+    fireEvent.keyDown(window, { key: "ArrowLeft" });
+    expect(getDialogImg()).toHaveAttribute("src", "/cases/mp-autolisting-card.png");
+
+    // Переключение кнопками-стрелками
+    fireEvent.click(screen.getByRole("button", { name: "Следующее изображение" }));
+    expect(getDialogImg()).toHaveAttribute("src", "/cases/mp-autolisting-dashboard.png");
+    fireEvent.click(screen.getByRole("button", { name: "Предыдущее изображение" }));
+    expect(getDialogImg()).toHaveAttribute("src", "/cases/mp-autolisting-card.png");
+
+    // Закрытие по кнопке и расфокус триггера
+    fireEvent.click(screen.getByRole("button", { name: "Закрыть изображение" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screenshots[0]).not.toHaveFocus();
+
+    // Закрытие по фону и расфокус триггера
+    fireEvent.click(screenshots[1]);
+    fireEvent.mouseDown(screen.getByRole("dialog"));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screenshots[1]).not.toHaveFocus();
   });
 
   it("scrolls back to the start of the cases section when closing a card", async () => {
