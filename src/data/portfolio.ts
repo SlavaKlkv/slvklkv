@@ -38,7 +38,7 @@ export interface CapabilityItem {
   id: string;
   title: string;
   description: string;
-  proofLabel: string;
+  proofLabel?: string;
   proofUrl?: string;
   stack: string[];
 }
@@ -325,37 +325,51 @@ const RU_CONTENT: PortfolioContent = {
       id: "ai-rag",
       title: "AI и RAG-сервисы в продакшене",
       description:
-        "Проектирую поиск по корпоративным документам со ссылками на источники, агентные сценарии (LangGraph, MCP) и отказоустойчивую маршрутизацию между локальными и облачными LLM.",
+        "Проектирую гибридный поиск по корпоративным документам со ссылками на источники, оркестрацию агентов (LangGraph, MCP), OCR и отказоустойчивую маршрутизацию между локальными и облачными LLM.",
       proofLabel: "Enterprise Docs Assistant · 16.9s → 8.1s",
-      proofUrl: "https://github.com/SlavaKlkv/local_knowledge_rag",
-      stack: ["FastAPI", "Qdrant", "LangGraph", "MCP", "Ollama / Gemini"],
+      proofUrl: "https://github.com/SlavaKlkv/ent_docs_assist",
+      stack: ["FastAPI", "Qdrant", "RAG", "LangGraph", "MCP", "Ollama / Gemini"],
+    },
+    {
+      id: "local-ai-agents",
+      title: "Локальные LLM, дообучение и безопасные агенты",
+      description:
+        "Разворачиваю приватный LLM/VLM inference на Apple Silicon (MLX) с OpenAI-совместимым API, провожу дообучение адаптеров (LoRA/DoRA) и eval-стенды, строю агентов с песочницей кода, политикой прав, защитой от prompt injection и доступом по Tailscale.",
+      stack: ["MLX / mlx-vlm", "LoRA / DoRA", "MCP", "Open WebUI", "SearXNG", "Tailscale"],
     },
     {
       id: "fullstack-tma",
-      title: "Fullstack-продукты и Telegram Mini Apps",
+      title: "Fullstack-продукты и Telegram-экосистема",
       description:
-        "Собираю веб-приложения и Mini Apps под ключ: от чистого адаптивного интерфейса на React и TypeScript до типизированного API, базы данных и деплоя.",
+        "Собираю веб-приложения, CRM, Telegram Mini Apps и ботов под ключ: от адаптивного интерфейса на React и TypeScript до типизированного API, WebSocket, OAuth/JWT, интеграций (Bot API, Telethon) и деплоя.",
       proofLabel: "MP Autolisting · GitHub",
       proofUrl: "https://github.com/SlavaKlkv/marketplace-autolisting",
-      stack: ["React", "TypeScript", "FastAPI", "PostgreSQL", "Telegram"],
+      stack: ["React", "TypeScript", "Vite", "FastAPI", "PostgreSQL", "Telegram"],
     },
     {
       id: "desktop-multimodal",
       title: "Десктоп и мультимодальные пайплайны",
       description:
-        "Разрабатываю кроссплатформенные клиенты на Electron и пакетную обработку медиафайлов с локальным inference, профилями нагрузки и fallback между моделями.",
+        "Разрабатываю кроссплатформенные клиенты на Electron и пакетную обработку медиафайлов и документов с локальным и облачным inference, профилями нагрузки и fallback между моделями.",
       proofLabel: "Photo Metadata AI · Обзор",
       proofUrl: "https://slavaklkv.github.io/photo_metadata_ai/landing/",
-      stack: ["Electron", "React", "Python", "Multimodal AI", "vLLM"],
+      stack: ["Electron", "React", "Python", "Multimodal AI", "vLLM", "OCR"],
     },
     {
-      id: "backend-ops",
-      title: "Надёжный backend и production-инфраструктура",
+      id: "backend-architecture",
+      title: "Надёжный backend и распределённые сервисы",
       description:
-        "Выстраиваю асинхронную архитектуру, очереди, идемпотентность, Docker Compose, CI/CD, мониторинг и предсказуемую эксплуатацию на VPS.",
+        "Проектирую асинхронный и событийный backend на FastAPI и Django/DRF: очереди задач, идемпотентность, паттерны Saga/Outbox и Unit of Work, миграции БД, тестирование и наблюдаемость.",
       proofLabel: "Microservices · Kafka / Saga / Outbox",
       proofUrl: "https://github.com/SlavaKlkv/microservices",
-      stack: ["Python", "Kafka", "Redis", "Docker Compose", "Prometheus"],
+      stack: ["Python", "Django / DRF", "Kafka", "Celery", "Redis", "SQLAlchemy"],
+    },
+    {
+      id: "infra-networking",
+      title: "Серверная инфраструктура, сети и эксплуатация",
+      description:
+        "Настраиваю Linux/VPS, каскадную сетевую маршрутизацию (HAProxy SNI/Host, nftables, firewall), домены и HTTPS (Caddy, Nginx), контейнеризацию, CI/CD, сетевые замеры и автоматический backup/restore с dry-run проверками.",
+      stack: ["Docker Compose", "HAProxy", "nftables", "Caddy / Nginx", "rclone", "Prometheus / Grafana"],
     },
   ],
 };
@@ -537,37 +551,51 @@ const EN_CONTENT: PortfolioContent = {
       id: "ai-rag",
       title: "Production AI & RAG Systems",
       description:
-        "I build internal document search with verifiable citations, agentic workflows (LangGraph, MCP), and resilient routing across local and cloud LLMs.",
+        "I build hybrid search over internal docs with verifiable citations, agent orchestration (LangGraph, MCP), OCR, and resilient routing across local and cloud LLMs.",
       proofLabel: "Enterprise Docs Assistant · 16.9s → 8.1s",
-      proofUrl: "https://github.com/SlavaKlkv/local_knowledge_rag",
-      stack: ["FastAPI", "Qdrant", "LangGraph", "MCP", "Ollama / Gemini"],
+      proofUrl: "https://github.com/SlavaKlkv/ent_docs_assist",
+      stack: ["FastAPI", "Qdrant", "RAG", "LangGraph", "MCP", "Ollama / Gemini"],
+    },
+    {
+      id: "local-ai-agents",
+      title: "Local LLMs, Fine-Tuning & Safe Agents",
+      description:
+        "I deploy private LLM/VLM inference on Apple Silicon (MLX) with OpenAI-compatible APIs, run LoRA/DoRA adapter fine-tuning and eval harnesses, and build tool-using agents with code sandboxing, permission policies, prompt-injection guards, and Tailscale access.",
+      stack: ["MLX / mlx-vlm", "LoRA / DoRA", "MCP", "Open WebUI", "SearXNG", "Tailscale"],
     },
     {
       id: "fullstack-tma",
-      title: "Fullstack Products & Telegram Mini Apps",
+      title: "Fullstack Products & Telegram Ecosystem",
       description:
-        "End-to-end web apps and Mini Apps: from clean responsive React/TypeScript interfaces to typed APIs, databases, and production deployment.",
+        "End-to-end web apps, CRMs, Telegram Mini Apps, and bots: from responsive React/TypeScript interfaces to typed APIs, WebSocket, OAuth/JWT, Telegram integrations (Bot API, Telethon), and production deployment.",
       proofLabel: "MP Autolisting · GitHub",
       proofUrl: "https://github.com/SlavaKlkv/marketplace-autolisting",
-      stack: ["React", "TypeScript", "FastAPI", "PostgreSQL", "Telegram"],
+      stack: ["React", "TypeScript", "Vite", "FastAPI", "PostgreSQL", "Telegram"],
     },
     {
       id: "desktop-multimodal",
       title: "Desktop & Multimodal Pipelines",
       description:
-        "Cross-platform Electron clients and batch media processing with local inference, hardware profiles, and multi-model fallback.",
+        "Cross-platform Electron clients and batch media/document processing with local and cloud inference, hardware profiles, and multi-model fallback.",
       proofLabel: "Photo Metadata AI · Overview",
       proofUrl: "https://slavaklkv.github.io/photo_metadata_ai/landing/",
-      stack: ["Electron", "React", "Python", "Multimodal AI", "vLLM"],
+      stack: ["Electron", "React", "Python", "Multimodal AI", "vLLM", "OCR"],
     },
     {
-      id: "backend-ops",
-      title: "Reliable Backend & Production Ops",
+      id: "backend-architecture",
+      title: "Reliable Backend & Distributed Services",
       description:
-        "Async architectures, queues, idempotency, Docker Compose, CI/CD, observability, and predictable VPS operations.",
+        "I design async and event-driven backends with FastAPI and Django/DRF: task queues, idempotency, Saga/Outbox and Unit of Work patterns, DB migrations, automated testing, and observability.",
       proofLabel: "Microservices · Kafka / Saga / Outbox",
       proofUrl: "https://github.com/SlavaKlkv/microservices",
-      stack: ["Python", "Kafka", "Redis", "Docker Compose", "Prometheus"],
+      stack: ["Python", "Django / DRF", "Kafka", "Celery", "Redis", "SQLAlchemy"],
+    },
+    {
+      id: "infra-networking",
+      title: "Server Infrastructure, Networking & Ops",
+      description:
+        "I configure Linux/VPS servers, cascaded network routing (HAProxy SNI/Host, nftables, firewall), domains and HTTPS (Caddy, Nginx), containers, CI/CD, network benchmarks, and automated backup/restore with dry-run verification.",
+      stack: ["Docker Compose", "HAProxy", "nftables", "Caddy / Nginx", "rclone", "Prometheus / Grafana"],
     },
   ],
 };

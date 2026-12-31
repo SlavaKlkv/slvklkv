@@ -28,6 +28,20 @@ describe("Portfolio App", () => {
     expect(
       screen.getByRole("heading", { level: 2, name: /Задачи, которые закрываю/i })
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", {
+        level: 3,
+        name: /Локальные LLM, дообучение и безопасные агенты/i,
+      })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", {
+        level: 3,
+        name: /Серверная инфраструктура, сети и эксплуатация/i,
+      })
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/\bsrvr\b/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/\bunbnd/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/Москва/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/Сейчас/i)).not.toBeInTheDocument();
   });
