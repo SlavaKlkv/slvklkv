@@ -1,97 +1,118 @@
-import { type CSSProperties, useMemo } from "react";
-import type { CaseStudyItem } from "../data/portfolio";
+import type { CSSProperties } from "react";
 import { TechBadge } from "./TechBadge";
 
 interface TechMarqueeProps {
-  cases: CaseStudyItem[];
   ariaLabel: string;
 }
 
-const EXTRA_TECH = [
-  "React 19",
-  "TypeScript",
-  "JavaScript",
-  "HTML5",
-  "CSS3",
-  "Vite",
-  "Electron",
-  "Telegram Mini Apps",
-  "Python",
-  "FastAPI",
-  "Django",
-  "DRF",
-  "Flask",
-  "Pydantic",
-  "REST / OpenAPI",
-  "WebSocket",
-  "OAuth 2.0",
-  "JWT",
-  "PostgreSQL",
-  "Qdrant",
-  "Redis",
-  "SQLite",
-  "SQLAlchemy 2",
-  "Alembic",
-  "asyncio",
-  "Celery",
-  "Kafka",
-  "LangGraph",
-  "MCP",
-  "RAG",
-  "Hybrid Retrieval",
-  "Multimodal AI",
-  "Ollama",
-  "vLLM",
-  "Gemini",
-  "OpenRouter",
-  "Tesseract OCR",
-  "Google Drive API",
-  "Telegram Bot API",
-  "Telethon",
-  "Docker",
-  "Docker Compose",
-  "Nginx",
-  "Caddy",
-  "Uvicorn",
-  "Gunicorn",
-  "Linux / VPS",
-  "GitHub Actions",
-  "Prometheus",
-  "Grafana",
-  "systemd",
-  "Saga & Outbox",
-  "Unit of Work",
-  "pytest",
-  "Vitest",
-  "ruff",
-  "mypy",
-  "Git",
+/**
+ * Явные смысловые дорожки стека (FullStack-порядок сверху вниз, без версий и дублей):
+ * 1. Frontend & Backend (языки, фреймворки, API)
+ * 2. AI / RAG, Data & Integrations
+ * 3. Infra, DevOps, Architecture & QA
+ */
+export const TECH_ROWS: readonly (readonly string[])[] = [
+  [
+    "React",
+    "TypeScript",
+    "JavaScript",
+    "HTML",
+    "CSS",
+    "SCSS",
+    "Mantine",
+    "Vite",
+    "Electron",
+    "Telegram Mini Apps",
+    "Swift",
+    "Python",
+    "FastAPI",
+    "Django",
+    "DRF",
+    "Flask",
+    "Pydantic",
+    "aiogram",
+    "REST / OpenAPI",
+    "WebSocket",
+    "SSE",
+    "OAuth",
+    "JWT",
+    "Shell / Bash",
+  ],
+  [
+    "LangGraph",
+    "LangChain",
+    "MCP",
+    "RAG",
+    "Hybrid Retrieval",
+    "Multimodal AI",
+    "MLX",
+    "LoRA / DoRA",
+    "Ollama",
+    "vLLM",
+    "Gemini",
+    "OpenRouter",
+    "Open WebUI",
+    "SearXNG",
+    "Tesseract OCR",
+    "PostgreSQL",
+    "Qdrant",
+    "Redis",
+    "SQLite",
+    "SQLAlchemy",
+    "Alembic",
+    "asyncio",
+    "Celery",
+    "Kafka",
+    "RabbitMQ",
+    "Telegram Bot API",
+    "Telethon",
+    "Google Drive API",
+    "WooCommerce",
+    "Yandex Pay",
+    "Keitaro API",
+  ],
+  [
+    "Docker",
+    "Docker Compose",
+    "Nginx",
+    "Caddy",
+    "HAProxy",
+    "nftables",
+    "Tailscale",
+    "Uvicorn",
+    "Gunicorn",
+    "Linux / VPS",
+    "Google Cloud Run",
+    "Render",
+    "S3",
+    "rclone",
+    "ClamAV",
+    "GitHub Actions",
+    "Prometheus",
+    "Grafana",
+    "Structlog",
+    "systemd",
+    "Makefile",
+    "uv",
+    "Saga & Outbox",
+    "Unit of Work",
+    "pytest",
+    "Vitest",
+    "ruff",
+    "mypy",
+    "Git",
+  ],
 ];
 
 /**
  * Бегущие разнонаправленные дорожки со всеми технологиями стека.
  * Дублирует элементы в каждой дорожке для бесшовного бесконечного цикла.
  */
-export function TechMarquee({ cases, ariaLabel }: TechMarqueeProps) {
-  const rows = useMemo(() => {
-    const unique = new Set<string>(EXTRA_TECH);
-    for (const item of cases) {
-      for (const tech of item.stack) unique.add(tech);
-    }
-
-    const all = Array.from(unique);
-    const size = Math.ceil(all.length / 3);
-    return [
-      all.slice(0, size),
-      all.slice(size, size * 2),
-      all.slice(size * 2),
-    ];
-  }, [cases]);
-
+export function TechMarquee({ ariaLabel }: TechMarqueeProps) {
   return (
     <section className="marquee-section" aria-label={ariaLabel}>
       <div className="marquee-stack">
-        {rows.map((items, rowIdx) => (
+        {TECH_ROWS.map((items, rowIdx) => (
           <div
             key={rowIdx}
             className={`marquee-row ${rowIdx % 2 === 1 ? "marquee-row--reverse" : ""}`}
