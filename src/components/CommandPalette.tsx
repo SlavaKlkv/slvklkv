@@ -123,7 +123,7 @@ export function CommandPalette({
         group: ui.groups.demos,
         label: `${item.name} — ${item.tagline}`,
         hint: "↗",
-        action: () => openExternal(item.liveUrl),
+        action: () => openExternal(item.liveUrl ?? item.repoUrl),
       })),
       {
         id: "link-telegram",
