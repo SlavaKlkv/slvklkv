@@ -134,9 +134,7 @@ export function App() {
           <div className="container hero-inner">
             <div className="hero-badge reveal-1">
               <span className="hero-dot" aria-hidden="true" />
-              <span>
-                {profile.availability} · {profile.location}
-              </span>
+              <span>{profile.location}</span>
             </div>
 
             <h1 className="hero-title reveal-2">{profile.name}</h1>
