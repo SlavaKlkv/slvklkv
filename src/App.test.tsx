@@ -10,14 +10,21 @@ describe("Portfolio App", () => {
   });
 
   it("renders profile identity, skip link, and resume link", () => {
-    render(<App />);
+    const { container } = render(<App />);
     expect(
       screen.getByRole("link", { name: "Перейти к основному содержимому" })
     ).toHaveAttribute("href", "#main-content");
     expect(
       screen.getByRole("heading", { level: 1, name: PROFILE.name })
     ).toBeInTheDocument();
-    expect(screen.getByText(PROFILE.role)).toBeInTheDocument();
+    expect(container.querySelector(".hero-role")).toHaveTextContent(
+      PROFILE.role
+    );
+    expect(
+      screen.queryByText(/Открыт к предложениям/i)
+    ).not.toBeInTheDocument();
+    expect(container.querySelector(".hero-badge")).not.toBeInTheDocument();
+    expect(container.querySelector(".hero-role-dash")).not.toBeInTheDocument();
 
     const resumeLinks = screen.getAllByRole("link", { name: "Резюме" });
     expect(resumeLinks).toHaveLength(2);
@@ -79,7 +86,7 @@ describe("Portfolio App", () => {
 
   it("switches between Russian and English localization", () => {
     const en = getPortfolio("en");
-    render(<App />);
+    const { container } = render(<App />);
 
     const enBtn = screen.getByRole("button", { name: "EN" });
     fireEvent.click(enBtn);
@@ -92,6 +99,10 @@ describe("Portfolio App", () => {
     expect(
       screen.getByRole("heading", { level: 1, name: en.profile.name })
     ).toBeInTheDocument();
+    expect(container.querySelector(".hero-role")).toHaveTextContent(
+      en.profile.role
+    );
+    expect(screen.queryByText(/Open to offers/i)).not.toBeInTheDocument();
     const enResumeLinks = screen.getAllByRole("link", {
       name: "Resume",
     });

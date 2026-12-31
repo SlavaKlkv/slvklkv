@@ -1,6 +1,6 @@
 # slvklkv
 
-Личный сайт-портфолио Вячеслава Куликова — **Fullstack-разработчик**.
+Личный сайт-портфолио Вячеслава Куликова — **FullStack Developer & AI Engineer**.
 
 **Постоянная ссылка:** [slvklkv.com](https://slvklkv.com)  
 **Локальная разработка (DEV):** [http://localhost:5173](http://localhost:5173)

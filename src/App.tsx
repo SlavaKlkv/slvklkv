@@ -108,19 +108,15 @@ export function App() {
           <div className="hero-spotlight" aria-hidden="true" />
 
           <div className="container hero-inner">
-            <div className="hero-badge reveal-1">
-              <span className="hero-dot" aria-hidden="true" />
-              <span>{profile.availability} · {profile.location}</span>
-            </div>
-
-            <h1 className="hero-title reveal-2">{profile.name}</h1>
-            <p className="hero-role reveal-3">
-              <span className="hero-role-dash" aria-hidden="true" />
-              {profile.role}
+            <h1 className="hero-title reveal-1">{profile.name}</h1>
+            <p className="hero-role reveal-2">
+              <span className="hero-role-part">{profile.roleParts[0]}</span>{" "}
+              <span className="hero-role-amp">&amp;</span>{" "}
+              <span className="hero-role-part">{profile.roleParts[1]}</span>
             </p>
-            <p className="hero-summary reveal-4">{profile.summary}</p>
+            <p className="hero-summary reveal-3">{profile.summary}</p>
 
-            <div className="hero-cta reveal-5">
+            <div className="hero-cta reveal-4">
               <a
                 className="btn btn-primary btn-shimmer"
                 href={profile.telegramUrl}
@@ -150,8 +146,8 @@ export function App() {
               </a>
             </div>
 
-            <dl className="metrics-strip reveal-6">
-              {profile.metrics.filter((_, index) => index !== 1).map((item) => (
+            <dl className="metrics-strip reveal-5">
+              {profile.metrics.map((item) => (
                 <div key={item.value} className="metric-item">
                   <dt className="metric-value">{item.value}</dt>
                   <dd className="metric-label">{item.label}</dd>
