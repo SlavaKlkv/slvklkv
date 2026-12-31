@@ -312,7 +312,11 @@ export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseSt
       <div className="case-lightbox" role="dialog" aria-modal="true" aria-label={lightbox.alt}
         onMouseDown={(event) => { if (event.target === event.currentTarget) closeImage(); }}>
         <button ref={lightboxCloseRef} type="button" className="case-lightbox-close" onClick={() => closeImage()}
-          aria-label={locale === "ru" ? "Закрыть изображение" : "Close image"}>×</button>
+          aria-label={locale === "ru" ? "Закрыть изображение" : "Close image"}>
+          <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path d="M4 4l10 10M14 4L4 14" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+          </svg>
+        </button>
         <img src={lightbox.src} alt={lightbox.alt} />
       </div>, document.body,
     ) : null}</>
