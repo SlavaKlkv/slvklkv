@@ -66,6 +66,8 @@ export function CommandPalette({
       setSelectedIndex(0);
       setCopied(false);
       window.setTimeout(() => inputRef.current?.focus(), 0);
+    } else if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
     }
   }, [open]);
 

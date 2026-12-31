@@ -147,14 +147,18 @@ describe("Portfolio App", () => {
     fireEvent.click(screen.getByRole("button", { name: "Подробнее: Enterprise Docs Assistant" }));
     expect(scrollIntoView).not.toHaveBeenCalled();
 
+    const trigger = screen.getByRole("button", { name: "Подробнее: Enterprise Docs Assistant" });
     fireEvent.click(screen.getByRole("button", { name: "Свернуть" }));
+    expect(trigger).not.toHaveFocus();
     await waitFor(() => {
       expect(scrollIntoView).toHaveBeenCalledWith({ behavior: "smooth", block: "start" });
     });
 
     scrollIntoView.mockClear();
-    fireEvent.click(screen.getByRole("button", { name: "Подробнее: MP Autolisting" }));
+    const mpTrigger = screen.getByRole("button", { name: "Подробнее: MP Autolisting" });
+    fireEvent.click(mpTrigger);
     fireEvent.keyDown(window, { key: "Escape" });
+    expect(mpTrigger).not.toHaveFocus();
     await waitFor(() => {
       expect(scrollIntoView).toHaveBeenCalledWith({ behavior: "smooth", block: "start" });
     });
