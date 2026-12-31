@@ -146,13 +146,12 @@ export function CaseStudiesSection({
                   </span>
                   <div className="project-links">
                     <a
-                      className="project-link project-link-live"
+                      className="project-link"
                       href={activeCase.liveUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`${ui.liveAriaPrefix} ${activeCase.name}`}
                     >
-                      <span className="live-pulse" aria-hidden="true" />
                       {ui.liveLink}
                     </a>
                     <a

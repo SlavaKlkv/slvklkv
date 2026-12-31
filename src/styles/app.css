@@ -969,7 +969,6 @@ main:focus {
 }
 
 .project-tile--wide .project-scene { height: 11rem; }
-.project-scene--marketplace-autolisting { background: radial-gradient(circle at 76% 48%, var(--status-live-dim), transparent 48%), var(--panel-2); }
 .project-scene--agency-leads-crm { background: radial-gradient(circle at 76% 48%, var(--accent-dim), transparent 48%), var(--panel-2); }
 .scene-window {
   position: absolute;

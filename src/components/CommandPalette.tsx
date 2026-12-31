@@ -122,7 +122,7 @@ export function CommandPalette({
         id: `demo-${item.id}`,
         group: ui.groups.demos,
         label: `${item.name} — ${item.tagline}`,
-        hint: "Live ↗",
+        hint: "↗",
         action: () => openExternal(item.liveUrl),
       })),
       {
