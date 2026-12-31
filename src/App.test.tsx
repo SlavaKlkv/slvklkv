@@ -46,59 +46,42 @@ describe("Portfolio App", () => {
     expect(screen.queryByText(/Сейчас/i)).not.toBeInTheDocument();
   });
 
-  it("filters case studies and keeps the selected project open", () => {
+  it("filters cases and opens details only on request", () => {
     render(<App />);
-    const expectedIds = [
-      "marketplace-autolisting",
-      "ent_docs_assist",
-      "keitaro-campaign-manager",
-      "agency_leads_crm",
-      "photo_metadata_ai",
-    ];
-    expect(CASE_STUDIES.map((c) => c.id)).toEqual(expectedIds);
+    expect(CASE_STUDIES).toHaveLength(5);
+    const heading = screen.getByRole("heading", { level: 3, name: "Enterprise Docs Assistant" });
+    const slot = heading.closest(".case-card-slot")!;
+    const trigger = slot.querySelector(".case-open") as HTMLButtonElement;
+    fireEvent.mouseEnter(slot);
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(trigger);
+    fireEvent.mouseLeave(slot);
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getAllByRole("heading", { level: 3, name: "Enterprise Docs Assistant" })).toHaveLength(2);
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    expect(trigger).toHaveFocus();
 
-    const secondCase = CASE_STUDIES[1];
-    const cardHeading = screen.getByRole("heading", {
-      level: 3,
-      name: secondCase.name,
-    });
-    const card = cardHeading.closest("button");
-    expect(card).not.toBeNull();
-    fireEvent.click(card!);
-    expect(card).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getAllByRole("heading", { level: 3, name: secondCase.name })).toHaveLength(2);
-    fireEvent.mouseLeave(card!.parentElement!);
-    expect(card).toHaveAttribute("aria-expanded", "true");
-    fireEvent.click(screen.getByRole("button", { name: "Десктопное приложение" }));
+    fireEvent.click(screen.getByRole("button", { name: "Десктоп" }));
     expect(screen.getByRole("heading", { level: 3, name: "Photo Metadata AI" })).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { level: 3, name: secondCase.name })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { level: 3, name: "Enterprise Docs Assistant" })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Все" }));
-    expect(screen.getAllByRole("button", { name: /MP Autolisting|Enterprise Docs Assistant|Keitaro Campaign Manager|Agency Leads CRM|Photo Metadata AI/ }).length).toBe(5);
-
-    expect(
-      screen.getByRole("link", { name: /Все репозитории на GitHub/i })
-    ).toHaveAttribute("href", "https://github.com/SlavaKlkv?tab=repositories");
-    fireEvent.click(screen.getByRole("button", { name: /Photo Metadata AI/ }));
+    expect(screen.getAllByRole("button", { name: "Подробнее" })).toHaveLength(5);
+    expect(screen.getByRole("link", { name: /Все репозитории на GitHub/i })).toHaveAttribute("href", "https://github.com/SlavaKlkv?tab=repositories");
+    fireEvent.click(screen.getAllByRole("button", { name: "Подробнее" })[4]);
     expect(screen.getByRole("link", { name: "Лендинг" })).toBeInTheDocument();
   });
 
-  it("opens a project on hover and keeps it open after pinning", () => {
+  it("opens hovered project with Enter and closes it with Escape", () => {
     render(<App />);
-    const card = screen.getByRole("heading", { level: 3, name: "MP Autolisting" }).closest("button")!;
-    const slot = card.parentElement!;
-
+    const slot = screen.getByRole("heading", { level: 3, name: "MP Autolisting" }).closest(".case-card-slot")!;
+    const trigger = slot.querySelector(".case-open") as HTMLButtonElement;
     fireEvent.mouseEnter(slot);
-    expect(screen.getByRole("button", { name: "Закрепить" })).toBeInTheDocument();
-    fireEvent.mouseLeave(slot);
-    expect(screen.queryByRole("button", { name: "Закрепить" })).not.toBeInTheDocument();
-
-    fireEvent.mouseEnter(slot);
-    fireEvent.click(screen.getByRole("button", { name: "Закрепить" }));
-    fireEvent.mouseLeave(slot);
-    expect(screen.getByRole("button", { name: "Открепить" })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.keyDown(document.body, { key: "Enter" });
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
     expect(screen.getByRole("heading", { level: 2, name: "Кейсы" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Свернуть" }));
-    expect(screen.queryByRole("button", { name: "Открепить" })).not.toBeInTheDocument();
   });
 
   it("opens and filters the Cmd+K command palette", () => {
