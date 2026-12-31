@@ -9,7 +9,7 @@ describe("Portfolio App", () => {
     window.history.replaceState({}, "", "/");
   });
 
-  it("renders profile identity, skip link, cases, capabilities, and now section", () => {
+  it("renders profile identity, skip link, cases, and capabilities", () => {
     render(<App />);
     expect(
       screen.getByRole("link", { name: "Перейти к основному содержимому" })
@@ -17,7 +17,7 @@ describe("Portfolio App", () => {
     expect(
       screen.getByRole("heading", { level: 1, name: PROFILE.name })
     ).toBeInTheDocument();
-    expect(screen.getByText(PROFILE.role)).toBeInTheDocument();
+    expect(screen.getAllByText(PROFILE.role).length).toBeGreaterThan(0);
 
     const resumeLinks = screen.getAllByRole("link", { name: /резюме/i });
     expect(resumeLinks[0]).toHaveAttribute("href", PROFILE.resumeUrl);
@@ -28,9 +28,8 @@ describe("Portfolio App", () => {
     expect(
       screen.getByRole("heading", { level: 2, name: /Задачи, которые закрываю/i })
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { level: 2, name: /Сейчас и как я работаю/i })
-    ).toBeInTheDocument();
+    expect(screen.queryByText(/Москва/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Сейчас/i)).not.toBeInTheDocument();
   });
 
   it("switches active case study via stepper tabs", () => {
@@ -93,9 +92,7 @@ describe("Portfolio App", () => {
     expect(
       screen.getByRole("heading", { level: 2, name: en.ui.capabilities.title })
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { level: 2, name: en.now.title })
-    ).toBeInTheDocument();
+    expect(screen.queryByText(/Moscow/i)).not.toBeInTheDocument();
   });
 
   it("reads initial locale from query parameter", () => {

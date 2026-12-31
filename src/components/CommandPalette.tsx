@@ -112,13 +112,6 @@ export function CommandPalette({
         action: () => jumpTo("#capabilities"),
       },
       {
-        id: "nav-now",
-        group: ui.groups.navigation,
-        label: navUi.now,
-        hint: "#now",
-        action: () => jumpTo("#now"),
-      },
-      {
         id: "nav-contact",
         group: ui.groups.navigation,
         label: navUi.contact,

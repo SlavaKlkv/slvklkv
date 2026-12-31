@@ -5,7 +5,6 @@ import { CommandPalette } from "./components/CommandPalette";
 import { ContactSection } from "./components/ContactSection";
 import { LanguageSwitcher } from "./components/LanguageSwitcher";
 import { Logo } from "./components/Logo";
-import { NowSection } from "./components/NowSection";
 import { TechMarquee } from "./components/TechMarquee";
 import { ThemeSwitcher } from "./components/ThemeSwitcher";
 import { getPortfolio } from "./data/portfolio";
@@ -19,17 +18,16 @@ import {
   type Locale,
 } from "./i18n/locale";
 
-const SECTION_IDS = ["cases", "capabilities", "now", "contact"] as const;
+const SECTION_IDS = ["cases", "capabilities", "contact"] as const;
 
 export function App() {
-  const currentYear = new Date().getFullYear();
   const [locale, setLocale] = useState<Locale>(readInitialLocale);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const activeSection = useActiveSection(SECTION_IDS);
   const scrollProgress = useScrollProgress();
   useBlurOnInteraction();
 
-  const { ui, profile, caseStudies, capabilities, now } = getPortfolio(locale);
+  const { ui, profile, caseStudies, capabilities } = getPortfolio(locale);
 
   useEffect(() => {
     saveLocale(locale);
@@ -58,7 +56,6 @@ export function App() {
   const navItems = [
     { id: "cases", href: "#cases", label: ui.nav.cases },
     { id: "capabilities", href: "#capabilities", label: ui.nav.capabilities },
-    { id: "now", href: "#now", label: ui.nav.now },
     { id: "contact", href: "#contact", label: ui.nav.contact },
   ] as const;
 
@@ -132,11 +129,6 @@ export function App() {
           <div className="hero-spotlight" aria-hidden="true" />
 
           <div className="container hero-inner">
-            <div className="hero-badge reveal-1">
-              <span className="hero-dot" aria-hidden="true" />
-              <span>{profile.location}</span>
-            </div>
-
             <h1 className="hero-title reveal-2">{profile.name}</h1>
             <p className="hero-role reveal-3">
               <span className="hero-role-dash" aria-hidden="true" />
@@ -198,19 +190,13 @@ export function App() {
           ui={ui.capabilities}
         />
 
-        <NowSection now={now} profile={profile} heroUi={ui.hero} />
-
         <ContactSection profile={profile} ui={ui.contact} />
       </main>
 
       <footer className="footer">
         <div className="container footer-inner">
-          <span>
-            © {currentYear} {profile.name}
-          </span>
-          <span>
-            {profile.role} · {profile.location}
-          </span>
+          <span>{profile.name}</span>
+          <span>{profile.role}</span>
         </div>
       </footer>
 

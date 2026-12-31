@@ -10,7 +10,6 @@ export interface ProfileData {
   name: string;
   role: string;
   roleParts: readonly [string, string];
-  location: string;
   english: string;
   summary: string;
   resumeUrl: string;
@@ -40,23 +39,6 @@ export interface CapabilityItem {
   proofLabel: string;
   proofUrl?: string;
   stack: string[];
-}
-
-export interface PrincipleItem {
-  title: string;
-  description: string;
-}
-
-export interface NowData {
-  kicker: string;
-  title: string;
-  focusTitle: string;
-  focusItems: string[];
-  principlesTitle: string;
-  principles: PrincipleItem[];
-  footnotePrefix: string;
-  footnoteMiddle: string;
-  footnoteSuffix: string;
 }
 
 export interface CommandPaletteStrings {
@@ -97,7 +79,6 @@ export interface UiStrings {
     mobileNavAria: string;
     cases: string;
     capabilities: string;
-    now: string;
     contact: string;
   };
   theme: {
@@ -152,7 +133,6 @@ export interface PortfolioContent {
   profile: ProfileData;
   caseStudies: CaseStudyItem[];
   capabilities: CapabilityItem[];
-  now: NowData;
 }
 
 const SHARED_LINKS = {
@@ -179,7 +159,6 @@ const RU_CONTENT: PortfolioContent = {
       mobileNavAria: "Мобильная навигация по разделам",
       cases: "Кейсы",
       capabilities: "Задачи",
-      now: "Сейчас",
       contact: "Контакты",
     },
     theme: {
@@ -221,7 +200,7 @@ const RU_CONTENT: PortfolioContent = {
       title: "Контакты",
       directTitle: "Связаться напрямую",
       directDesc:
-        "Рассматриваю full-time (удалённо / гибрид в Москве) и проектные задачи на стыке FullStack-разработки и AI-инженерии (LLM, RAG, AI-агенты) — работаю на любом стеке.",
+        "Рассматриваю full-time и проектные задачи на стыке FullStack-разработки и AI-инженерии (LLM, RAG, AI-агенты) — работаю на любом стеке.",
       telegramCta: "Написать в Telegram",
       copyPrefix: "Копировать",
       copiedLabel: "Скопировано ✓",
@@ -258,7 +237,6 @@ const RU_CONTENT: PortfolioContent = {
     name: "Вячеслав Куликов",
     role: "FullStack-разработчик & AI-инженер",
     roleParts: ["FullStack-разработчик", "AI-инженер"],
-    location: "Москва / Удалённо",
     english: "Английский B1–B2",
     summary:
       "Создаю полноценные веб-продукты и AI-системы: от интерфейса и backend-архитектуры до LLM/RAG-пайплайнов, агентов и запуска в продакшн.",
@@ -350,42 +328,6 @@ const RU_CONTENT: PortfolioContent = {
       stack: ["Python", "Kafka", "Redis", "Docker Compose", "Prometheus"],
     },
   ],
-  now: {
-    kicker: "Контекст и подход",
-    title: "Сейчас и как я работаю",
-    focusTitle: "Сейчас в фокусе",
-    focusItems: [
-      "Развиваю MP Autolisting и инструменты автоматизации на базе LLM и Telegram Mini Apps.",
-      "Оптимизирую локальные RAG-пайплайны, гибридный поиск и маршрутизацию моделей по латентности.",
-      "Открыт к сильной продуктовой команде (full-time) и интересным проектным задачам.",
-    ],
-    principlesTitle: "Инженерные принципы",
-    principles: [
-      {
-        title: "End-to-end ответственность",
-        description:
-          "Не останавливаюсь на «код работает локально» — довожу фичу от UX и контрактов API до Docker, CI и мониторинга в проде.",
-      },
-      {
-        title: "Измеримый результат",
-        description:
-          "Опираюсь на бенчмарки и реальные сценарии: ускоряю узкие места и убираю лишнюю сложность вместо абстрактного «улучшения».",
-      },
-      {
-        title: "Честный UX и предсказуемость",
-        description:
-          "В AI-продуктах важны проверяемые источники, понятные состояния загрузки и честный отказ вместо галлюцинаций.",
-      },
-      {
-        title: "Поддерживаемый код",
-        description:
-          "Типизация, автотесты, чистые границы модулей и воспроизводимые окружения — чтобы проект было легко развивать дальше.",
-      },
-    ],
-    footnotePrefix: "Подробная хронология мест работы и полный список технологий — в",
-    footnoteMiddle: "и на",
-    footnoteSuffix: ".",
-  },
 };
 
 const EN_CONTENT: PortfolioContent = {
@@ -402,7 +344,6 @@ const EN_CONTENT: PortfolioContent = {
       mobileNavAria: "Mobile section navigation",
       cases: "Cases",
       capabilities: "What I Build",
-      now: "Now",
       contact: "Contact",
     },
     theme: {
@@ -422,7 +363,7 @@ const EN_CONTENT: PortfolioContent = {
     },
     cases: {
       kicker: "Products in Production",
-      title: "Cases you can open right now",
+      title: "Cases you can open",
       problemLabel: "Problem",
       solutionLabel: "Solution",
       outcomeLabel: "Outcome",
@@ -444,7 +385,7 @@ const EN_CONTENT: PortfolioContent = {
       title: "Contact",
       directTitle: "Get in Touch",
       directDesc:
-        "Open to full-time roles (remote / hybrid in Moscow) and contract projects across FullStack development and AI Engineering (LLMs, RAG, AI agents) — comfortable with any stack.",
+        "Open to full-time roles and contract projects across FullStack development and AI Engineering (LLMs, RAG, AI agents) — comfortable with any stack.",
       telegramCta: "Message on Telegram",
       copyPrefix: "Copy",
       copiedLabel: "Copied ✓",
@@ -481,7 +422,6 @@ const EN_CONTENT: PortfolioContent = {
     name: "Vyacheslav Kulikov",
     role: "FullStack Developer & AI Engineer",
     roleParts: ["FullStack Developer", "AI Engineer"],
-    location: "Moscow / Remote",
     english: "English B1–B2",
     summary:
       "I build end-to-end web products and AI systems — from UI and backend architecture to LLM/RAG pipelines, agents, and production deployment.",
@@ -573,42 +513,6 @@ const EN_CONTENT: PortfolioContent = {
       stack: ["Python", "Kafka", "Redis", "Docker Compose", "Prometheus"],
     },
   ],
-  now: {
-    kicker: "Context & Approach",
-    title: "Now & how I work",
-    focusTitle: "Current focus",
-    focusItems: [
-      "Growing MP Autolisting and automation tools built with LLMs and Telegram Mini Apps.",
-      "Optimizing local RAG pipelines, hybrid retrieval, and latency-aware model routing.",
-      "Open to strong product engineering teams (full-time) and high-impact contract work.",
-    ],
-    principlesTitle: "Engineering principles",
-    principles: [
-      {
-        title: "End-to-end ownership",
-        description:
-          "I don't stop at 'works on my machine'—I carry features from UX and API contracts through Docker, CI, and production monitoring.",
-      },
-      {
-        title: "Measurable impact",
-        description:
-          "I rely on benchmarks and real user flows: removing bottlenecks and unnecessary complexity rather than abstractly 'improving' things.",
-      },
-      {
-        title: "Honest UX & predictability",
-        description:
-          "AI products need verifiable citations, clear loading states, and honest abstention instead of hallucinations.",
-      },
-      {
-        title: "Maintainable code",
-        description:
-          "Strong typing, automated tests, clean module boundaries, and reproducible environments so the product stays easy to evolve.",
-      },
-    ],
-    footnotePrefix: "Full work chronology and complete skill matrix live in my",
-    footnoteMiddle: "and on",
-    footnoteSuffix: ".",
-  },
 };
 
 const CONTENT_BY_LOCALE: Record<Locale, PortfolioContent> = {
