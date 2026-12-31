@@ -196,7 +196,7 @@ const RU_CONTENT: PortfolioContent = {
       title: "Контакты",
       directTitle: "Связаться напрямую",
       directDesc:
-        "Рассматриваю full-time (удалённо / гибрид в Москве) и проектные задачи на стыке FullStack-разработки (React / TypeScript + Python / FastAPI) и AI Engineering (LLM, RAG, AI-агенты).",
+        "Рассматриваю full-time (удалённо / гибрид в Москве) и проектные задачи на стыке FullStack-разработки и AI-инженерии (LLM, RAG, AI-агенты) — работаю на любом стеке.",
       telegramCta: "Написать в Telegram",
       copyPrefix: "Копировать",
       copiedLabel: "Скопировано ✓",
@@ -565,7 +565,7 @@ const EN_CONTENT: PortfolioContent = {
       title: "Contact",
       directTitle: "Get in Touch",
       directDesc:
-        "Open to full-time roles (remote / hybrid in Moscow) and contract projects across FullStack development (React / TypeScript + Python / FastAPI) and AI Engineering (LLMs, RAG, AI agents).",
+        "Open to full-time roles (remote / hybrid in Moscow) and contract projects across FullStack development and AI Engineering (LLMs, RAG, AI agents) — comfortable with any stack.",
       telegramCta: "Message on Telegram",
       copyPrefix: "Copy",
       copiedLabel: "Copied ✓",

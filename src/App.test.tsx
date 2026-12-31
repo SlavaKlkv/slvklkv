@@ -170,6 +170,49 @@ describe("Portfolio App", () => {
     });
   });
 
+  it("groups Telegram links in the first contact row, other links in the second, and omits stack restriction", () => {
+    const { container } = render(<App />);
+
+    const contactSection = container.querySelector("#contact");
+    expect(contactSection).not.toBeNull();
+
+    const ruDesc = contactSection!.querySelector(".contact-desc")?.textContent ?? "";
+    expect(ruDesc).not.toMatch(/React|TypeScript|Python|FastAPI/i);
+
+    const rows = contactSection!.querySelectorAll(".contact-links-row");
+    expect(rows).toHaveLength(2);
+
+    const [telegramRow, otherRow] = rows;
+    expect(
+      telegramRow.querySelector(`a[href="${PROFILE.telegramUrl}"]`)
+    ).not.toBeNull();
+    expect(telegramRow.textContent).toContain(PROFILE.telegramHandle);
+    expect(telegramRow.querySelector(`a[href^="mailto:"]`)).toBeNull();
+    expect(
+      telegramRow.querySelector(`a[href="${PROFILE.githubUrl}"]`)
+    ).toBeNull();
+    expect(
+      telegramRow.querySelector(`a[href="${PROFILE.resumeUrl}"]`)
+    ).toBeNull();
+
+    expect(
+      otherRow.querySelector(`a[href="mailto:${PROFILE.email}"]`)
+    ).not.toBeNull();
+    expect(
+      otherRow.querySelector(`button[aria-label="Копировать ${PROFILE.email}"]`)
+    ).not.toBeNull();
+    expect(
+      otherRow.querySelector(`a[href="${PROFILE.githubUrl}"]`)
+    ).not.toBeNull();
+    expect(
+      otherRow.querySelector(`a[href="${PROFILE.resumeUrl}"]`)
+    ).not.toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "EN" }));
+    const enDesc = contactSection!.querySelector(".contact-desc")?.textContent ?? "";
+    expect(enDesc).not.toMatch(/React|TypeScript|Python|FastAPI/i);
+  });
+
   it("blurs buttons and links after pointer clicks", () => {
     render(<App />);
 
