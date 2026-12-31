@@ -126,6 +126,8 @@ export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseSt
   const imageTriggerRef = useRef<HTMLButtonElement | null>(null);
   const lightboxCloseRef = useRef<HTMLButtonElement | null>(null);
   const activeDetailRef = useRef<HTMLElement | null>(null);
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const wasActiveRef = useRef(false);
   const hoveredIdRef = useRef<string | null>(null);
   const focusedIdRef = useRef<string | null>(null);
   const activeIdRef = useRef<string | null>(null);
@@ -179,7 +181,16 @@ export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseSt
   }, []);
 
   useEffect(() => {
-    if (!activeId) return;
+    const behavior = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+    if (!activeId) {
+      if (!wasActiveRef.current) return;
+      wasActiveRef.current = false;
+      const frame = requestAnimationFrame(() => {
+        sectionRef.current?.scrollIntoView({ behavior, block: "start" });
+      });
+      return () => cancelAnimationFrame(frame);
+    }
+    wasActiveRef.current = true;
     const frame = requestAnimationFrame(() => {
       const detail = activeDetailRef.current;
       if (!detail) return;
@@ -191,10 +202,7 @@ export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseSt
       const top = rect.height < window.innerHeight - headerBottom - 32
         ? Math.max(headerBottom + 24, (window.innerHeight - rect.height) / 2)
         : headerBottom + 32;
-      window.scrollBy({
-        top: rect.top - top,
-        behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-      });
+      window.scrollBy({ top: rect.top - top, behavior });
     });
     return () => cancelAnimationFrame(frame);
   }, [activeId]);
@@ -235,7 +243,7 @@ export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseSt
 
   function closeDetails(id: string) {
     setActiveId(null);
-    triggerRefs.current.get(id)?.focus();
+    triggerRefs.current.get(id)?.focus({ preventScroll: true });
   }
 
   function selectCategory(next: CaseCategory | "all") {
@@ -245,7 +253,7 @@ export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseSt
   }
 
   return (
-    <><section id="cases" className="section cases-section" aria-labelledby="cases-heading">
+    <><section id="cases" ref={sectionRef} className="section cases-section" aria-labelledby="cases-heading">
       <div className="container">
         <div className="section-header cases-header" data-reveal="up">
           <div>

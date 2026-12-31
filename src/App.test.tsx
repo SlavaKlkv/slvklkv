@@ -1,5 +1,5 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
 import { CASE_STUDIES, getPortfolio, PROFILE } from "./data/portfolio";
 
@@ -100,6 +100,28 @@ describe("Portfolio App", () => {
     expect(screen.queryByRole("dialog", { name: /Enterprise Docs Assistant/ })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Подробнее: Enterprise Docs Assistant" })).toHaveAttribute("aria-expanded", "true");
     expect(close).not.toHaveFocus();
+  });
+
+  it("scrolls back to the start of the cases section when closing a card", async () => {
+    const scrollIntoView = vi.fn();
+    render(<App />);
+    const casesSection = document.getElementById("cases")!;
+    casesSection.scrollIntoView = scrollIntoView;
+
+    fireEvent.click(screen.getByRole("button", { name: "Подробнее: Enterprise Docs Assistant" }));
+    expect(scrollIntoView).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Свернуть" }));
+    await waitFor(() => {
+      expect(scrollIntoView).toHaveBeenCalledWith({ behavior: "smooth", block: "start" });
+    });
+
+    scrollIntoView.mockClear();
+    fireEvent.click(screen.getByRole("button", { name: "Подробнее: MP Autolisting" }));
+    fireEvent.keyDown(window, { key: "Escape" });
+    await waitFor(() => {
+      expect(scrollIntoView).toHaveBeenCalledWith({ behavior: "smooth", block: "start" });
+    });
   });
 
   it("removes focus with Escape across navigation, filters and theme controls", () => {
