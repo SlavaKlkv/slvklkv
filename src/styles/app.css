@@ -1834,6 +1834,12 @@ main:focus {
   outline: none;
 }
 
+.palette-input:focus,
+.palette-input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
 .palette-esc {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.68rem;
