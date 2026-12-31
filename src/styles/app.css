@@ -711,8 +711,21 @@ main:focus {
   min-width: 0;
   padding-block: 0.125rem;
   margin-block: -0.125rem;
-  overflow-x: clip;
+  overflow-x: auto;
   overflow-y: visible;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  cursor: grab;
+  -webkit-overflow-scrolling: touch;
+}
+
+.marquee-row::-webkit-scrollbar {
+  display: none;
+}
+
+.marquee-row[data-dragging="true"] {
+  cursor: grabbing;
+  user-select: none;
 }
 
 .marquee-track {
@@ -720,17 +733,6 @@ main:focus {
   align-items: center;
   gap: 0.5rem;
   width: max-content;
-  animation: marqueeLeft 42s linear infinite;
-  will-change: transform;
-}
-
-.marquee-row--reverse .marquee-track {
-  animation-name: marqueeRight;
-  animation-duration: 48s;
-}
-
-.marquee-row:hover .marquee-track {
-  animation-play-state: paused;
 }
 
 .marquee-badge {
