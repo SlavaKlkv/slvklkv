@@ -21,6 +21,8 @@ export interface ProfileData {
   metrics: MetricItem[];
 }
 
+export type CaseCategory = "backend" | "frontend" | "ai" | "web" | "desktop" | "telegram" | "automation";
+
 export interface CaseStudyItem {
   id: string;
   name: string;
@@ -29,6 +31,7 @@ export interface CaseStudyItem {
   solution: string;
   outcome: string;
   stack: string[];
+  categories: CaseCategory[];
   repoUrl: string;
   liveUrl?: string;
   liveLabel?: string;
@@ -101,6 +104,10 @@ export interface UiStrings {
   cases: {
     kicker: string;
     title: string;
+    filterAria: string;
+    categories: Record<CaseCategory | "all", string>;
+    showDetails: string;
+    hideDetails: string;
     problemLabel: string;
     solutionLabel: string;
     outcomeLabel: string;
@@ -182,6 +189,13 @@ const RU_CONTENT: PortfolioContent = {
     cases: {
       kicker: "Портфолио",
       title: "Кейсы",
+      filterAria: "Фильтр проектов",
+      categories: {
+        all: "Все", backend: "Бэк", frontend: "Фронт", ai: "AI", web: "Веб",
+        desktop: "Десктоп", telegram: "ТГ", automation: "Автоматизация",
+      },
+      showDetails: "Подробнее",
+      hideDetails: "Свернуть",
       problemLabel: "Задача",
       solutionLabel: "Решение",
       outcomeLabel: "Результат",
@@ -261,6 +275,7 @@ const RU_CONTENT: PortfolioContent = {
       outcome:
         "Создание готовой карточки товара с SEO-тегами из сообщения и файлов в Telegram за секунды.",
       stack: ["Telegram Mini App", "React", "TypeScript", "FastAPI", "LLM", "Docker"],
+      categories: ["backend", "frontend", "ai", "web", "telegram", "automation"],
       repoUrl: "https://github.com/SlavaKlkv/marketplace-autolisting",
       liveUrl: "https://mp-autolisting.slvklkv.com",
     },
@@ -275,6 +290,7 @@ const RU_CONTENT: PortfolioContent = {
       outcome:
         "Ответы со ссылками на конкретные разделы документов и ускорение RAG-пайплайна в 2 раза (16.9s → 8.1s).",
       stack: ["Python", "FastAPI", "Qdrant", "RAG", "Google Drive API", "Telegram"],
+      categories: ["backend", "ai", "web", "telegram", "automation"],
       repoUrl: "https://github.com/SlavaKlkv/ent_docs_assist",
     },
     {
@@ -288,6 +304,7 @@ const RU_CONTENT: PortfolioContent = {
       outcome:
         "Быстрое перераспределение трафика между офферами и предсказуемое управление потоками из одного окна.",
       stack: ["React", "TypeScript", "FastAPI", "Keitaro API", "Docker"],
+      categories: ["backend", "frontend", "web", "automation"],
       repoUrl: "https://github.com/SlavaKlkv/keitaro-campaign-manager",
     },
     {
@@ -301,6 +318,7 @@ const RU_CONTENT: PortfolioContent = {
       outcome:
         "Все входящие заявки собираются в одном окне с историей переписки и статусами без ручного копирования.",
       stack: ["Web UI", "FastAPI", "PostgreSQL", "Telegram Bot API", "Telethon"],
+      categories: ["backend", "frontend", "web", "telegram", "automation"],
       repoUrl: "https://github.com/SlavaKlkv/agency_leads_crm",
       liveUrl: "https://agency-leads-crm.onrender.com",
     },
@@ -315,6 +333,7 @@ const RU_CONTENT: PortfolioContent = {
       outcome:
         "Пакетная генерация метаданных под Adobe Stock, Shutterstock и Getty Images с автоматическим вшиванием тегов в файлы.",
       stack: ["Electron", "React", "TypeScript", "Python", "Multimodal AI"],
+      categories: ["frontend", "ai", "desktop", "automation"],
       repoUrl: "https://github.com/SlavaKlkv/photo_metadata_ai",
       liveUrl: "https://slavaklkv.github.io/photo_metadata_ai/landing/",
       liveLabel: "Лендинг",
@@ -408,6 +427,13 @@ const EN_CONTENT: PortfolioContent = {
     cases: {
       kicker: "Portfolio",
       title: "Case Studies",
+      filterAria: "Filter projects",
+      categories: {
+        all: "All", backend: "Backend", frontend: "Frontend", ai: "AI", web: "Web",
+        desktop: "Desktop", telegram: "Telegram", automation: "Automation",
+      },
+      showDetails: "Details",
+      hideDetails: "Close",
       problemLabel: "Problem",
       solutionLabel: "Solution",
       outcomeLabel: "Outcome",
@@ -487,6 +513,7 @@ const EN_CONTENT: PortfolioContent = {
       outcome:
         "Turns raw Telegram messages and files into ready-to-publish marketplace listings with SEO tags in seconds.",
       stack: ["Telegram Mini App", "React", "TypeScript", "FastAPI", "LLM", "Docker"],
+      categories: ["backend", "frontend", "ai", "web", "telegram", "automation"],
       repoUrl: "https://github.com/SlavaKlkv/marketplace-autolisting",
       liveUrl: "https://mp-autolisting.slvklkv.com",
     },
@@ -501,6 +528,7 @@ const EN_CONTENT: PortfolioContent = {
       outcome:
         "Answers linked to exact document sections and a 2× RAG pipeline speedup (16.9s → 8.1s).",
       stack: ["Python", "FastAPI", "Qdrant", "RAG", "Google Drive API", "Telegram"],
+      categories: ["backend", "ai", "web", "telegram", "automation"],
       repoUrl: "https://github.com/SlavaKlkv/ent_docs_assist",
     },
     {
@@ -514,6 +542,7 @@ const EN_CONTENT: PortfolioContent = {
       outcome:
         "Fast traffic rebalancing across offers and predictable stream management from one interface.",
       stack: ["React", "TypeScript", "FastAPI", "Keitaro API", "Docker"],
+      categories: ["backend", "frontend", "web", "automation"],
       repoUrl: "https://github.com/SlavaKlkv/keitaro-campaign-manager",
     },
     {
@@ -527,6 +556,7 @@ const EN_CONTENT: PortfolioContent = {
       outcome:
         "Every incoming lead lands in one dashboard with full conversation history and statuses—no manual copy-pasting.",
       stack: ["Web UI", "FastAPI", "PostgreSQL", "Telegram Bot API", "Telethon"],
+      categories: ["backend", "frontend", "web", "telegram", "automation"],
       repoUrl: "https://github.com/SlavaKlkv/agency_leads_crm",
       liveUrl: "https://agency-leads-crm.onrender.com",
     },
@@ -541,6 +571,7 @@ const EN_CONTENT: PortfolioContent = {
       outcome:
         "Batch metadata generation for Adobe Stock, Shutterstock, and Getty Images with automated IPTC embedding.",
       stack: ["Electron", "React", "TypeScript", "Python", "Multimodal AI"],
+      categories: ["frontend", "ai", "desktop", "automation"],
       repoUrl: "https://github.com/SlavaKlkv/photo_metadata_ai",
       liveUrl: "https://slavaklkv.github.io/photo_metadata_ai/landing/",
       liveLabel: "Landing",

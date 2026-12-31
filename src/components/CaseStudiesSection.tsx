@@ -1,5 +1,5 @@
-import { type CSSProperties, useState } from "react";
-import type { CaseStudyItem, UiStrings } from "../data/portfolio";
+import { useEffect, useRef, useState } from "react";
+import type { CaseCategory, CaseStudyItem, UiStrings } from "../data/portfolio";
 import type { Locale } from "../i18n/locale";
 import { CasePreview } from "./CasePreviews";
 import { TechBadge } from "./TechBadge";
@@ -11,165 +11,108 @@ interface CaseStudiesSectionProps {
   ui: UiStrings["cases"];
 }
 
-/**
- * Хаотичные параметры раскладки для 5 уменьшенных карточек в покое:
- * лёгкий наклон и вертикальное смещение, которые плавно выравниваются
- * при наведении или фиксации по клику.
- */
-const DECK_TRANSFORMS: ReadonlyArray<{ tilt: string; offsetY: string }> = [
-  { tilt: "-2.2deg", offsetY: "0.4rem" },
-  { tilt: "1.8deg", offsetY: "-0.35rem" },
-  { tilt: "-1.4deg", offsetY: "0.65rem" },
-  { tilt: "2.1deg", offsetY: "-0.2rem" },
-  { tilt: "-1.8deg", offsetY: "0.45rem" },
+const CATEGORIES: readonly (CaseCategory | "all")[] = [
+  "all", "backend", "frontend", "ai", "web", "desktop", "telegram", "automation",
 ];
 
-/**
- * Секция кейсов: все 5 карточек расположены сразу в уменьшенных версиях
- * с лёгкой хаотичной раскладкой. При наведении карточка плавно разворачивается,
- * при клике фиксируется в раскрытом состоянии для живого взаимодействия с интерфейсом.
- */
-export function CaseStudiesSection({
-  cases,
-  githubReposUrl,
-  locale,
-  ui,
-}: CaseStudiesSectionProps) {
+export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseStudiesSectionProps) {
+  const [category, setCategory] = useState<CaseCategory | "all">("all");
   const [pinnedId, setPinnedId] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const detailRef = useRef<HTMLElement>(null);
+  const visibleCases = cases.filter((item) => category === "all" || item.categories.includes(category));
+  const activeCase = visibleCases.find((item) => item.id === (pinnedId ?? hoveredId));
 
-  function handleCardClick(id: string) {
-    setPinnedId((prev) => (prev === id ? null : id));
+  useEffect(() => {
+    if (!pinnedId) return;
+    const frame = requestAnimationFrame(() => {
+      detailRef.current?.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+        block: "start",
+      });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [pinnedId]);
+
+  function selectCategory(next: CaseCategory | "all") {
+    setCategory(next);
+    setPinnedId(null);
+    setHoveredId(null);
   }
 
   return (
-    <section
-      id="cases"
-      className="section cases-section"
-      aria-labelledby="cases-heading"
-    >
+    <section id="cases" className="section cases-section" aria-labelledby="cases-heading" onMouseLeave={() => setHoveredId(null)}>
       <div className="container">
         <div className="section-header cases-header" data-reveal="up">
           <div>
             <p className="section-kicker">{ui.kicker}</p>
-            <h2 id="cases-heading" className="section-title">
-              {ui.title}
-            </h2>
+            <h2 id="cases-heading" className="section-title">{ui.title}</h2>
           </div>
-
-          <a
-            className="cases-more-link"
-            href={githubReposUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {ui.moreReposCta}
-            <span aria-hidden="true">↗</span>
+          <a className="cases-more-link" href={githubReposUrl} target="_blank" rel="noopener noreferrer">
+            {ui.moreReposCta}<span aria-hidden="true">↗</span>
           </a>
         </div>
 
+        <div className="case-filters" role="group" aria-label={ui.filterAria}>
+          {CATEGORIES.map((tag) => (
+            <button key={tag} type="button" className="case-filter" aria-pressed={category === tag} onClick={() => selectCategory(tag)}>
+              {ui.categories[tag]}
+            </button>
+          ))}
+        </div>
+
         <div className="cases-deck">
-          {cases.map((item, idx) => {
+          {visibleCases.map((item) => {
+            const isActive = activeCase?.id === item.id;
             const isPinned = pinnedId === item.id;
-            const isExpanded = isPinned || hoveredId === item.id;
-            const transform = DECK_TRANSFORMS[idx % DECK_TRANSFORMS.length];
-            const actionLabel = item.liveLabel ?? ui.liveLink;
-
             return (
-              <div
+              <button
                 key={item.id}
-                className="case-card-slot"
-                data-reveal="scale"
-                style={{ "--reveal-delay": `${idx * 80}ms` } as CSSProperties}
+                type="button"
+                className={`case-card${isActive ? " is-active" : ""}`}
+                aria-expanded={isActive}
+                aria-controls="case-detail"
+                onMouseEnter={() => setHoveredId(item.id)}
+                onFocus={() => setHoveredId(item.id)}
+                onClick={() => setPinnedId((previous) => previous === item.id ? null : item.id)}
               >
-                <article
-                  className={`case-card case-card--${item.id} ${
-                    isExpanded ? "is-expanded" : ""
-                  } ${isPinned ? "is-pinned" : ""}`}
-                  style={
-                    {
-                      "--card-tilt": transform.tilt,
-                      "--card-offset-y": transform.offsetY,
-                    } as CSSProperties
-                  }
-                  aria-expanded={isExpanded}
-                  onMouseEnter={() => setHoveredId(item.id)}
-                  onMouseLeave={() =>
-                    setHoveredId((prev) => (prev === item.id ? null : prev))
-                  }
-                  onClick={() => handleCardClick(item.id)}
-                >
-                <div className="case-card-top">
-                  <div className="case-card-heading">
-                    <span className="case-counter" aria-hidden="true">
-                      {String(idx + 1).padStart(2, "0")}
-                    </span>
-                    <div>
-                      <h3 className="case-title">{item.name}</h3>
-                      <p className="case-tagline">{item.tagline}</p>
-                    </div>
-                  </div>
-
-                  <div
-                    className="project-links"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    {item.liveUrl ? (
-                      <a
-                        className="project-link"
-                        href={item.liveUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`${actionLabel} ${item.name}`}
-                      >
-                        {actionLabel}
-                      </a>
-                    ) : null}
-                    <a
-                      className="project-link"
-                      href={item.repoUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`${ui.codeAriaPrefix} ${item.name} ${ui.codeAriaSuffix}`}
-                    >
-                      {ui.codeLink}
-                    </a>
-                  </div>
+                <div className="case-card-heading">
+                  <h3 className="case-title">{item.name}</h3>
                 </div>
-
-                <div className="case-card-grid">
-                  <div className="case-card-preview">
-                    <CasePreview caseId={item.id} locale={locale} />
-                  </div>
-
-                  <div className="case-card-details">
-                    <dl className="case-breakdown">
-                      <div className="case-row">
-                        <dt>{ui.problemLabel}</dt>
-                        <dd>{item.problem}</dd>
-                      </div>
-                      <div className="case-row">
-                        <dt>{ui.solutionLabel}</dt>
-                        <dd>{item.solution}</dd>
-                      </div>
-                      <div className="case-row">
-                        <dt>{ui.outcomeLabel}</dt>
-                        <dd>{item.outcome}</dd>
-                      </div>
-                    </dl>
-                  </div>
+                <p className="case-tagline">{item.tagline}</p>
+                <div className="case-category-list">
+                  {item.categories.map((tag) => <span className="case-category" key={tag}>{ui.categories[tag]}</span>)}
                 </div>
-
-                <div className="case-card-stack">
-                  {item.stack.map((tech) => (
-                    <TechBadge key={tech} tech={tech} compact />
-                  ))}
-                </div>
-                </article>
-              </div>
+                <span className="case-card-action">{isPinned ? ui.hideDetails : ui.showDetails}<span aria-hidden="true">↗</span></span>
+              </button>
             );
           })}
         </div>
+
+        {activeCase ? (
+          <article id="case-detail" ref={detailRef} className="case-detail" aria-live="polite">
+            <div className="case-detail-header">
+              <div>
+                <h3 className="case-detail-title">{activeCase.name}</h3>
+                <p className="case-tagline">{activeCase.tagline}</p>
+              </div>
+              <div className="project-links">
+                {activeCase.liveUrl ? <a className="project-link" href={activeCase.liveUrl} target="_blank" rel="noopener noreferrer">{activeCase.liveLabel ?? ui.liveLink}</a> : null}
+                <a className="project-link" href={activeCase.repoUrl} target="_blank" rel="noopener noreferrer">{ui.codeLink}</a>
+                <button type="button" className="project-link case-detail-close" onClick={() => { setPinnedId(null); setHoveredId(null); }}>{ui.hideDetails}</button>
+              </div>
+            </div>
+            <div className="case-card-grid">
+              <div className="case-card-preview"><CasePreview caseId={activeCase.id} locale={locale} /></div>
+              <dl className="case-breakdown">
+                <div className="case-row"><dt>{ui.problemLabel}</dt><dd>{activeCase.problem}</dd></div>
+                <div className="case-row"><dt>{ui.solutionLabel}</dt><dd>{activeCase.solution}</dd></div>
+                <div className="case-row"><dt>{ui.outcomeLabel}</dt><dd>{activeCase.outcome}</dd></div>
+              </dl>
+            </div>
+            <div className="case-card-stack">{activeCase.stack.map((tech) => <TechBadge key={tech} tech={tech} compact />)}</div>
+          </article>
+        ) : null}
       </div>
     </section>
   );
