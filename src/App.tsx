@@ -10,6 +10,7 @@ import { TechMarquee } from "./components/TechMarquee";
 import { ThemeSwitcher } from "./components/ThemeSwitcher";
 import { getPortfolio } from "./data/portfolio";
 import { useActiveSection } from "./hooks/useActiveSection";
+import { useBlurOnInteraction } from "./hooks/useBlurOnInteraction";
 import { useScrollProgress } from "./hooks/useScrollProgress";
 import {
   applyDocumentLocale,
@@ -26,6 +27,7 @@ export function App() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const activeSection = useActiveSection(SECTION_IDS);
   const scrollProgress = useScrollProgress();
+  useBlurOnInteraction();
 
   const { ui, profile, caseStudies, capabilities, now } = getPortfolio(locale);
 
@@ -142,9 +144,9 @@ export function App() {
               <span className="hero-role-dash" aria-hidden="true" />
               {profile.role}
             </p>
-            <p className="hero-summary reveal-4">{profile.summary}</p>
+            <p className="hero-summary reveal-3">{profile.summary}</p>
 
-            <div className="hero-cta reveal-5">
+            <div className="hero-cta reveal-4">
               <a
                 className="btn btn-primary btn-shimmer"
                 href={profile.telegramUrl}
