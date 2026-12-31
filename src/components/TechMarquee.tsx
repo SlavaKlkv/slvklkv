@@ -42,16 +42,10 @@ import {
   siVitest,
   type SimpleIcon,
 } from "simple-icons";
-import type {
-  ExperienceItem,
-  ProjectItem,
-  SkillGroup,
-} from "../data/portfolio";
+import type { CaseStudyItem } from "../data/portfolio";
 
 interface TechMarqueeProps {
-  skills: SkillGroup[];
-  experience: ExperienceItem[];
-  projects: ProjectItem[];
+  cases: CaseStudyItem[];
   ariaLabel: string;
 }
 
@@ -212,22 +206,11 @@ function renderBadge(tech: string, keyPrefix: string, hidden?: boolean) {
  * Бегущие разнонаправленные дорожки со всеми технологиями стека.
  * Дублирует элементы в каждой дорожке для бесшовного бесконечного цикла.
  */
-export function TechMarquee({
-  skills,
-  experience,
-  projects,
-  ariaLabel,
-}: TechMarqueeProps) {
+export function TechMarquee({ cases, ariaLabel }: TechMarqueeProps) {
   const rows = useMemo(() => {
     const unique = new Set<string>(EXTRA_TECH);
-    for (const group of skills) {
-      for (const item of group.items) unique.add(item);
-    }
-    for (const exp of experience) {
-      for (const tech of exp.stack) unique.add(tech);
-    }
-    for (const proj of projects) {
-      for (const tech of proj.stack) unique.add(tech);
+    for (const item of cases) {
+      for (const tech of item.stack) unique.add(tech);
     }
 
     const all = Array.from(unique);
@@ -237,7 +220,7 @@ export function TechMarquee({
       all.slice(size, size * 2),
       all.slice(size * 2),
     ];
-  }, [skills, experience, projects]);
+  }, [cases]);
 
   return (
     <section className="marquee-section" aria-label={ariaLabel}>

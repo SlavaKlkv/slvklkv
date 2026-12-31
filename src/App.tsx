@@ -1,10 +1,11 @@
 import { useEffect, useState, type MouseEvent } from "react";
+import { CapabilitiesSection } from "./components/CapabilitiesSection";
+import { CaseStudiesSection } from "./components/CaseStudiesSection";
+import { CommandPalette } from "./components/CommandPalette";
 import { ContactSection } from "./components/ContactSection";
-import { ExperienceSection } from "./components/ExperienceSection";
 import { LanguageSwitcher } from "./components/LanguageSwitcher";
 import { Logo } from "./components/Logo";
-import { ProjectsSection } from "./components/ProjectsSection";
-import { SkillsSection } from "./components/SkillsSection";
+import { NowSection } from "./components/NowSection";
 import { TechMarquee } from "./components/TechMarquee";
 import { ThemeSwitcher } from "./components/ThemeSwitcher";
 import { getPortfolio } from "./data/portfolio";
@@ -18,21 +19,33 @@ import {
   type Locale,
 } from "./i18n/locale";
 
-const SECTION_IDS = ["projects", "experience", "skills", "contact"] as const;
+const SECTION_IDS = ["cases", "capabilities", "now", "contact"] as const;
 
 export function App() {
   const currentYear = new Date().getFullYear();
   const [locale, setLocale] = useState<Locale>(readInitialLocale);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const activeSection = useActiveSection(SECTION_IDS);
   const scrollProgress = useScrollProgress();
   useBlurOnInteraction();
 
-  const { ui, profile, experience, projects, skills } = getPortfolio(locale);
+  const { ui, profile, caseStudies, capabilities, now } = getPortfolio(locale);
 
   useEffect(() => {
     saveLocale(locale);
     applyDocumentLocale(locale, ui.meta);
   }, [locale, ui.meta]);
+
+  useEffect(() => {
+    function handleGlobalKeyDown(e: KeyboardEvent) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setPaletteOpen((prev) => !prev);
+      }
+    }
+    window.addEventListener("keydown", handleGlobalKeyDown);
+    return () => window.removeEventListener("keydown", handleGlobalKeyDown);
+  }, []);
 
   function handleHeroMouseMove(e: MouseEvent<HTMLElement>) {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -43,9 +56,9 @@ export function App() {
   }
 
   const navItems = [
-    { id: "projects", href: "#projects", label: ui.nav.projects },
-    { id: "experience", href: "#experience", label: ui.nav.experience },
-    { id: "skills", href: "#skills", label: ui.nav.skills },
+    { id: "cases", href: "#cases", label: ui.nav.cases },
+    { id: "capabilities", href: "#capabilities", label: ui.nav.capabilities },
+    { id: "now", href: "#now", label: ui.nav.now },
     { id: "contact", href: "#contact", label: ui.nav.contact },
   ] as const;
 
@@ -80,6 +93,15 @@ export function App() {
           </nav>
 
           <div className="topbar-actions">
+            <button
+              type="button"
+              className="palette-trigger"
+              onClick={() => setPaletteOpen(true)}
+              aria-label={ui.palette.triggerAria}
+              title={ui.palette.triggerAria}
+            >
+              {ui.palette.triggerLabel}
+            </button>
             <LanguageSwitcher
               locale={locale}
               onChange={setLocale}
@@ -110,11 +132,15 @@ export function App() {
           <div className="hero-spotlight" aria-hidden="true" />
 
           <div className="container hero-inner">
-            <h1 className="hero-title reveal-1">{profile.name}</h1>
-            <p className="hero-role reveal-2">
-              <span className="hero-role-part">{profile.roleParts[0]}</span>{" "}
-              <span className="hero-role-amp">&amp;</span>{" "}
-              <span className="hero-role-part">{profile.roleParts[1]}</span>
+            <div className="hero-badge reveal-1">
+              <span className="hero-dot" aria-hidden="true" />
+              <span>{profile.location}</span>
+            </div>
+
+            <h1 className="hero-title reveal-2">{profile.name}</h1>
+            <p className="hero-role reveal-3">
+              <span className="hero-role-dash" aria-hidden="true" />
+              {profile.role}
             </p>
             <p className="hero-summary reveal-3">{profile.summary}</p>
 
@@ -148,7 +174,7 @@ export function App() {
               </a>
             </div>
 
-            <dl className="metrics-strip reveal-5">
+            <dl className="metrics-strip reveal-6">
               {profile.metrics.map((item) => (
                 <div key={item.value} className="metric-item">
                   <dt className="metric-value">{item.value}</dt>
@@ -159,21 +185,21 @@ export function App() {
           </div>
         </section>
 
-        <ProjectsSection projects={projects} ui={ui.projects} />
-
-        <TechMarquee
-          skills={skills}
-          experience={experience}
-          projects={projects}
-          ariaLabel={ui.skills.title}
+        <CaseStudiesSection
+          cases={caseStudies}
+          githubUrl={profile.githubUrl}
+          ui={ui.cases}
         />
 
-        <ExperienceSection
-          experience={experience}
-          ui={ui.experience}
-          locale={locale}
+        <TechMarquee cases={caseStudies} ariaLabel={ui.marqueeAria} />
+
+        <CapabilitiesSection
+          capabilities={capabilities}
+          ui={ui.capabilities}
         />
-        <SkillsSection skills={skills} ui={ui.skills} />
+
+        <NowSection now={now} profile={profile} heroUi={ui.hero} />
+
         <ContactSection profile={profile} ui={ui.contact} />
       </main>
 
@@ -187,6 +213,17 @@ export function App() {
           </span>
         </div>
       </footer>
+
+      <CommandPalette
+        open={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        profile={profile}
+        cases={caseStudies}
+        navUi={ui.nav}
+        ui={ui.palette}
+        locale={locale}
+        onChangeLocale={setLocale}
+      />
     </div>
   );
 }
