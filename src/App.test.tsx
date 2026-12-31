@@ -46,7 +46,7 @@ describe("Portfolio App", () => {
     expect(screen.queryByText(/Сейчас/i)).not.toBeInTheDocument();
   });
 
-  it("renders all 5 case studies in order and pins a card on click", () => {
+  it("filters case studies and keeps the selected project open", () => {
     render(<App />);
     const expectedIds = [
       "marketplace-autolisting",
@@ -62,17 +62,22 @@ describe("Portfolio App", () => {
       level: 3,
       name: secondCase.name,
     });
-    const card = cardHeading.closest("article");
+    const card = cardHeading.closest("button");
     expect(card).not.toBeNull();
     fireEvent.click(card!);
     expect(card).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getAllByRole("heading", { level: 3, name: secondCase.name })).toHaveLength(2);
+    fireEvent.click(screen.getByRole("button", { name: "Десктоп" }));
+    expect(screen.getByRole("heading", { level: 3, name: "Photo Metadata AI" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { level: 3, name: secondCase.name })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Все" }));
+    expect(screen.getAllByRole("button", { name: /Подробнее/ }).length).toBe(5);
 
     expect(
       screen.getByRole("link", { name: /Все репозитории на GitHub/i })
     ).toHaveAttribute("href", "https://github.com/SlavaKlkv?tab=repositories");
-    expect(
-      screen.getByRole("link", { name: /Лендинг Photo Metadata AI/i })
-    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Photo Metadata AI/ }));
+    expect(screen.getByRole("link", { name: "Лендинг" })).toBeInTheDocument();
   });
 
   it("opens and filters the Cmd+K command palette", () => {
