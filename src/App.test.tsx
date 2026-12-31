@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { App } from "./App";
-import { getPortfolio, PROFILE, PROJECTS } from "./data/portfolio";
+import { CASE_STUDIES, getPortfolio, PROFILE } from "./data/portfolio";
 
 describe("Portfolio App", () => {
   beforeEach(() => {
@@ -9,7 +9,7 @@ describe("Portfolio App", () => {
     window.history.replaceState({}, "", "/");
   });
 
-  it("renders profile identity, skip link, and resume link", () => {
+  it("renders profile identity, skip link, cases, capabilities, and now section", () => {
     render(<App />);
     expect(
       screen.getByRole("link", { name: "Перейти к основному содержимому" })
@@ -21,47 +21,42 @@ describe("Portfolio App", () => {
 
     const resumeLinks = screen.getAllByRole("link", { name: /резюме/i });
     expect(resumeLinks[0]).toHaveAttribute("href", PROFILE.resumeUrl);
-    expect(screen.queryByText(/Образование/i)).not.toBeInTheDocument();
+
     expect(
-      screen.getByRole("heading", { level: 3, name: "MP Autolisting" })
+      screen.getByRole("heading", { level: 3, name: CASE_STUDIES[0].name })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 2, name: /Задачи, которые закрываю/i })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 2, name: /Сейчас и как я работаю/i })
     ).toBeInTheDocument();
   });
 
-  it("filters projects by category and announces count", () => {
+  it("switches active case study via stepper tabs", () => {
     render(<App />);
-    const liveCount = PROJECTS.filter((p) => Boolean(p.liveUrl)).length;
-    const fullstackCount = PROJECTS.filter(
-      (p) => p.category === "fullstack"
-    ).length;
-    const aiCount = PROJECTS.filter((p) => p.category === "ai").length;
+    const secondCase = CASE_STUDIES[1];
 
-    expect(screen.getAllByRole("link", { name: /Исходный код/i })).toHaveLength(liveCount);
-    fireEvent.click(screen.getByRole("button", { name: /Все проекты/i }));
-    expect(screen.getAllByRole("link", { name: /Исходный код/i })).toHaveLength(PROJECTS.length);
+    fireEvent.click(screen.getByRole("tab", { name: new RegExp(secondCase.name, "i") }));
+    expect(
+      screen.getByRole("heading", { level: 3, name: secondCase.name })
+    ).toBeInTheDocument();
+    expect(screen.getByText(secondCase.problem)).toBeInTheDocument();
+  });
 
-    fireEvent.click(screen.getByRole("button", { name: /С демо/i }));
-    expect(screen.getAllByRole("link", { name: /Исходный код/i })).toHaveLength(
-      liveCount
-    );
-    expect(screen.getByRole("status")).toHaveTextContent(
-      `Показано проектов: ${liveCount}`
-    );
+  it("opens and filters the Cmd+K command palette", () => {
+    render(<App />);
+    fireEvent.keyDown(window, { key: "k", metaKey: true });
 
-    fireEvent.click(screen.getByRole("button", { name: /Fullstack и UI/i }));
-    expect(screen.getAllByRole("link", { name: /Исходный код/i })).toHaveLength(
-      fullstackCount
-    );
-    expect(screen.getByRole("status")).toHaveTextContent(
-      `Показано проектов: ${fullstackCount}`
-    );
+    const dialog = screen.getByRole("dialog", { name: "Командная палитра" });
+    expect(dialog).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: /AI и агенты/i }));
-    expect(screen.getAllByRole("link", { name: /Исходный код/i })).toHaveLength(
-      aiCount
-    );
-    expect(screen.getByRole("status")).toHaveTextContent(
-      `Показано проектов: ${aiCount}`
-    );
+    const input = screen.getByRole("textbox");
+    fireEvent.change(input, { target: { value: "GitHub" } });
+    expect(screen.getByRole("option", { name: /Открыть GitHub/i })).toBeInTheDocument();
+
+    fireEvent.keyDown(input, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("switches theme mode via topbar pill", () => {
@@ -91,21 +86,12 @@ describe("Portfolio App", () => {
     expect(
       screen.getByRole("heading", { level: 1, name: en.profile.name })
     ).toBeInTheDocument();
-    const enResumeLinks = screen.getAllByRole("link", {
-      name: en.ui.hero.resumeCta,
-    });
-    expect(enResumeLinks[0]).toHaveAttribute("href", en.profile.resumeUrl);
     expect(
-      screen.getByRole("button", { name: en.ui.theme.light })
+      screen.getByRole("heading", { level: 2, name: en.ui.capabilities.title })
     ).toBeInTheDocument();
-
-    const aiCount = en.projects.filter((p) => p.category === "ai").length;
-    fireEvent.click(
-      screen.getByRole("button", { name: new RegExp(en.ui.projects.categories.ai, "i") })
-    );
-    expect(screen.getAllByRole("link", { name: /Source code of/i })).toHaveLength(
-      aiCount
-    );
+    expect(
+      screen.getByRole("heading", { level: 2, name: en.now.title })
+    ).toBeInTheDocument();
   });
 
   it("reads initial locale from query parameter", () => {
