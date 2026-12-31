@@ -32,17 +32,33 @@ describe("Portfolio App", () => {
     expect(screen.queryByText(/Сейчас/i)).not.toBeInTheDocument();
   });
 
-  it("switches active case study via stepper tabs", () => {
+  it("renders all 5 case studies in order and pins a card on click", () => {
     render(<App />);
-    const secondCase = CASE_STUDIES[1];
+    const expectedIds = [
+      "marketplace-autolisting",
+      "ent_docs_assist",
+      "keitaro-campaign-manager",
+      "agency_leads_crm",
+      "photo_metadata_ai",
+    ];
+    expect(CASE_STUDIES.map((c) => c.id)).toEqual(expectedIds);
 
-    fireEvent.click(
-      screen.getByRole("tab", { name: new RegExp(secondCase.name, "i") })
-    );
+    const secondCase = CASE_STUDIES[1];
+    const cardHeading = screen.getByRole("heading", {
+      level: 3,
+      name: secondCase.name,
+    });
+    const card = cardHeading.closest("article");
+    expect(card).not.toBeNull();
+    fireEvent.click(card!);
+    expect(card).toHaveAttribute("aria-expanded", "true");
+
     expect(
-      screen.getByRole("heading", { level: 3, name: secondCase.name })
+      screen.getByRole("link", { name: /Все репозитории на GitHub/i })
+    ).toHaveAttribute("href", "https://github.com/SlavaKlkv?tab=repositories");
+    expect(
+      screen.getByRole("link", { name: /Лендинг Photo Metadata AI/i })
     ).toBeInTheDocument();
-    expect(screen.getByText(secondCase.problem)).toBeInTheDocument();
   });
 
   it("opens and filters the Cmd+K command palette", () => {
