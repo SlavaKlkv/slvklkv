@@ -18,21 +18,56 @@ const CATEGORIES: readonly (CaseCategory | "all")[] = [
   "all", "backend", "frontend", "ai", "web", "desktop", "telegram", "automation",
 ];
 
-const CATEGORY_GLYPHS: Record<Exclude<CaseCategory, "backend" | "telegram">, string> = {
-  frontend: "▦", ai: "✦", web: "◎", desktop: "▣", automation: "↻",
-};
-
 function CategoryIcon({ category }: { category: CaseCategory }) {
-  if (category === "backend") return (
-    <svg className="case-category-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M19.14 12.94a7.84 7.84 0 0 0 .05-1.88l2.03-1.58-2-3.46-2.39.96a7.95 7.95 0 0 0-1.63-.94L14.84 3h-4l-.36 3.04c-.58.22-1.12.53-1.63.94l-2.39-.96-2 3.46 2.03 1.58a7.84 7.84 0 0 0 0 1.88l-2.03 1.58 2 3.46 2.39-.96c.51.4 1.05.72 1.63.94l.36 3.04h4l.36-3.04c.58-.22 1.12-.53 1.63-.94l2.39.96 2-3.46-2.08-1.58ZM12.84 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8Z" transform="translate(-.84)" />
-    </svg>
-  );
-  return category === "telegram" ? (
-    <svg className="case-category-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d={siTelegram.path} />
-    </svg>
-  ) : <span className="case-category-icon" aria-hidden="true">{CATEGORY_GLYPHS[category]}</span>;
+  switch (category) {
+    case "backend":
+      return (
+        <svg className="case-category-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M19.14 12.94a7.84 7.84 0 0 0 .05-1.88l2.03-1.58-2-3.46-2.39.96a7.95 7.95 0 0 0-1.63-.94L14.84 3h-4l-.36 3.04c-.58.22-1.12.53-1.63.94l-2.39-.96-2 3.46 2.03 1.58a7.84 7.84 0 0 0 0 1.88l-2.03 1.58 2 3.46 2.39-.96c.51.4 1.05.72 1.63.94l.36 3.04h4l.36-3.04c.58-.22 1.12-.53 1.63-.94l2.39.96 2-3.46-2.08-1.58ZM12.84 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8Z" transform="translate(-.84)" />
+        </svg>
+      );
+    case "frontend":
+      return (
+        <svg className="case-category-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <rect x="2" y="2.5" width="12" height="11" rx="2" />
+          <path d="M2 6h12M6.5 6v7.5" />
+        </svg>
+      );
+    case "ai":
+      return (
+        <svg className="case-category-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path d="M8 1.2 9.85 6.15 14.8 8 9.85 9.85 8 14.8 6.15 9.85 1.2 8 6.15 6.15 8 1.2Z" />
+        </svg>
+      );
+    case "web":
+      return (
+        <svg className="case-category-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <circle cx="8" cy="8" r="6" />
+          <ellipse cx="8" cy="8" rx="2.7" ry="6" />
+          <path d="M2.2 8h11.6" />
+        </svg>
+      );
+    case "desktop":
+      return (
+        <svg className="case-category-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <rect x="1.8" y="2.5" width="12.4" height="8.5" rx="1.6" />
+          <path d="M5.5 13.5h5M8 11v2.5" />
+        </svg>
+      );
+    case "telegram":
+      return (
+        <svg className="case-category-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d={siTelegram.path} />
+        </svg>
+      );
+    case "automation":
+      return (
+        <svg className="case-category-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M13.2 8a5.2 5.2 0 1 1-1.35-3.5" />
+          <path d="M12.8 2.2v2.9H9.9" />
+        </svg>
+      );
+  }
 }
 
 function CaseDetails({ item, locale, ui, onClose, onOpenImage, onMount }: {
