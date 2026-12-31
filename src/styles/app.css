@@ -306,8 +306,8 @@ main:focus {
   inset: 0;
   background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
   background-size: 24px 24px;
-  mask-image: radial-gradient(ellipse 80% 75% at 50% 35%, #000 35%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 80% 75% at 50% 35%, #000 35%, transparent 100%);
+  mask-image: radial-gradient(ellipse 80% 62% at 50% 35%, #000 30%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 62% at 50% 35%, #000 30%, transparent 100%);
   pointer-events: none;
 }
 
@@ -318,6 +318,22 @@ main:focus {
     36rem circle at var(--mx) var(--my),
     var(--spotlight),
     transparent 65%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 52%,
+    rgba(0, 0, 0, 0.65) 72%,
+    rgba(0, 0, 0, 0.22) 88%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 52%,
+    rgba(0, 0, 0, 0.65) 72%,
+    rgba(0, 0, 0, 0.22) 88%,
+    transparent 100%
   );
   pointer-events: none;
   transition: opacity 0.3s ease;
