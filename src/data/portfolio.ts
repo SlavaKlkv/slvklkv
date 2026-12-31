@@ -11,14 +11,15 @@ export interface ProfileData {
   brand: string;
   name: string;
   role: string;
+  roleParts: readonly [string, string];
   location: string;
-  availability: string;
   english: string;
   summary: string;
   resumeUrl: string;
   githubUrl: string;
   telegramUrl: string;
   telegramHandle: string;
+  email: string;
   metrics: MetricItem[];
 }
 
@@ -128,14 +129,15 @@ const SHARED_LINKS = {
   githubUrl: "https://github.com/SlavaKlkv",
   telegramUrl: "https://t.me/knvJzx",
   telegramHandle: "@knvJzx",
+  email: "slava_kulikov@outlook.com",
 } as const;
 
 const RU_CONTENT: PortfolioContent = {
   ui: {
     meta: {
-      title: "Вячеслав Куликов — Fullstack-разработчик",
+      title: "Вячеслав Куликов — FullStack-разработчик & AI-инженер",
       description:
-        "Портфолио Вячеслава Куликова (SlavaKlkv): Fullstack-разработчик — React, TypeScript, Python, FastAPI, Django, Telegram Mini Apps, Electron, AI/RAG и production-инфраструктура.",
+        "Портфолио Вячеслава Куликова (SlavaKlkv): FullStack-разработчик & AI-инженер — React, TypeScript, Python, FastAPI, LLM/RAG-системы, AI-агенты (LangGraph, MCP), Telegram Mini Apps, Electron и production-инфраструктура.",
     },
     skipToContent: "Перейти к основному содержимому",
     nav: {
@@ -158,7 +160,7 @@ const RU_CONTENT: PortfolioContent = {
     },
     hero: {
       telegramCta: "Написать в Telegram",
-      resumeCta: "Резюме (PDF)",
+      resumeCta: "Резюме",
       githubCta: "GitHub",
     },
     experience: {
@@ -194,26 +196,25 @@ const RU_CONTENT: PortfolioContent = {
       title: "Контакты",
       directTitle: "Связаться напрямую",
       directDesc:
-        "Рассматриваю full-time (удалённо / гибрид в Москве) и проектные задачи по fullstack-разработке (React / TypeScript + Python / FastAPI), веб-приложениям и AI-интеграциям.",
+        "Рассматриваю full-time (удалённо / гибрид в Москве) и проектные задачи на стыке FullStack-разработки и AI-инженерии (LLM, RAG, AI-агенты) — работаю на любом стеке.",
       telegramCta: "Написать в Telegram",
       copyPrefix: "Копировать",
       copiedLabel: "Скопировано ✓",
-      resumeCta: "Резюме (PDF)",
+      resumeCta: "Резюме",
     },
   },
   profile: {
     ...SHARED_LINKS,
     name: "Вячеслав Куликов",
-    role: "Fullstack-разработчик",
+    role: "FullStack-разработчик & AI-инженер",
+    roleParts: ["FullStack-разработчик", "AI-инженер"],
     location: "Москва / Удалённо",
-    availability: "Открыт к предложениям",
     english: "Английский B1–B2",
     summary:
-      "Превращаю сложные идеи в понятные продукты: проектирую интерфейс, пишу серверную часть и довожу всё до работающего сервиса.",
+      "Создаю полноценные веб-продукты и AI-системы: от интерфейса и backend-архитектуры до LLM/RAG-пайплайнов, агентов и запуска в продакшн.",
     metrics: [
       { value: "2× быстрее", label: "ускорение RAG-пайплайна (16.9s → 8.1s)" },
-      { value: "10+ систем", label: "веб-сервисы, Mini Apps, Electron, API" },
-      { value: "End-to-End", label: "от UI и API до Docker и VPS в проде" },
+      { value: "End-to-End", label: "от UI, API и AI до Docker и VPS в проде" },
       { value: "3 live-демо", label: "работающие продукты с открытым кодом" },
     ],
   },
@@ -442,6 +443,20 @@ const RU_CONTENT: PortfolioContent = {
       ],
     },
     {
+      id: "ai",
+      title: "AI и LLM-инженерия",
+      items: [
+        "LLM & Multimodal",
+        "RAG & Hybrid Retrieval",
+        "LangGraph",
+        "MCP & Tool Calling",
+        "Human-in-the-loop",
+        "Ollama & vLLM",
+        "Gemini & OpenRouter",
+        "Tesseract OCR",
+      ],
+    },
+    {
       id: "data",
       title: "Базы данных и асинхронность",
       items: [
@@ -453,20 +468,6 @@ const RU_CONTENT: PortfolioContent = {
         "Alembic",
         "asyncio",
         "Celery",
-      ],
-    },
-    {
-      id: "ai",
-      title: "AI и автоматизация",
-      items: [
-        "LLM & Multimodal",
-        "RAG & Hybrid Retrieval",
-        "LangGraph",
-        "MCP & Tool Calling",
-        "Human-in-the-loop",
-        "Ollama & vLLM",
-        "Gemini & OpenRouter",
-        "Tesseract OCR",
       ],
     },
     {
@@ -503,9 +504,9 @@ const RU_CONTENT: PortfolioContent = {
 const EN_CONTENT: PortfolioContent = {
   ui: {
     meta: {
-      title: "Vyacheslav Kulikov — Fullstack Developer",
+      title: "Vyacheslav Kulikov — FullStack Developer & AI Engineer",
       description:
-        "Portfolio of Vyacheslav Kulikov (SlavaKlkv): Fullstack Developer — React, TypeScript, Python, FastAPI, Django, Telegram Mini Apps, Electron, AI/RAG, and production infrastructure.",
+        "Portfolio of Vyacheslav Kulikov (SlavaKlkv): FullStack Developer & AI Engineer — React, TypeScript, Python, FastAPI, LLM/RAG systems, AI agents (LangGraph, MCP), Telegram Mini Apps, Electron, and production infrastructure.",
     },
     skipToContent: "Skip to main content",
     nav: {
@@ -528,7 +529,7 @@ const EN_CONTENT: PortfolioContent = {
     },
     hero: {
       telegramCta: "Message on Telegram",
-      resumeCta: "Resume (PDF)",
+      resumeCta: "Resume",
       githubCta: "GitHub",
     },
     experience: {
@@ -564,26 +565,25 @@ const EN_CONTENT: PortfolioContent = {
       title: "Contact",
       directTitle: "Get in Touch",
       directDesc:
-        "Open to full-time roles (remote / hybrid in Moscow) and contract projects in fullstack development (React / TypeScript + Python / FastAPI), web apps, and AI integrations.",
+        "Open to full-time roles (remote / hybrid in Moscow) and contract projects across FullStack development and AI Engineering (LLMs, RAG, AI agents) — comfortable with any stack.",
       telegramCta: "Message on Telegram",
       copyPrefix: "Copy",
       copiedLabel: "Copied ✓",
-      resumeCta: "Resume (PDF)",
+      resumeCta: "Resume",
     },
   },
   profile: {
     ...SHARED_LINKS,
     name: "Vyacheslav Kulikov",
-    role: "Fullstack Developer",
+    role: "FullStack Developer & AI Engineer",
+    roleParts: ["FullStack Developer", "AI Engineer"],
     location: "Moscow / Remote",
-    availability: "Open to offers",
     english: "English B1–B2",
     summary:
-      "I turn complex ideas into clear products: design the interface, build the backend, and ship a service people can use.",
+      "I build end-to-end web products and AI systems — from UI and backend architecture to LLM/RAG pipelines, agents, and production deployment.",
     metrics: [
       { value: "2× faster", label: "RAG pipeline speedup (16.9s → 8.1s)" },
-      { value: "10+ systems", label: "web apps, Mini Apps, Electron, APIs" },
-      { value: "End-to-End", label: "from UI & API to Docker & VPS in prod" },
+      { value: "End-to-End", label: "from UI, API & AI to Docker & VPS in prod" },
       { value: "3 live demos", label: "working open-source products" },
     ],
   },
@@ -812,6 +812,20 @@ const EN_CONTENT: PortfolioContent = {
       ],
     },
     {
+      id: "ai",
+      title: "AI & LLM Engineering",
+      items: [
+        "LLM & Multimodal",
+        "RAG & Hybrid Retrieval",
+        "LangGraph",
+        "MCP & Tool Calling",
+        "Human-in-the-loop",
+        "Ollama & vLLM",
+        "Gemini & OpenRouter",
+        "Tesseract OCR",
+      ],
+    },
+    {
       id: "data",
       title: "Databases & Async",
       items: [
@@ -823,20 +837,6 @@ const EN_CONTENT: PortfolioContent = {
         "Alembic",
         "asyncio",
         "Celery",
-      ],
-    },
-    {
-      id: "ai",
-      title: "AI & Automation",
-      items: [
-        "LLM & Multimodal",
-        "RAG & Hybrid Retrieval",
-        "LangGraph",
-        "MCP & Tool Calling",
-        "Human-in-the-loop",
-        "Ollama & vLLM",
-        "Gemini & OpenRouter",
-        "Tesseract OCR",
       ],
     },
     {
