@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
-import { getPortfolio, PROFILE, PROJECTS } from "./data/portfolio";
+import { CASE_STUDIES, getPortfolio, PROFILE } from "./data/portfolio";
 
 describe("Portfolio App", () => {
   beforeEach(() => {
@@ -9,67 +9,227 @@ describe("Portfolio App", () => {
     window.history.replaceState({}, "", "/");
   });
 
-  it("renders profile identity, skip link, and resume link", () => {
-    const { container } = render(<App />);
+  it("renders profile identity, skip link, cases, and capabilities", () => {
+    render(<App />);
     expect(
       screen.getByRole("link", { name: "Перейти к основному содержимому" })
     ).toHaveAttribute("href", "#main-content");
     expect(
       screen.getByRole("heading", { level: 1, name: PROFILE.name })
     ).toBeInTheDocument();
-    expect(container.querySelector(".hero-role")).toHaveTextContent(
-      PROFILE.role
-    );
-    expect(
-      screen.queryByText(/Открыт к предложениям/i)
-    ).not.toBeInTheDocument();
-    expect(container.querySelector(".hero-badge")).not.toBeInTheDocument();
-    expect(container.querySelector(".hero-role-dash")).not.toBeInTheDocument();
+    expect(screen.getAllByText(PROFILE.role).length).toBeGreaterThan(0);
 
-    const resumeLinks = screen.getAllByRole("link", { name: "Резюме" });
-    expect(resumeLinks).toHaveLength(2);
+    const resumeLinks = screen.getAllByRole("link", { name: /резюме/i });
     expect(resumeLinks[0]).toHaveAttribute("href", PROFILE.resumeUrl);
-    expect(screen.queryByText(/Образование/i)).not.toBeInTheDocument();
+
     expect(
-      screen.getByRole("heading", { level: 3, name: "MP Autolisting" })
+      screen.getByRole("heading", { level: 3, name: CASE_STUDIES[0].name })
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 2, name: /Задачи, которые закрываю/i })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", {
+        level: 3,
+        name: /Локальные LLM, дообучение и безопасные агенты/i,
+      })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", {
+        level: 3,
+        name: /Серверная инфраструктура, сети и эксплуатация/i,
+      })
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/\bsrvr\b/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/\bunbnd/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Москва/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Сейчас/i)).not.toBeInTheDocument();
   });
 
-  it("filters projects by category and announces count", () => {
+  it("filters cases and opens details only on request", () => {
     render(<App />);
-    const liveCount = PROJECTS.filter((p) => Boolean(p.liveUrl)).length;
-    const fullstackCount = PROJECTS.filter(
-      (p) => p.category === "fullstack"
-    ).length;
-    const aiCount = PROJECTS.filter((p) => p.category === "ai").length;
+    expect(CASE_STUDIES).toHaveLength(5);
+    const heading = screen.getByRole("heading", { level: 3, name: "Enterprise Docs Assistant" });
+    const slot = heading.closest(".case-card-slot")!;
+    const trigger = slot.querySelector(".case-card") as HTMLButtonElement;
+    fireEvent.mouseEnter(slot);
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(heading);
+    fireEvent.mouseLeave(slot);
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getAllByRole("heading", { level: 3, name: "Enterprise Docs Assistant" })).toHaveLength(2);
+    trigger.focus();
+    fireEvent.keyDown(trigger, { key: "Escape" });
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    expect(trigger).not.toHaveFocus();
 
-    expect(screen.getAllByRole("link", { name: /Исходный код/i })).toHaveLength(liveCount);
-    fireEvent.click(screen.getByRole("button", { name: /Все проекты/i }));
-    expect(screen.getAllByRole("link", { name: /Исходный код/i })).toHaveLength(PROJECTS.length);
+    fireEvent.click(screen.getByRole("button", { name: "Десктоп" }));
+    expect(screen.getByRole("heading", { level: 3, name: "Photo Metadata AI" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { level: 3, name: "Enterprise Docs Assistant" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Все" }));
+    expect(screen.getByRole("heading", { level: 2, name: "Кейсы, которые можно посмотреть" })).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: /^Подробнее:/ })).toHaveLength(5);
+    expect(screen.getByRole("link", { name: /Все репозитории на GitHub/i })).toHaveAttribute("href", "https://github.com/SlavaKlkv?tab=repositories");
+    fireEvent.click(screen.getAllByRole("button", { name: /^Подробнее:/ })[4].querySelector(".case-category")!);
+    expect(screen.getByRole("link", { name: "Лендинг" })).toBeInTheDocument();
+  });
 
-    fireEvent.click(screen.getByRole("button", { name: /С демо/i }));
-    expect(screen.getAllByRole("link", { name: /Исходный код/i })).toHaveLength(
-      liveCount
-    );
-    expect(screen.getByRole("status")).toHaveTextContent(
-      `Показано проектов: ${liveCount}`
+  it("opens hovered project with Enter and closes it with Escape", () => {
+    render(<App />);
+    const slot = screen.getByRole("heading", { level: 3, name: "MP Autolisting" }).closest(".case-card-slot")!;
+    const trigger = slot.querySelector(".case-card") as HTMLButtonElement;
+    fireEvent.mouseEnter(slot);
+    fireEvent.keyDown(document.body, { key: "Enter" });
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    trigger.focus();
+    fireEvent.keyDown(trigger, { key: "Escape" });
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    expect(trigger).not.toHaveFocus();
+    expect(screen.getByRole("heading", { level: 2, name: "Кейсы, которые можно посмотреть" })).toBeInTheDocument();
+  });
+
+  it("opens full screenshots and dismisses image before project details", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Подробнее: Enterprise Docs Assistant" }));
+    const screenshot = screen.getAllByRole("button", { name: /Открыть изображение: Enterprise Docs Assistant/ })[0];
+    fireEvent.click(screenshot);
+    const dialog = screen.getByRole("dialog", { name: /Enterprise Docs Assistant/ });
+    expect(dialog.querySelector("img")).toHaveAttribute("src", "/cases/ent-docs-assist-dark.png");
+    expect(screen.queryByRole("button", { name: "Следующее изображение" })).not.toBeInTheDocument();
+    const close = screen.getByRole("button", { name: "Закрыть изображение" });
+    fireEvent.keyDown(close, { key: "Escape" });
+    expect(screen.queryByRole("dialog", { name: /Enterprise Docs Assistant/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Подробнее: Enterprise Docs Assistant" })).toHaveAttribute("aria-expanded", "true");
+    expect(close).not.toHaveFocus();
+    expect(screenshot).not.toHaveFocus();
+  });
+
+  it("renders screencast videos for cases with demos and opens them in lightbox", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Подробнее: MP Autolisting" }));
+    const mpVideoBtn = screen.getByRole("button", { name: /Открыть видео: MP Autolisting/ });
+    expect(mpVideoBtn.querySelector("video")).toHaveAttribute("src", "/cases/mp-autolisting-demo.mp4");
+
+    fireEvent.click(mpVideoBtn);
+    const dialogVideo = screen.getByRole("dialog").querySelector("video");
+    expect(dialogVideo).toHaveAttribute("src", "/cases/mp-autolisting-demo.mp4");
+    expect(dialogVideo).toHaveAttribute("poster", "/cases/mp-autolisting-card.png");
+
+    // Закрытие по кнопке и расфокус триггера
+    fireEvent.click(screen.getByRole("button", { name: "Закрыть изображение" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(mpVideoBtn).not.toHaveFocus();
+
+    // Проверка Keitaro Campaign Manager
+    fireEvent.click(screen.getByRole("button", { name: "Подробнее: Keitaro Campaign Manager" }));
+    const keitaroVideoBtn = screen.getByRole("button", { name: /Открыть видео: Keitaro Campaign Manager/ });
+    expect(keitaroVideoBtn.querySelector("video")).toHaveAttribute("src", "/cases/keitaro-campaign-manager-demo.mp4");
+
+    fireEvent.click(keitaroVideoBtn);
+    fireEvent.mouseDown(screen.getByRole("dialog"));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(keitaroVideoBtn).not.toHaveFocus();
+  });
+
+  it("scrolls back to the start of the cases section when closing a card", async () => {
+    const scrollIntoView = vi.fn();
+    render(<App />);
+    const casesSection = document.getElementById("cases")!;
+    casesSection.scrollIntoView = scrollIntoView;
+
+    fireEvent.click(screen.getByRole("button", { name: "Подробнее: Enterprise Docs Assistant" }));
+    expect(scrollIntoView).not.toHaveBeenCalled();
+
+    const trigger = screen.getByRole("button", { name: "Подробнее: Enterprise Docs Assistant" });
+    fireEvent.click(screen.getByRole("button", { name: "Свернуть" }));
+    expect(trigger).not.toHaveFocus();
+    await waitFor(() => {
+      expect(scrollIntoView).toHaveBeenCalledWith({ behavior: "smooth", block: "start" });
+    });
+
+    scrollIntoView.mockClear();
+    const mpTrigger = screen.getByRole("button", { name: "Подробнее: MP Autolisting" });
+    fireEvent.click(mpTrigger);
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(mpTrigger).not.toHaveFocus();
+    await waitFor(() => {
+      expect(scrollIntoView).toHaveBeenCalledWith({ behavior: "smooth", block: "start" });
+    });
+  });
+
+  it("keeps the cases section header visible even when scrolled past or remounted", async () => {
+    const observe = vi.fn();
+    const unobserve = vi.fn();
+    const disconnect = vi.fn();
+    vi.stubGlobal(
+      "IntersectionObserver",
+      vi.fn(() => ({
+        observe,
+        unobserve,
+        disconnect,
+        root: null,
+        rootMargin: "0px",
+        thresholds: [0.05],
+        takeRecords: () => [],
+      }))
     );
 
-    fireEvent.click(screen.getByRole("button", { name: /Fullstack и UI/i }));
-    expect(screen.getAllByRole("link", { name: /Исходный код/i })).toHaveLength(
-      fullstackCount
-    );
-    expect(screen.getByRole("status")).toHaveTextContent(
-      `Показано проектов: ${fullstackCount}`
-    );
+    try {
+      const { container } = render(<App />);
+      const header = container.querySelector(".cases-header") as HTMLElement;
+      expect(header).toBeInTheDocument();
+      expect(header).toHaveClass("is-visible");
 
-    fireEvent.click(screen.getByRole("button", { name: /AI и агенты/i }));
-    expect(screen.getAllByRole("link", { name: /Исходный код/i })).toHaveLength(
-      aiCount
-    );
-    expect(screen.getByRole("status")).toHaveTextContent(
-      `Показано проектов: ${aiCount}`
-    );
+      // Имитируем перерисовку/HMR заголовка, когда он уже выше области просмотра
+      const parent = header.parentElement!;
+      header.remove();
+      const remounted = document.createElement("div");
+      remounted.className = "section-header cases-header";
+      remounted.setAttribute("data-reveal", "up");
+      remounted.getBoundingClientRect = () =>
+        ({ top: -120, bottom: -40, left: 0, right: 0, width: 0, height: 80, x: 0, y: -120, toJSON: () => ({}) });
+      parent.prepend(remounted);
+
+      await waitFor(() => {
+        expect(remounted).toHaveClass("is-visible");
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("removes focus with Escape across navigation, filters and theme controls", () => {
+    render(<App />);
+    const controls = [
+      screen.getByRole("button", { name: "EN" }),
+      screen.getByRole("button", { name: "Светлая тема" }),
+      screen.getByRole("button", { name: "ИИ" }),
+      screen.getByRole("link", { name: /Все репозитории на GitHub/ }),
+    ];
+    for (const control of controls) {
+      control.focus();
+      expect(control).toHaveFocus();
+      fireEvent.keyDown(control, { key: "Escape" });
+      expect(control).not.toHaveFocus();
+    }
+  });
+
+  it("opens and filters the Cmd+K command palette", () => {
+    render(<App />);
+    fireEvent.keyDown(window, { key: "k", metaKey: true });
+
+    const dialog = screen.getByRole("dialog", { name: "Командная палитра" });
+    expect(dialog).toBeInTheDocument();
+
+    const input = screen.getByRole("textbox");
+    fireEvent.change(input, { target: { value: "GitHub" } });
+    expect(
+      screen.getByRole("option", { name: /Открыть GitHub/i })
+    ).toBeInTheDocument();
+
+    fireEvent.keyDown(input, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(input).not.toHaveFocus();
   });
 
   it("switches theme mode via topbar pill", () => {
@@ -86,7 +246,7 @@ describe("Portfolio App", () => {
 
   it("switches between Russian and English localization", () => {
     const en = getPortfolio("en");
-    const { container } = render(<App />);
+    render(<App />);
 
     const enBtn = screen.getByRole("button", { name: "EN" });
     fireEvent.click(enBtn);
@@ -99,26 +259,10 @@ describe("Portfolio App", () => {
     expect(
       screen.getByRole("heading", { level: 1, name: en.profile.name })
     ).toBeInTheDocument();
-    expect(container.querySelector(".hero-role")).toHaveTextContent(
-      en.profile.role
-    );
-    expect(screen.queryByText(/Open to offers/i)).not.toBeInTheDocument();
-    const enResumeLinks = screen.getAllByRole("link", {
-      name: "Resume",
-    });
-    expect(enResumeLinks).toHaveLength(2);
-    expect(enResumeLinks[0]).toHaveAttribute("href", en.profile.resumeUrl);
     expect(
-      screen.getByRole("button", { name: en.ui.theme.light })
+      screen.getByRole("heading", { level: 2, name: en.ui.capabilities.title })
     ).toBeInTheDocument();
-
-    const aiCount = en.projects.filter((p) => p.category === "ai").length;
-    fireEvent.click(
-      screen.getByRole("button", { name: new RegExp(en.ui.projects.categories.ai, "i") })
-    );
-    expect(screen.getAllByRole("link", { name: /Source code of/i })).toHaveLength(
-      aiCount
-    );
+    expect(screen.queryByText(/Moscow/i)).not.toBeInTheDocument();
   });
 
   it("reads initial locale from query parameter", () => {
@@ -134,164 +278,5 @@ describe("Portfolio App", () => {
     expect(
       screen.getByRole("heading", { level: 1, name: en.profile.name })
     ).toBeInTheDocument();
-  });
-
-  it("renders email contact link and copies email to clipboard", async () => {
-    const writeText = vi.fn().mockResolvedValue(undefined);
-    Object.defineProperty(navigator, "clipboard", {
-      value: { writeText },
-      configurable: true,
-    });
-
-    render(<App />);
-
-    const emailLink = screen.getByRole("link", { name: PROFILE.email });
-    expect(emailLink).toHaveAttribute("href", `mailto:${PROFILE.email}`);
-
-    const copyBtn = screen.getByRole("button", {
-      name: `Копировать ${PROFILE.email}`,
-    });
-
-    fireEvent.click(screen.getByRole("button", { name: "EN" }));
-    expect(screen.getByRole("link", { name: PROFILE.email })).toHaveAttribute(
-      "href",
-      `mailto:${PROFILE.email}`
-    );
-    expect(
-      screen.getByRole("button", { name: `Copy ${PROFILE.email}` })
-    ).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole("button", { name: "RU" }));
-    fireEvent.click(copyBtn);
-
-    await waitFor(() => {
-      expect(writeText).toHaveBeenCalledWith(PROFILE.email);
-      expect(copyBtn).toHaveAttribute("aria-label", "Скопировано ✓");
-    });
-  });
-
-  it("groups Telegram links in the first contact row, other links in the second, and omits stack restriction", () => {
-    const { container } = render(<App />);
-
-    const contactSection = container.querySelector("#contact");
-    expect(contactSection).not.toBeNull();
-
-    const ruDesc = contactSection!.querySelector(".contact-desc")?.textContent ?? "";
-    expect(ruDesc).not.toMatch(/React|TypeScript|Python|FastAPI/i);
-
-    const rows = contactSection!.querySelectorAll(".contact-links-row");
-    expect(rows).toHaveLength(2);
-
-    const [telegramRow, otherRow] = rows;
-    expect(
-      telegramRow.querySelector(`a[href="${PROFILE.telegramUrl}"]`)
-    ).not.toBeNull();
-    expect(telegramRow.textContent).toContain(PROFILE.telegramHandle);
-    expect(telegramRow.querySelector(`a[href^="mailto:"]`)).toBeNull();
-    expect(
-      telegramRow.querySelector(`a[href="${PROFILE.githubUrl}"]`)
-    ).toBeNull();
-    expect(
-      telegramRow.querySelector(`a[href="${PROFILE.resumeUrl}"]`)
-    ).toBeNull();
-
-    expect(
-      otherRow.querySelector(`a[href="mailto:${PROFILE.email}"]`)
-    ).not.toBeNull();
-    expect(
-      otherRow.querySelector(`button[aria-label="Копировать ${PROFILE.email}"]`)
-    ).not.toBeNull();
-    expect(
-      otherRow.querySelector(`a[href="${PROFILE.githubUrl}"]`)
-    ).not.toBeNull();
-    expect(
-      otherRow.querySelector(`a[href="${PROFILE.resumeUrl}"]`)
-    ).not.toBeNull();
-
-    fireEvent.click(screen.getByRole("button", { name: "EN" }));
-    const enDesc = contactSection!.querySelector(".contact-desc")?.textContent ?? "";
-    expect(enDesc).not.toMatch(/React|TypeScript|Python|FastAPI/i);
-  });
-
-  it("blurs buttons and links after pointer clicks", () => {
-    render(<App />);
-
-    const allFilterAndMore = screen.getAllByRole("button", {
-      name: /Все проекты/i,
-    });
-    const controls: HTMLElement[] = [
-      screen.getByRole("button", { name: "EN" }),
-      screen.getByRole("button", { name: "RU" }),
-      screen.getByRole("button", { name: "Светлая тема" }),
-      ...allFilterAndMore,
-      screen.getAllByRole("button", { name: /Показать ещё/i })[0],
-      screen.getByRole("button", { name: /Копировать @/i }),
-      screen.getByRole("button", { name: `Копировать ${PROFILE.email}` }),
-      screen.getByRole("link", { name: PROFILE.email }),
-    ];
-
-    for (const control of controls) {
-      control.focus();
-      expect(control).toHaveFocus();
-      fireEvent.click(control, { detail: 1 });
-      expect(control).not.toHaveFocus();
-    }
-
-    const navLink = screen
-      .getAllByRole("link", { name: /Проекты/i })
-      .find((link) => link.closest("nav.nav"));
-    expect(navLink).toBeDefined();
-    navLink!.focus();
-    expect(navLink!).toHaveFocus();
-    fireEvent.click(navLink!, { detail: 1 });
-    expect(navLink!).not.toHaveFocus();
-
-    const heroCta = screen.getAllByRole("link", { name: /Написать в Telegram/i })[0];
-    heroCta.focus();
-    expect(heroCta).toHaveFocus();
-    fireEvent.click(heroCta, { detail: 1 });
-    expect(heroCta).not.toHaveFocus();
-  });
-
-  it("keeps focus on keyboard activation", () => {
-    render(<App />);
-
-    const enBtn = screen.getByRole("button", { name: "EN" });
-    enBtn.focus();
-    expect(enBtn).toHaveFocus();
-
-    fireEvent.click(enBtn, { detail: 0 });
-    expect(enBtn).toHaveAttribute("aria-pressed", "true");
-    expect(enBtn).toHaveFocus();
-  });
-
-  it("blurs focused control on outside pointer down, drag release outside, and Escape", () => {
-    render(<App />);
-
-    const ruBtn = screen.getByRole("button", { name: "RU" });
-    const heading = screen.getByRole("heading", { level: 1, name: PROFILE.name });
-
-    // Клик вне сфокусированного элемента
-    ruBtn.focus();
-    expect(ruBtn).toHaveFocus();
-    fireEvent.mouseDown(heading, { button: 0 });
-    expect(ruBtn).not.toHaveFocus();
-
-    // Нажатие на кнопку и отпускание за её пределами
-    ruBtn.focus();
-    expect(ruBtn).toHaveFocus();
-    fireEvent.mouseDown(ruBtn, { button: 0 });
-    fireEvent.mouseUp(document.body, { button: 0 });
-    expect(ruBtn).not.toHaveFocus();
-
-    // Нажатие Escape
-    const navLink = screen
-      .getAllByRole("link", { name: /Опыт/i })
-      .find((link) => link.closest("nav.nav"));
-    expect(navLink).toBeDefined();
-    navLink!.focus();
-    expect(navLink!).toHaveFocus();
-    fireEvent.keyDown(navLink!, { key: "Escape" });
-    expect(navLink!).not.toHaveFocus();
   });
 });
