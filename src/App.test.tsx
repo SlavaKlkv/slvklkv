@@ -104,38 +104,31 @@ describe("Portfolio App", () => {
     expect(screenshot).not.toHaveFocus();
   });
 
-  it("switches multi-screen case screenshots with arrows and blurs trigger on close", () => {
+  it("renders screencast videos for cases with demos and opens them in lightbox", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Подробнее: MP Autolisting" }));
-    const screenshots = screen.getAllByRole("button", { name: /Открыть изображение: MP Autolisting/ });
-    expect(screenshots).toHaveLength(2);
+    const mpVideoBtn = screen.getByRole("button", { name: /Открыть видео: MP Autolisting/ });
+    expect(mpVideoBtn.querySelector("video")).toHaveAttribute("src", "/cases/mp-autolisting-demo.mp4");
 
-    fireEvent.click(screenshots[0]);
-    const getDialogImg = () => screen.getByRole("dialog").querySelector("img");
-    expect(getDialogImg()).toHaveAttribute("src", "/cases/mp-autolisting-card.png");
-
-    // Переключение клавишами ArrowRight и ArrowLeft
-    fireEvent.keyDown(window, { key: "ArrowRight" });
-    expect(getDialogImg()).toHaveAttribute("src", "/cases/mp-autolisting-dashboard.png");
-    fireEvent.keyDown(window, { key: "ArrowLeft" });
-    expect(getDialogImg()).toHaveAttribute("src", "/cases/mp-autolisting-card.png");
-
-    // Переключение кнопками-стрелками
-    fireEvent.click(screen.getByRole("button", { name: "Следующее изображение" }));
-    expect(getDialogImg()).toHaveAttribute("src", "/cases/mp-autolisting-dashboard.png");
-    fireEvent.click(screen.getByRole("button", { name: "Предыдущее изображение" }));
-    expect(getDialogImg()).toHaveAttribute("src", "/cases/mp-autolisting-card.png");
+    fireEvent.click(mpVideoBtn);
+    const dialogVideo = screen.getByRole("dialog").querySelector("video");
+    expect(dialogVideo).toHaveAttribute("src", "/cases/mp-autolisting-demo.mp4");
+    expect(dialogVideo).toHaveAttribute("poster", "/cases/mp-autolisting-card.png");
 
     // Закрытие по кнопке и расфокус триггера
     fireEvent.click(screen.getByRole("button", { name: "Закрыть изображение" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(screenshots[0]).not.toHaveFocus();
+    expect(mpVideoBtn).not.toHaveFocus();
 
-    // Закрытие по фону и расфокус триггера
-    fireEvent.click(screenshots[1]);
+    // Проверка Keitaro Campaign Manager
+    fireEvent.click(screen.getByRole("button", { name: "Подробнее: Keitaro Campaign Manager" }));
+    const keitaroVideoBtn = screen.getByRole("button", { name: /Открыть видео: Keitaro Campaign Manager/ });
+    expect(keitaroVideoBtn.querySelector("video")).toHaveAttribute("src", "/cases/keitaro-campaign-manager-demo.mp4");
+
+    fireEvent.click(keitaroVideoBtn);
     fireEvent.mouseDown(screen.getByRole("dialog"));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(screenshots[1]).not.toHaveFocus();
+    expect(keitaroVideoBtn).not.toHaveFocus();
   });
 
   it("scrolls back to the start of the cases section when closing a card", async () => {
