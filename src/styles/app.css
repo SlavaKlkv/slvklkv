@@ -2297,6 +2297,16 @@ main:focus {
   margin-block: auto;
 }
 
+.case-stack-item {
+  display: contents;
+}
+
+.case-stack-break {
+  flex-basis: 100%;
+  height: 0;
+  margin-block: -0.2rem;
+}
+
 /* ── Case Screenshots ─────────────────────────────────────────────────────── */
 .case-shot {
   margin: 0;
@@ -2484,6 +2494,7 @@ main:focus {
 @media (max-width: 560px) {
   .cases-deck { grid-template-columns: 1fr; }
   .case-card { min-height: 0; }
+  .case-stack-break { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
