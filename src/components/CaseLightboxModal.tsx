@@ -75,8 +75,9 @@ export function CaseLightboxModal({
       role="dialog"
       aria-modal="true"
       aria-label={current.alt}
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
+      onClick={(event) => {
+        const target = event.target as Element;
+        if (!target.closest("img, video, button, .case-lightbox-counter")) onClose();
       }}
     >
       <button
@@ -134,7 +135,9 @@ export function CaseLightboxModal({
       {current.kind === "video" ? (
         <video
           src={current.src}
+          key={current.src}
           poster={current.poster}
+          preload="auto"
           controls
           autoPlay
           loop

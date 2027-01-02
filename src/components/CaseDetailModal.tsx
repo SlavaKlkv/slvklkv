@@ -13,6 +13,7 @@ interface CaseDetailsProps {
   ui: UiStrings["cases"];
   onClose: () => void;
   onOpenImage: (images: LightboxImage[], index: number, trigger: HTMLButtonElement) => void;
+  isCurrent: boolean;
 }
 
 const CaseDetails = memo(function CaseDetails({
@@ -21,6 +22,7 @@ const CaseDetails = memo(function CaseDetails({
   ui,
   onClose,
   onOpenImage,
+  isCurrent,
 }: CaseDetailsProps) {
   return (
     <article className="case-detail" aria-label={item.name}>
@@ -56,7 +58,7 @@ const CaseDetails = memo(function CaseDetails({
       <div className="case-card-grid">
         <div className="case-card-media">
           <div className="case-card-preview">
-            <CasePreview caseId={item.id} locale={locale} onOpen={onOpenImage} />
+            {isCurrent ? <CasePreview caseId={item.id} locale={locale} onOpen={onOpenImage} /> : null}
           </div>
           <div className="case-card-stack">
             {item.stack.map((tech, idx) => (
@@ -243,16 +245,14 @@ export function CaseDetailModal({
       aria-modal="true"
       aria-label={activeCase.name}
       aria-hidden={isLightboxOpen || undefined}
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose(activeCase.id);
+      onClick={(event) => {
+        const target = event.target as Element;
+        if (!target.closest(".case-detail, .case-detail-controls, .case-detail-nav")) {
+          onClose(activeCase.id);
+        }
       }}
     >
-      <div
-        className="case-detail-stage"
-        onMouseDown={(event) => {
-          if (event.target === event.currentTarget) onClose(activeCase.id);
-        }}
-      >
+      <div className="case-detail-stage">
         <div
           ref={viewportRef}
           className="case-detail-viewport"
@@ -280,6 +280,7 @@ export function CaseDetailModal({
                   aria-hidden={!isCurrent || undefined}
                 >
                   <CaseDetails
+                    isCurrent={isCurrent}
                     item={item}
                     locale={locale}
                     ui={ui}

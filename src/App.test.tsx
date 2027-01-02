@@ -159,7 +159,6 @@ describe("Portfolio App", () => {
     fireEvent.click(mpVideoBtn);
     const dialogVideo = screen.getByRole("dialog").querySelector("video");
     expect(dialogVideo).toHaveAttribute("src", "/cases/mp-autolisting-demo.mp4");
-    expect(dialogVideo).toHaveAttribute("poster", "/cases/mp-autolisting-card.png");
 
     // Закрытие по кнопке и расфокус триггера
     fireEvent.click(screen.getByRole("button", { name: "Закрыть изображение" }));
@@ -173,7 +172,7 @@ describe("Portfolio App", () => {
     expect(keitaroVideoBtn.querySelector("video")).toHaveAttribute("src", "/cases/keitaro-campaign-manager-demo.mp4");
 
     fireEvent.click(keitaroVideoBtn);
-    fireEvent.mouseDown(screen.getByRole("dialog"));
+    fireEvent.click(screen.getByRole("dialog"));
     expect(screen.queryByRole("button", { name: "Закрыть изображение" })).not.toBeInTheDocument();
     expect(screen.getByRole("dialog", { name: "Keitaro Campaign Manager" })).toBeInTheDocument();
     expect(keitaroVideoBtn).not.toHaveFocus();

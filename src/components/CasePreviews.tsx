@@ -44,7 +44,7 @@ const CASE_MEDIA: Record<string, CaseMediaConfig> = {
   "marketplace-autolisting": {
     kind: "video",
     src: "/cases/mp-autolisting-demo.mp4",
-    poster: "/cases/mp-autolisting-card.png",
+    poster: "/cases/mp-autolisting-first-frame.jpg",
     alt: {
       ru: "MP Autolisting — скринкаст работы Telegram Mini App",
       en: "MP Autolisting — Telegram Mini App demo screencast",
@@ -62,7 +62,7 @@ const CASE_MEDIA: Record<string, CaseMediaConfig> = {
   "keitaro-campaign-manager": {
     kind: "video",
     src: "/cases/keitaro-campaign-manager-demo.mp4",
-    poster: "/cases/keitaro-campaign-manager.png",
+    poster: "/cases/keitaro-campaign-manager-first-frame.jpg",
     alt: {
       ru: "Keitaro Campaign Manager — скринкаст веб-интерфейса управления кампаниями",
       en: "Keitaro Campaign Manager — campaign management web UI demo screencast",
@@ -108,7 +108,7 @@ export function CasePreview({ caseId, locale, onOpen }: CasePreviewProps) {
             loop
             muted
             playsInline
-            preload="metadata"
+            preload="auto"
             aria-label={config.alt[locale]}
           />
         </button>
