@@ -265,6 +265,31 @@ describe("Portfolio App", () => {
     expect(screen.queryByText(/Moscow/i)).not.toBeInTheDocument();
   });
 
+  it("scrolls all marquee rows with ← / → navigation buttons", () => {
+    const { container } = render(<App />);
+    const rows = Array.from(container.querySelectorAll<HTMLDivElement>(".marquee-row"));
+    expect(rows).toHaveLength(3);
+
+    const scrollBySpies = rows.map((row) => {
+      const spy = vi.fn();
+      row.scrollBy = spy;
+      return spy;
+    });
+
+    const nextBtn = screen.getByRole("button", { name: "Прокрутить технологии вправо" });
+    const prevBtn = screen.getByRole("button", { name: "Прокрутить технологии влево" });
+
+    fireEvent.click(nextBtn);
+    for (const spy of scrollBySpies) {
+      expect(spy).toHaveBeenCalledWith({ left: 280, behavior: "smooth" });
+    }
+
+    fireEvent.click(prevBtn);
+    for (const spy of scrollBySpies) {
+      expect(spy).toHaveBeenCalledWith({ left: -280, behavior: "smooth" });
+    }
+  });
+
   it("reads initial locale from query parameter", () => {
     const en = getPortfolio("en");
     window.history.replaceState({}, "", "/?lang=en");
