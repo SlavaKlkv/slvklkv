@@ -2187,6 +2187,7 @@ main:focus {
   width: 100%;
   overflow: hidden;
   border-radius: 1rem;
+  touch-action: pan-y;
 }
 
 .case-detail-track {
@@ -2397,6 +2398,7 @@ main:focus {
   padding: 3.5rem 1.25rem 1.25rem;
   background: rgba(0, 0, 0, 0.9);
   cursor: zoom-out;
+  touch-action: pinch-zoom;
 }
 .case-lightbox img,
 .case-lightbox video {
