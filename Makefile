@@ -35,7 +35,7 @@ dev-down: env-init
 	$(DC_DEV) down
 
 dev-restart: env-init
-	$(DC_DEV) up --watch --force-recreate --no-build
+	$(DC_DEV) up --watch --force-recreate
 
 dev-rebuild: env-init
 	$(DC_DEV) up --watch --build
