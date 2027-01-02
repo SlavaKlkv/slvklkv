@@ -1,15 +1,8 @@
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
+import { useHorizontalSwipe } from "../hooks/useHorizontalSwipe";
 import type { Locale } from "../i18n/locale";
 import type { LightboxImage } from "./CasePreviews";
-
-const SWIPE_AXIS_LOCK_PX = 10;
-const SWIPE_AXIS_RATIO = 1.15;
-const SWIPE_MIN_DISTANCE_PX = 48;
-const SWIPE_MAX_DISTANCE_PX = 90;
-const SWIPE_RATIO = 0.22;
-const SWIPE_FLICK_DISTANCE_PX = 28;
-const SWIPE_FLICK_VELOCITY = 0.35;
 
 export interface CaseLightboxModalProps {
   images: LightboxImage[];
@@ -31,103 +24,18 @@ export function CaseLightboxModal({
 }: CaseLightboxModalProps) {
   const lightboxRef = useRef<HTMLDivElement | null>(null);
   const lightboxCloseRef = useRef<HTMLButtonElement | null>(null);
-  const onStepRef = useRef(onStep);
-  onStepRef.current = onStep;
   const current = images[index];
 
   useEffect(() => {
     lightboxCloseRef.current?.focus();
   }, []);
 
-  useEffect(() => {
-    const container = lightboxRef.current;
-    if (!container || images.length < 2) return;
-
-    const swipe = {
-      active: false,
-      startX: 0,
-      startY: 0,
-      startTime: 0,
-      dx: 0,
-      axis: "pending" as "pending" | "horizontal" | "vertical",
-    };
-
-    const onTouchStart = (event: TouchEvent) => {
-      if (event.touches.length !== 1) return;
-      const target = event.target instanceof Element ? event.target : null;
-      // Не перехватываем жесты на кнопках и плеере видео.
-      if (target?.closest("button, video")) return;
-      const touch = event.touches[0];
-      swipe.active = true;
-      swipe.startX = touch.clientX;
-      swipe.startY = touch.clientY;
-      swipe.startTime = performance.now();
-      swipe.dx = 0;
-      swipe.axis = "pending";
-    };
-
-    const onTouchMove = (event: TouchEvent) => {
-      if (!swipe.active) return;
-      if (event.touches.length !== 1) {
-        swipe.active = false;
-        return;
-      }
-      const touch = event.touches[0];
-      const dx = touch.clientX - swipe.startX;
-      const dy = touch.clientY - swipe.startY;
-      if (swipe.axis === "pending") {
-        if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE_AXIS_LOCK_PX) return;
-        if (Math.abs(dx) > Math.abs(dy) * SWIPE_AXIS_RATIO) {
-          swipe.axis = "horizontal";
-        } else {
-          swipe.axis = "vertical";
-          return;
-        }
-      }
-      if (swipe.axis === "vertical") return;
-      if (event.cancelable) event.preventDefault();
-      swipe.dx = dx;
-    };
-
-    const onTouchEnd = (event: TouchEvent) => {
-      if (!swipe.active) return;
-      const wasHorizontal = swipe.axis === "horizontal";
-      const startTime = swipe.startTime;
-      const changedTouch = event.changedTouches[0];
-      const dx = changedTouch ? changedTouch.clientX - swipe.startX : swipe.dx;
-      swipe.active = false;
-      if (!wasHorizontal) return;
-      const elapsed = Math.max(1, performance.now() - startTime);
-      const velocity = Math.abs(dx) / elapsed;
-      const width = container.clientWidth || 360;
-      const distanceThreshold = Math.max(
-        SWIPE_MIN_DISTANCE_PX,
-        Math.min(width * SWIPE_RATIO, SWIPE_MAX_DISTANCE_PX),
-      );
-      if (
-        Math.abs(dx) >= distanceThreshold ||
-        (Math.abs(dx) >= SWIPE_FLICK_DISTANCE_PX && velocity >= SWIPE_FLICK_VELOCITY)
-      ) {
-        onStepRef.current(dx < 0 ? 1 : -1);
-      }
-    };
-
-    const onTouchCancel = () => {
-      swipe.active = false;
-    };
-
-    container.addEventListener("touchstart", onTouchStart, { passive: true });
-    container.addEventListener("touchmove", onTouchMove, { passive: false });
-    container.addEventListener("touchend", onTouchEnd, { passive: true });
-    container.addEventListener("touchcancel", onTouchCancel, { passive: true });
-
-    return () => {
-      container.removeEventListener("touchstart", onTouchStart);
-      container.removeEventListener("touchmove", onTouchMove);
-      container.removeEventListener("touchend", onTouchEnd);
-      container.removeEventListener("touchcancel", onTouchCancel);
-    };
-  }, [images.length]);
+  useHorizontalSwipe(lightboxRef, {
+    enabled: images.length > 1,
+    // Не перехватываем жесты на кнопках и плеере видео.
+    ignoreSelector: "button, video",
+    onSwipe: onStep,
+  });
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {

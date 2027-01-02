@@ -1,36 +1,11 @@
-import {
-  Fragment,
-  memo,
-  type MouseEvent as ReactMouseEvent,
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import { Fragment, memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { CaseStudyItem, UiStrings } from "../data/portfolio";
+import { prefersReducedMotion, useHorizontalSwipe } from "../hooks/useHorizontalSwipe";
 import type { Locale } from "../i18n/locale";
 import { CaseLogo } from "./CaseLogo";
 import { CasePreview, type LightboxImage } from "./CasePreviews";
 import { TechBadge } from "./TechBadge";
-
-const SWIPE_AXIS_LOCK_PX = 10;
-const SWIPE_AXIS_RATIO = 1.15;
-const SWIPE_MIN_DISTANCE_PX = 48;
-const SWIPE_MAX_DISTANCE_PX = 90;
-const SWIPE_RATIO = 0.22;
-const SWIPE_FLICK_DISTANCE_PX = 28;
-const SWIPE_FLICK_VELOCITY = 0.35;
-const SWIPE_CLICK_SUPPRESS_MS = 350;
-
-function prefersReducedMotion(): boolean {
-  return (
-    typeof window !== "undefined" &&
-    typeof window.matchMedia === "function" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  );
-}
 
 interface CaseDetailsProps {
   item: CaseStudyItem;
@@ -116,7 +91,7 @@ export interface CaseDetailModalProps {
 }
 
 /**
- * Модальное окно детального просмотра кейса с бесшовной циклической каруселью.
+ * Модальное окно детального просмотра кейса с бесшовной циклической каруселью и свайпами.
  */
 export function CaseDetailModal({
   cases,
@@ -137,7 +112,6 @@ export function CaseDetailModal({
   const detailOverlayRef = useRef<HTMLDivElement | null>(null);
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const lastInternalIdRef = useRef(activeId);
-  const suppressClickUntilRef = useRef(0);
   const activeCase = activeIndex >= 0 ? cases[activeIndex] : null;
   const activeCaseId = activeCase?.id ?? null;
 
@@ -185,142 +159,25 @@ export function CaseDetailModal({
     }
   }, [cases.length, trackIndex]);
 
-  const casesRef = useRef(cases);
-  const trackIndexRef = useRef(trackIndex);
-  const stepCaseRef = useRef(stepCase);
-  const snapFromCloneRef = useRef(snapFromClone);
-  casesRef.current = cases;
-  trackIndexRef.current = trackIndex;
-  stepCaseRef.current = stepCase;
-  snapFromCloneRef.current = snapFromClone;
-
-  useEffect(() => {
-    const viewport = viewportRef.current;
-    if (!viewport || !activeCase || cases.length < 2 || isLightboxOpen) return;
-
-    const swipe = {
-      active: false,
-      startX: 0,
-      startY: 0,
-      startTime: 0,
-      dx: 0,
-      axis: "pending" as "pending" | "horizontal" | "vertical",
-    };
-
-    const onTouchStart = (event: TouchEvent) => {
-      if (event.touches.length !== 1) return;
+  const { handleClickCapture } = useHorizontalSwipe(viewportRef, {
+    enabled: activeCase !== null && cases.length > 1 && !isLightboxOpen,
+    onSwipeStart: () => {
       // Сбрасываем клон до начала нового жеста, чтобы быстрые свайпы на краях не терялись.
-      if (
-        trackIndexRef.current === 0 ||
-        trackIndexRef.current === casesRef.current.length + 1
-      ) {
-        snapFromCloneRef.current();
+      if (trackIndex === 0 || trackIndex === cases.length + 1) {
+        snapFromClone();
       }
-      const touch = event.touches[0];
-      swipe.active = true;
-      swipe.startX = touch.clientX;
-      swipe.startY = touch.clientY;
-      swipe.startTime = performance.now();
-      swipe.dx = 0;
-      swipe.axis = "pending";
-    };
-
-    const onTouchMove = (event: TouchEvent) => {
-      if (!swipe.active) return;
-      if (event.touches.length !== 1) {
-        const wasHorizontal = swipe.axis === "horizontal";
-        swipe.active = false;
-        if (wasHorizontal) {
-          setSlideAnimated(!prefersReducedMotion());
-          setDragOffset(0);
-        }
-        return;
-      }
-
-      const touch = event.touches[0];
-      const dx = touch.clientX - swipe.startX;
-      const dy = touch.clientY - swipe.startY;
-
-      if (swipe.axis === "pending") {
-        if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE_AXIS_LOCK_PX) return;
-        if (Math.abs(dx) > Math.abs(dy) * SWIPE_AXIS_RATIO) {
-          swipe.axis = "horizontal";
-          setSlideAnimated(false);
-        } else {
-          swipe.axis = "vertical";
-          return;
-        }
-      }
-
-      if (swipe.axis === "vertical") return;
-
-      if (event.cancelable) event.preventDefault();
-      swipe.dx = dx;
-      if (!prefersReducedMotion()) {
-        const width = viewport.clientWidth || 360;
-        setDragOffset(Math.max(-width, Math.min(width, dx)));
-      }
-    };
-
-    const finishSwipe = (event: TouchEvent, cancelled: boolean) => {
-      if (!swipe.active) return;
-      const wasHorizontal = swipe.axis === "horizontal";
-      const startTime = swipe.startTime;
-      const changedTouch = event.changedTouches[0];
-      const dx = changedTouch ? changedTouch.clientX - swipe.startX : swipe.dx;
-      swipe.active = false;
-
-      if (!wasHorizontal) return;
-      suppressClickUntilRef.current = performance.now() + SWIPE_CLICK_SUPPRESS_MS;
-
-      if (cancelled) {
-        setSlideAnimated(!prefersReducedMotion());
-        setDragOffset(0);
-        return;
-      }
-
-      const elapsed = Math.max(1, performance.now() - startTime);
-      const velocity = Math.abs(dx) / elapsed;
-      const width = viewport.clientWidth || 360;
-      const distanceThreshold = Math.max(
-        SWIPE_MIN_DISTANCE_PX,
-        Math.min(width * SWIPE_RATIO, SWIPE_MAX_DISTANCE_PX),
-      );
-
-      if (
-        Math.abs(dx) >= distanceThreshold ||
-        (Math.abs(dx) >= SWIPE_FLICK_DISTANCE_PX && velocity >= SWIPE_FLICK_VELOCITY)
-      ) {
-        setDragOffset(0);
-        stepCaseRef.current(dx < 0 ? 1 : -1, true);
-      } else {
-        setSlideAnimated(!prefersReducedMotion());
-        setDragOffset(0);
-      }
-    };
-
-    const onTouchEnd = (event: TouchEvent) => finishSwipe(event, false);
-    const onTouchCancel = (event: TouchEvent) => finishSwipe(event, true);
-
-    viewport.addEventListener("touchstart", onTouchStart, { passive: true });
-    viewport.addEventListener("touchmove", onTouchMove, { passive: false });
-    viewport.addEventListener("touchend", onTouchEnd, { passive: true });
-    viewport.addEventListener("touchcancel", onTouchCancel, { passive: true });
-
-    return () => {
-      viewport.removeEventListener("touchstart", onTouchStart);
-      viewport.removeEventListener("touchmove", onTouchMove);
-      viewport.removeEventListener("touchend", onTouchEnd);
-      viewport.removeEventListener("touchcancel", onTouchCancel);
-    };
-  }, [activeCase !== null, cases.length, isLightboxOpen]);
-
-  const handleViewportClickCapture = useCallback((event: ReactMouseEvent<HTMLDivElement>) => {
-    if (performance.now() < suppressClickUntilRef.current) {
-      event.preventDefault();
-      event.stopPropagation();
-    }
-  }, []);
+    },
+    onDragStart: () => setSlideAnimated(false),
+    onDragMove: (dx) => setDragOffset(dx),
+    onDragCancel: () => {
+      setSlideAnimated(!prefersReducedMotion());
+      setDragOffset(0);
+    },
+    onSwipe: (delta) => {
+      setDragOffset(0);
+      stepCase(delta, true);
+    },
+  });
 
   useEffect(() => {
     const count = cases.length;
@@ -399,7 +256,7 @@ export function CaseDetailModal({
         <div
           ref={viewportRef}
           className="case-detail-viewport"
-          onClickCapture={handleViewportClickCapture}
+          onClickCapture={handleClickCapture}
         >
           <div
             className={`case-detail-track${slideAnimated && dragOffset === 0 ? " is-animated" : ""}`}
