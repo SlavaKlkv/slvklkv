@@ -190,6 +190,7 @@ export function App() {
 
         <CapabilitiesSection
           capabilities={capabilities}
+          locale={locale}
           ui={ui.capabilities}
         />
 
