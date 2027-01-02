@@ -26,7 +26,7 @@ env-init:
 	done
 
 dev: env-init
-	$(DC_DEV) up -d
+	$(DC_DEV) up --watch
 
 dev-watch: env-init
 	$(DC_DEV) watch
@@ -35,10 +35,10 @@ dev-down: env-init
 	$(DC_DEV) down
 
 dev-restart: env-init
-	$(DC_DEV) up -d --force-recreate --no-build
+	$(DC_DEV) up --watch --force-recreate --no-build
 
 dev-rebuild: env-init
-	$(DC_DEV) up -d --build
+	$(DC_DEV) up --watch --build
 
 dev-ps: env-init
 	$(DC_DEV) ps
