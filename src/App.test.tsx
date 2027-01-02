@@ -317,6 +317,11 @@ describe("Portfolio App", () => {
     const { container } = render(<App />);
     const rows = Array.from(container.querySelectorAll<HTMLDivElement>(".marquee-row"));
     expect(rows).toHaveLength(3);
+    expect(rows.map((row) => row.dataset.reveal)).toEqual([
+      "from-right",
+      "from-left",
+      "from-right",
+    ]);
 
     const scrollBySpies = rows.map((row) => {
       const spy = vi.fn();
