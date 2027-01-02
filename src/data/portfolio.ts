@@ -32,7 +32,7 @@ export interface CaseStudyItem {
   outcome: string;
   stack: string[];
   categories: CaseCategory[];
-  repoUrl: string;
+  repoUrl?: string;
   liveUrl?: string;
   liveLabel?: string;
 }
@@ -295,7 +295,6 @@ const RU_CONTENT: PortfolioContent = {
         "Ответы со ссылками на конкретные разделы документов и ускорение RAG-пайплайна в 2 раза (16.9s → 8.1s).",
       stack: ["Python", "FastAPI", "Qdrant", "RAG", "Google Drive API", "Telegram"],
       categories: ["backend", "frontend", "ai", "web", "telegram", "automation"],
-      repoUrl: "https://github.com/SlavaKlkv/ent_docs_assist",
     },
     {
       id: "keitaro-campaign-manager",
@@ -535,7 +534,6 @@ const EN_CONTENT: PortfolioContent = {
         "Answers linked to exact document sections and a 2× RAG pipeline speedup (16.9s → 8.1s).",
       stack: ["Python", "FastAPI", "Qdrant", "RAG", "Google Drive API", "Telegram"],
       categories: ["backend", "frontend", "ai", "web", "telegram", "automation"],
-      repoUrl: "https://github.com/SlavaKlkv/ent_docs_assist",
     },
     {
       id: "keitaro-campaign-manager",
