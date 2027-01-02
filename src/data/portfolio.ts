@@ -32,7 +32,7 @@ export interface CaseStudyItem {
   outcome: string;
   stack: string[];
   categories: CaseCategory[];
-  repoUrl: string;
+  repoUrl?: string;
   liveUrl?: string;
   liveLabel?: string;
 }
@@ -108,6 +108,8 @@ export interface UiStrings {
     categories: Record<CaseCategory | "all", string>;
     showDetails: string;
     hideDetails: string;
+    prevCase: string;
+    nextCase: string;
     pinDetails: string;
     unpinDetails: string;
     problemLabel: string;
@@ -198,6 +200,8 @@ const RU_CONTENT: PortfolioContent = {
       },
       showDetails: "Подробнее",
       hideDetails: "Свернуть",
+      prevCase: "Предыдущий проект",
+      nextCase: "Следующий проект",
       pinDetails: "Закрепить",
       unpinDetails: "Открепить",
       problemLabel: "Задача",
@@ -212,7 +216,7 @@ const RU_CONTENT: PortfolioContent = {
     },
     capabilities: {
       kicker: "Чем могу помочь",
-      title: "Задачи, которые закрываю под ключ",
+      title: "Задачи от идеи до готового решения",
       proofPrefix: "Пример:",
     },
     marqueeAria: "Технологический стек",
@@ -295,7 +299,6 @@ const RU_CONTENT: PortfolioContent = {
         "Ответы со ссылками на конкретные разделы документов и ускорение RAG-пайплайна в 2 раза (16.9s → 8.1s).",
       stack: ["Python", "FastAPI", "Qdrant", "RAG", "Google Drive API", "Telegram"],
       categories: ["backend", "frontend", "ai", "web", "telegram", "automation"],
-      repoUrl: "https://github.com/SlavaKlkv/ent_docs_assist",
     },
     {
       id: "keitaro-campaign-manager",
@@ -438,6 +441,8 @@ const EN_CONTENT: PortfolioContent = {
       },
       showDetails: "Details",
       hideDetails: "Close",
+      prevCase: "Previous project",
+      nextCase: "Next project",
       pinDetails: "Pin",
       unpinDetails: "Unpin",
       problemLabel: "Problem",
@@ -452,7 +457,7 @@ const EN_CONTENT: PortfolioContent = {
     },
     capabilities: {
       kicker: "How I Can Help",
-      title: "Problems I solve end-to-end",
+      title: "Problems from idea to shipped solution",
       proofPrefix: "Proof:",
     },
     marqueeAria: "Technology stack",
@@ -535,7 +540,6 @@ const EN_CONTENT: PortfolioContent = {
         "Answers linked to exact document sections and a 2× RAG pipeline speedup (16.9s → 8.1s).",
       stack: ["Python", "FastAPI", "Qdrant", "RAG", "Google Drive API", "Telegram"],
       categories: ["backend", "frontend", "ai", "web", "telegram", "automation"],
-      repoUrl: "https://github.com/SlavaKlkv/ent_docs_assist",
     },
     {
       id: "keitaro-campaign-manager",

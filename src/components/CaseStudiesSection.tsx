@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { siTelegram } from "simple-icons";
 import type { CaseCategory, CaseStudyItem, UiStrings } from "../data/portfolio";
@@ -79,16 +79,15 @@ function CategoryIcon({ category }: { category: CaseCategory }) {
   }
 }
 
-function CaseDetails({ item, locale, ui, onClose, onOpenImage, onMount }: {
+function CaseDetails({ item, locale, ui, onClose, onOpenImage }: {
   item: CaseStudyItem;
   locale: Locale;
   ui: UiStrings["cases"];
   onClose: () => void;
   onOpenImage: (images: LightboxImage[], index: number, trigger: HTMLButtonElement) => void;
-  onMount: (node: HTMLElement | null) => void;
 }) {
   return (
-    <article ref={onMount} className="case-detail" aria-label={item.name}>
+    <article className="case-detail" aria-label={item.name}>
       <div className="case-detail-header">
         <div>
           <div className="case-name-row"><CaseLogo caseId={item.id} /><h3 className="case-detail-title">{item.name}</h3></div>
@@ -100,19 +99,30 @@ function CaseDetails({ item, locale, ui, onClose, onOpenImage, onMount }: {
               {item.liveLabel ?? ui.liveLink}
             </a>
           ) : null}
-          <a className="project-link" href={item.repoUrl} target="_blank" rel="noopener noreferrer">{ui.codeLink}</a>
+          {item.repoUrl ? (
+            <a className="project-link" href={item.repoUrl} target="_blank" rel="noopener noreferrer">{ui.codeLink}</a>
+          ) : null}
           <button type="button" className="project-link case-detail-close" onClick={onClose} aria-label={ui.hideDetails}>×</button>
         </div>
       </div>
       <div className="case-card-grid">
-        <div className="case-card-preview"><CasePreview caseId={item.id} locale={locale} onOpen={onOpenImage} /></div>
+        <div className="case-card-media">
+          <div className="case-card-preview"><CasePreview caseId={item.id} locale={locale} onOpen={onOpenImage} /></div>
+          <div className="case-card-stack">
+            {item.stack.map((tech, idx) => (
+              <Fragment key={tech}>
+                {item.stack.length === 5 && idx === 3 ? <span className="case-stack-break" aria-hidden="true" /> : null}
+                <TechBadge tech={tech} compact />
+              </Fragment>
+            ))}
+          </div>
+        </div>
         <dl className="case-breakdown">
           <div className="case-row"><dt>{ui.problemLabel}</dt><dd>{item.problem}</dd></div>
           <div className="case-row"><dt>{ui.solutionLabel}</dt><dd>{item.solution}</dd></div>
           <div className="case-row"><dt>{ui.outcomeLabel}</dt><dd>{item.outcome}</dd></div>
         </dl>
       </div>
-      <div className="case-card-stack">{item.stack.map((tech) => <TechBadge key={tech} tech={tech} compact />)}</div>
     </article>
   );
 }
@@ -120,20 +130,22 @@ function CaseDetails({ item, locale, ui, onClose, onOpenImage, onMount }: {
 export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseStudiesSectionProps) {
   const [category, setCategory] = useState<CaseCategory | "all">("all");
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [slideAnimated, setSlideAnimated] = useState(false);
+  const [trackIndex, setTrackIndex] = useState(0);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [lightbox, setLightbox] = useState<{ images: LightboxImage[]; index: number } | null>(null);
   const triggerRefs = useRef(new Map<string, HTMLButtonElement>());
   const imageTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const detailOverlayRef = useRef<HTMLDivElement | null>(null);
   const lightboxRef = useRef<HTMLDivElement | null>(null);
   const lightboxCloseRef = useRef<HTMLButtonElement | null>(null);
-  const activeDetailRef = useRef<HTMLElement | null>(null);
-  const sectionRef = useRef<HTMLElement | null>(null);
-  const wasActiveRef = useRef(false);
   const hoveredIdRef = useRef<string | null>(null);
   const focusedIdRef = useRef<string | null>(null);
   const activeIdRef = useRef<string | null>(null);
   const floatAmpRef = useRef(new Map<string, number>());
   const visibleCases = cases.filter((item) => category === "all" || item.categories.includes(category));
+  const activeIndex = activeId ? visibleCases.findIndex((item) => item.id === activeId) : -1;
+  const activeCase = activeIndex >= 0 ? visibleCases[activeIndex] : null;
 
   hoveredIdRef.current = hoveredId;
   activeIdRef.current = activeId;
@@ -181,41 +193,19 @@ export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseSt
     return () => cancelAnimationFrame(rafId);
   }, []);
 
-  useEffect(() => {
-    const behavior = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
-    if (!activeId) {
-      if (!wasActiveRef.current) return;
-      wasActiveRef.current = false;
-      const frame = requestAnimationFrame(() => {
-        sectionRef.current?.scrollIntoView({ behavior, block: "start" });
-      });
-      return () => cancelAnimationFrame(frame);
-    }
-    wasActiveRef.current = true;
-    const frame = requestAnimationFrame(() => {
-      const detail = activeDetailRef.current;
-      if (!detail) return;
-      const rect = detail.getBoundingClientRect();
-      const headerBottom = Math.max(
-        document.querySelector(".topbar")?.getBoundingClientRect().bottom ?? 0,
-        document.querySelector(".mobile-nav")?.getBoundingClientRect().bottom ?? 0,
-      );
-      const top = rect.height < window.innerHeight - headerBottom - 32
-        ? Math.max(headerBottom + 24, (window.innerHeight - rect.height) / 2)
-        : headerBottom + 32;
-      window.scrollBy({ top: rect.top - top, behavior });
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [activeId]);
-
   const isLightboxOpen = lightbox !== null;
+  const isModalOpen = activeCase !== null || isLightboxOpen;
+
+  useEffect(() => {
+    if (!isModalOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previousOverflow; };
+  }, [isModalOpen]);
 
   useEffect(() => {
     if (!isLightboxOpen) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     lightboxCloseRef.current?.focus();
-    return () => { document.body.style.overflow = previousOverflow; };
   }, [isLightboxOpen]);
 
   function closeImage() {
@@ -233,6 +223,53 @@ export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseSt
       return { ...prev, index: nextIndex };
     });
   }
+
+  function openDetails(id: string) {
+    const idx = visibleCases.findIndex((item) => item.id === id);
+    setSlideAnimated(false);
+    setTrackIndex(visibleCases.length > 1 && idx >= 0 ? idx + 1 : Math.max(0, idx));
+    setActiveId(id);
+  }
+
+  function stepCase(delta: number) {
+    const count = visibleCases.length;
+    if (count < 2 || activeIndex < 0) return;
+    if (trackIndex === 0 || trackIndex === count + 1) return;
+    const nextIndex = (activeIndex + delta + count) % count;
+    const reducedMotion =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reducedMotion) {
+      setSlideAnimated(false);
+      setTrackIndex(nextIndex + 1);
+    } else {
+      setSlideAnimated(true);
+      setTrackIndex(activeIndex + 1 + delta);
+    }
+    setActiveId(visibleCases[nextIndex].id);
+  }
+
+  function snapFromClone() {
+    const count = visibleCases.length;
+    if (count < 2) return;
+    if (trackIndex === 0) {
+      setSlideAnimated(false);
+      setTrackIndex(count);
+    } else if (trackIndex === count + 1) {
+      setSlideAnimated(false);
+      setTrackIndex(1);
+    }
+  }
+
+  useEffect(() => {
+    const count = visibleCases.length;
+    if (count < 2 || (trackIndex !== 0 && trackIndex !== count + 1)) return;
+    const timer = window.setTimeout(() => {
+      setSlideAnimated(false);
+      setTrackIndex(trackIndex === 0 ? count : 1);
+    }, 360);
+    return () => window.clearTimeout(timer);
+  }, [trackIndex, visibleCases.length]);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -258,20 +295,39 @@ export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseSt
         const dir = event.shiftKey ? -1 : 1;
         const nextIdx = currentIdx === -1 ? 0 : (currentIdx + dir + buttons.length) % buttons.length;
         buttons[nextIdx]?.focus();
-      } else if (event.key === "Escape" && activeId) {
+      } else if (event.key === "Escape" && activeCase) {
         event.preventDefault();
-        closeDetails(activeId);
-      } else if (event.key === "Enter" && hoveredId && !activeId &&
+        closeDetails(activeCase.id);
+      } else if (event.key === "ArrowLeft" && activeCase && visibleCases.length > 1) {
+        event.preventDefault();
+        stepCase(-1);
+      } else if (event.key === "ArrowRight" && activeCase && visibleCases.length > 1) {
+        event.preventDefault();
+        stepCase(1);
+      } else if (event.key === "Tab" && activeCase) {
+        const focusables = Array.from(
+          detailOverlayRef.current?.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          ) ?? [],
+        ).filter((el) => !el.closest('[aria-hidden="true"]'));
+        if (focusables.length === 0) return;
+        event.preventDefault();
+        const currentIdx = focusables.indexOf(document.activeElement as HTMLElement);
+        const dir = event.shiftKey ? -1 : 1;
+        const nextIdx = currentIdx === -1 ? (dir > 0 ? 0 : focusables.length - 1) : (currentIdx + dir + focusables.length) % focusables.length;
+        focusables[nextIdx]?.focus();
+      } else if (event.key === "Enter" && hoveredId && !activeCase &&
         (event.target === document.body || event.target === document.documentElement)) {
         event.preventDefault();
-        setActiveId(hoveredId);
+        openDetails(hoveredId);
       }
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [activeId, hoveredId, lightbox]);
+  }, [activeCase, activeIndex, hoveredId, lightbox, visibleCases]);
 
   function closeDetails(id: string) {
+    setSlideAnimated(false);
     setActiveId(null);
     triggerRefs.current.get(id)?.blur();
     if (document.activeElement instanceof HTMLElement) {
@@ -286,7 +342,7 @@ export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseSt
   }
 
   return (
-    <><section id="cases" ref={sectionRef} className="section cases-section" aria-labelledby="cases-heading">
+    <><section id="cases" className="section cases-section" aria-labelledby="cases-heading">
       <div className="container">
         <div className="section-header cases-header" data-reveal="up">
           <div>
@@ -318,7 +374,7 @@ export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseSt
                   ref={(node) => { if (node) triggerRefs.current.set(item.id, node); else triggerRefs.current.delete(item.id); }}
                   onFocus={() => { focusedIdRef.current = item.id; }}
                   onBlur={() => { if (focusedIdRef.current === item.id) focusedIdRef.current = null; }}
-                  onClick={() => setActiveId(item.id)}>
+                  onClick={() => openDetails(item.id)}>
                   <span className="case-name-row"><CaseLogo caseId={item.id} /><span className="case-title" role="heading" aria-level={3}>{item.name}</span></span>
                   <span className="case-tagline">{item.tagline}</span>
                   <span className="case-card-footer">
@@ -332,15 +388,93 @@ export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseSt
                     <span className="case-open-hint" aria-hidden="true">↗</span>
                   </span>
                 </button>
-                {isActive ? <CaseDetails item={item} locale={locale} ui={ui} onClose={() => closeDetails(item.id)}
-                  onOpenImage={(images, index, trigger) => { imageTriggerRef.current = trigger; setLightbox({ images, index }); }}
-                  onMount={(node) => { activeDetailRef.current = node; }} /> : null}
               </div>
             );
           })}
         </div>
       </div>
     </section>
+    {activeCase ? createPortal(
+      <div
+        ref={detailOverlayRef}
+        className="case-detail-overlay"
+        role="dialog"
+        aria-modal="true"
+        aria-label={activeCase.name}
+        aria-hidden={isLightboxOpen || undefined}
+        onMouseDown={(event) => { if (event.target === event.currentTarget) closeDetails(activeCase.id); }}
+      >
+        <div
+          className="case-detail-stage"
+          onMouseDown={(event) => { if (event.target === event.currentTarget) closeDetails(activeCase.id); }}
+        >
+          <div className="case-detail-viewport">
+            <div
+              className={`case-detail-track${slideAnimated ? " is-animated" : ""}`}
+              style={{ transform: `translate3d(-${trackIndex * 100}%, 0, 0)` }}
+              onTransitionEnd={(event) => {
+                if (event.target !== event.currentTarget || event.propertyName !== "transform") return;
+                snapFromClone();
+              }}
+            >
+              {(visibleCases.length > 1
+                ? [
+                    { key: `clone-prev-${visibleCases[visibleCases.length - 1].id}`, item: visibleCases[visibleCases.length - 1], isClone: true },
+                    ...visibleCases.map((item) => ({ key: item.id, item, isClone: false })),
+                    { key: `clone-next-${visibleCases[0].id}`, item: visibleCases[0], isClone: true },
+                  ]
+                : visibleCases.map((item) => ({ key: item.id, item, isClone: false }))
+              ).map(({ key, item }, idx) => {
+                const isCurrent = idx === trackIndex;
+                return (
+                  <div
+                    key={key}
+                    className="case-detail-slide"
+                    aria-hidden={!isCurrent || undefined}
+                  >
+                    <CaseDetails
+                      item={item}
+                      locale={locale}
+                      ui={ui}
+                      onClose={() => closeDetails(activeCase.id)}
+                      onOpenImage={(images, index, trigger) => { imageTriggerRef.current = trigger; setLightbox({ images, index }); }}
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+          {visibleCases.length > 1 ? (
+            <div className="case-detail-controls">
+              <button
+                type="button"
+                className="case-detail-nav case-detail-nav--prev"
+                onClick={() => stepCase(-1)}
+                aria-label={ui.prevCase}
+              >
+                <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                  <path d="M11.25 3.75 6 9l5.25 5.25" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+              <span className="case-detail-counter" aria-live="polite">
+                {activeIndex + 1} / {visibleCases.length}
+              </span>
+              <button
+                type="button"
+                className="case-detail-nav case-detail-nav--next"
+                onClick={() => stepCase(1)}
+                aria-label={ui.nextCase}
+              >
+                <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                  <path d="M6.75 3.75 12 9l-5.25 5.25" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+            </div>
+          ) : null}
+        </div>
+      </div>,
+      document.body,
+    ) : null}
     {lightbox ? createPortal(
       <div ref={lightboxRef} className="case-lightbox" role="dialog" aria-modal="true"
         aria-label={lightbox.images[lightbox.index].alt}

@@ -1,4 +1,4 @@
-import { type CSSProperties, type PointerEvent, useEffect, useRef } from "react";
+import { type CSSProperties, type PointerEvent, useCallback, useEffect, useRef } from "react";
 import { TechBadge } from "./TechBadge";
 
 interface TechMarqueeProps {
@@ -104,6 +104,9 @@ export const TECH_ROWS: readonly (readonly string[])[] = [
   ],
 ];
 
+const MARQUEE_STEP_PX = 280;
+const MANUAL_SCROLL_PAUSE_MS = 450;
+
 interface MarqueeRowProps {
   items: readonly string[];
   reverse: boolean;
@@ -112,11 +115,12 @@ interface MarqueeRowProps {
 
 /**
  * Одна бегущая дорожка с бесшовной автопрокруткой и ручным скроллом
- * (трекпад/колёсико, свайп на тачскрине и перетаскивание мышью).
+ * (клавиши ← / → на клавиатуре, трекпад/колёсико, свайп на тачскрине и перетаскивание мышью).
  */
 function MarqueeRow({ items, reverse, delayMs }: MarqueeRowProps) {
   const rowRef = useRef<HTMLDivElement>(null);
   const pausedRef = useRef(false);
+  const manualScrollUntilRef = useRef(0);
   const dragRef = useRef<{ active: boolean; startX: number; startScroll: number }>({
     active: false,
     startX: 0,
@@ -174,7 +178,8 @@ function MarqueeRow({ items, reverse, delayMs }: MarqueeRowProps) {
       const dt = Math.min((now - lastTs) / 1000, 0.1);
       lastTs = now;
 
-      if (!pausedRef.current && !dragRef.current.active) {
+      const isManualScrolling = now < manualScrollUntilRef.current;
+      if (!pausedRef.current && !isManualScrolling && !dragRef.current.active) {
         carry += speedPxPerSec * dt;
         const step = Math.trunc(carry);
         if (step !== 0) {
@@ -193,6 +198,63 @@ function MarqueeRow({ items, reverse, delayMs }: MarqueeRowProps) {
       el.removeEventListener("scroll", handleScroll);
     };
   }, [reverse]);
+
+  const scrollRow = useCallback((direction: -1 | 1) => {
+    const el = rowRef.current;
+    if (!el) return;
+
+    const half = el.scrollWidth / 2;
+    if (half > 0) {
+      if (direction < 0 && el.scrollLeft < MARQUEE_STEP_PX) {
+        el.scrollLeft += half;
+      } else if (direction > 0 && el.scrollLeft + MARQUEE_STEP_PX >= half) {
+        el.scrollLeft -= half;
+      }
+    }
+
+    manualScrollUntilRef.current = performance.now() + MANUAL_SCROLL_PAUSE_MS;
+
+    const reducedMotion =
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (typeof el.scrollBy === "function") {
+      el.scrollBy({
+        left: direction * MARQUEE_STEP_PX,
+        behavior: reducedMotion ? "auto" : "smooth",
+      });
+    } else {
+      el.scrollLeft += direction * MARQUEE_STEP_PX;
+    }
+  }, []);
+
+  useEffect(() => {
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (document.querySelector('[role="dialog"]')) return;
+
+      if (!pausedRef.current) return;
+
+      e.preventDefault();
+      scrollRow(e.key === "ArrowLeft" ? -1 : 1);
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [scrollRow]);
 
   function handlePointerDown(e: PointerEvent<HTMLDivElement>) {
     if (e.pointerType === "touch" || e.button !== 0) return;

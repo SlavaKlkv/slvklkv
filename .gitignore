@@ -14,6 +14,8 @@ COMMON_RULES.md
 PROJECT_SOURCES.md
 docs/changelog/
 .agents/
+.continue/
+.opencode/rules/
 
 # OS & editor
 .DS_Store
