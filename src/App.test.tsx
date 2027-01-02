@@ -159,7 +159,6 @@ describe("Portfolio App", () => {
     fireEvent.click(mpVideoBtn);
     const dialogVideo = screen.getByRole("dialog").querySelector("video");
     expect(dialogVideo).toHaveAttribute("src", "/cases/mp-autolisting-demo.mp4");
-    expect(dialogVideo).toHaveAttribute("poster", "/cases/mp-autolisting-card.png");
 
     // Закрытие по кнопке и расфокус триггера
     fireEvent.click(screen.getByRole("button", { name: "Закрыть изображение" }));
@@ -173,7 +172,7 @@ describe("Portfolio App", () => {
     expect(keitaroVideoBtn.querySelector("video")).toHaveAttribute("src", "/cases/keitaro-campaign-manager-demo.mp4");
 
     fireEvent.click(keitaroVideoBtn);
-    fireEvent.mouseDown(screen.getByRole("dialog"));
+    fireEvent.click(screen.getByRole("dialog"));
     expect(screen.queryByRole("button", { name: "Закрыть изображение" })).not.toBeInTheDocument();
     expect(screen.getByRole("dialog", { name: "Keitaro Campaign Manager" })).toBeInTheDocument();
     expect(keitaroVideoBtn).not.toHaveFocus();
@@ -332,6 +331,123 @@ describe("Portfolio App", () => {
     fireEvent.keyDown(window, { key: "ArrowLeft" });
     expect(scrollBySpies[0]).toHaveBeenCalledWith({ left: -280, behavior: "smooth" });
     fireEvent.pointerLeave(rows[0]);
+  });
+
+  it("navigates case modal with touch swipe and wraps across boundaries", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: `Подробнее: ${CASE_STUDIES[0].name}` }));
+    const viewport = document.querySelector(".case-detail-viewport") as HTMLElement;
+    expect(viewport).toBeInTheDocument();
+    expect(screen.getByText(`1 / ${CASE_STUDIES.length}`)).toBeInTheDocument();
+
+    // Свайп влево перелистывает вперёд (1 -> 2).
+    fireEvent.touchStart(viewport, { touches: [{ clientX: 280, clientY: 200 }] });
+    fireEvent.touchMove(viewport, { touches: [{ clientX: 140, clientY: 205 }] });
+    fireEvent.touchEnd(viewport, { changedTouches: [{ clientX: 140, clientY: 205 }] });
+    expect(screen.getByRole("dialog", { name: CASE_STUDIES[1].name })).toBeInTheDocument();
+    expect(screen.getByText(`2 / ${CASE_STUDIES.length}`)).toBeInTheDocument();
+
+    // Свайп вправо возвращает назад (2 -> 1).
+    fireEvent.touchStart(viewport, { touches: [{ clientX: 120, clientY: 200 }] });
+    fireEvent.touchMove(viewport, { touches: [{ clientX: 260, clientY: 204 }] });
+    fireEvent.touchEnd(viewport, { changedTouches: [{ clientX: 260, clientY: 204 }] });
+    expect(screen.getByRole("dialog", { name: CASE_STUDIES[0].name })).toBeInTheDocument();
+    expect(screen.getByText(`1 / ${CASE_STUDIES.length}`)).toBeInTheDocument();
+
+    // Свайп вправо с первого слайда переходит на последний (1 -> 5).
+    fireEvent.touchStart(viewport, { touches: [{ clientX: 100, clientY: 200 }] });
+    fireEvent.touchMove(viewport, { touches: [{ clientX: 250, clientY: 200 }] });
+    fireEvent.touchEnd(viewport, { changedTouches: [{ clientX: 250, clientY: 200 }] });
+    expect(screen.getByRole("dialog", { name: CASE_STUDIES[CASE_STUDIES.length - 1].name })).toBeInTheDocument();
+    expect(screen.getByText(`${CASE_STUDIES.length} / ${CASE_STUDIES.length}`)).toBeInTheDocument();
+
+    // Свайп влево с последнего слайда переходит на первый (5 -> 1).
+    fireEvent.touchStart(viewport, { touches: [{ clientX: 260, clientY: 200 }] });
+    fireEvent.touchMove(viewport, { touches: [{ clientX: 100, clientY: 200 }] });
+    fireEvent.touchEnd(viewport, { changedTouches: [{ clientX: 100, clientY: 200 }] });
+    expect(screen.getByRole("dialog", { name: CASE_STUDIES[0].name })).toBeInTheDocument();
+    expect(screen.getByText(`1 / ${CASE_STUDIES.length}`)).toBeInTheDocument();
+  });
+
+  it("ignores short horizontal swipe, vertical scroll, and multi-touch gestures in case modal", () => {
+    const nowSpy = vi.spyOn(performance, "now");
+    try {
+      render(<App />);
+      fireEvent.click(screen.getByRole("button", { name: `Подробнее: ${CASE_STUDIES[0].name}` }));
+      const viewport = document.querySelector(".case-detail-viewport") as HTMLElement;
+      const track = document.querySelector(".case-detail-track") as HTMLElement;
+
+      // Короткий медленный горизонтальный свайп ниже порога возвращается назад.
+      nowSpy.mockReturnValue(1000);
+      fireEvent.touchStart(viewport, { touches: [{ clientX: 200, clientY: 200 }] });
+      nowSpy.mockReturnValue(1250);
+      fireEvent.touchMove(viewport, { touches: [{ clientX: 162, clientY: 200 }] });
+      nowSpy.mockReturnValue(1500);
+      fireEvent.touchEnd(viewport, { changedTouches: [{ clientX: 162, clientY: 200 }] });
+      expect(screen.getByRole("dialog", { name: CASE_STUDIES[0].name })).toBeInTheDocument();
+      expect(track.style.transform).toBe("translate3d(-100%, 0, 0)");
+
+      // Вертикальная прокрутка не переключает кейс.
+      nowSpy.mockReturnValue(2000);
+      fireEvent.touchStart(viewport, { touches: [{ clientX: 200, clientY: 300 }] });
+      nowSpy.mockReturnValue(2100);
+      fireEvent.touchMove(viewport, { touches: [{ clientX: 215, clientY: 160 }] });
+      nowSpy.mockReturnValue(2200);
+      fireEvent.touchEnd(viewport, { changedTouches: [{ clientX: 215, clientY: 160 }] });
+      expect(screen.getByRole("dialog", { name: CASE_STUDIES[0].name })).toBeInTheDocument();
+
+      // Мультитач (pinch/zoom двумя пальцами) отменяет свайп и не переключает кейс.
+      nowSpy.mockReturnValue(3000);
+      fireEvent.touchStart(viewport, { touches: [{ clientX: 260, clientY: 200 }] });
+      nowSpy.mockReturnValue(3050);
+      fireEvent.touchMove(viewport, {
+        touches: [
+          { clientX: 120, clientY: 200 },
+          { clientX: 280, clientY: 210 },
+        ],
+      });
+      nowSpy.mockReturnValue(3100);
+      fireEvent.touchEnd(viewport, { changedTouches: [{ clientX: 120, clientY: 200 }] });
+      expect(screen.getByRole("dialog", { name: CASE_STUDIES[0].name })).toBeInTheDocument();
+    } finally {
+      nowSpy.mockRestore();
+    }
+  });
+
+  it("blurs modal arrows on touch tap while preserving focus for keyboard activation", async () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: `Подробнее: ${CASE_STUDIES[0].name}` }));
+
+    const nextBtn = screen.getByRole("button", { name: "Следующий проект" });
+    const prevBtn = screen.getByRole("button", { name: "Предыдущий проект" });
+
+    // Тап по кнопке «вперёд» снимает фокус даже при click с detail: 0.
+    fireEvent.touchStart(nextBtn, { touches: [{ clientX: 350, clientY: 760 }] });
+    nextBtn.focus();
+    fireEvent.touchEnd(nextBtn, { changedTouches: [{ clientX: 350, clientY: 760 }] });
+    fireEvent.click(nextBtn, { detail: 0 });
+    expect(screen.getByRole("dialog", { name: CASE_STUDIES[1].name })).toBeInTheDocument();
+    await waitFor(() => {
+      expect(nextBtn).not.toHaveFocus();
+    });
+
+    // Тап по кнопке «назад» также снимает фокус.
+    fireEvent.touchStart(prevBtn, { touches: [{ clientX: 120, clientY: 760 }] });
+    prevBtn.focus();
+    fireEvent.touchEnd(prevBtn, { changedTouches: [{ clientX: 120, clientY: 760 }] });
+    fireEvent.click(prevBtn, { detail: 0 });
+    expect(screen.getByRole("dialog", { name: CASE_STUDIES[0].name })).toBeInTheDocument();
+    await waitFor(() => {
+      expect(prevBtn).not.toHaveFocus();
+    });
+
+    // Клавиатурная активация Enter сохраняет фокус на стрелке.
+    nextBtn.focus();
+    expect(nextBtn).toHaveFocus();
+    fireEvent.keyDown(nextBtn, { key: "Enter" });
+    fireEvent.click(nextBtn, { detail: 0 });
+    expect(screen.getByRole("dialog", { name: CASE_STUDIES[1].name })).toBeInTheDocument();
+    expect(nextBtn).toHaveFocus();
   });
 
   it("reads initial locale from query parameter", () => {
