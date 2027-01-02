@@ -98,10 +98,56 @@ describe("Portfolio App", () => {
     expect(screen.queryByRole("button", { name: "Следующее изображение" })).not.toBeInTheDocument();
     const close = screen.getByRole("button", { name: "Закрыть изображение" });
     fireEvent.keyDown(close, { key: "Escape" });
-    expect(screen.queryByRole("dialog", { name: /Enterprise Docs Assistant/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Закрыть изображение" })).not.toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Enterprise Docs Assistant" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Подробнее: Enterprise Docs Assistant" })).toHaveAttribute("aria-expanded", "true");
     expect(close).not.toHaveFocus();
     expect(screenshot).not.toHaveFocus();
+  });
+
+  it("opens case modal without scrolling the page, navigates with arrows and keyboard, and blurs on pointer click", () => {
+    const scrollBySpy = vi.spyOn(window, "scrollBy").mockImplementation(() => {});
+    const scrollIntoViewSpy = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoViewSpy;
+
+    render(<App />);
+    const firstTrigger = screen.getByRole("button", { name: `Подробнее: ${CASE_STUDIES[0].name}` });
+    fireEvent.click(firstTrigger);
+
+    expect(screen.getByRole("dialog", { name: CASE_STUDIES[0].name })).toBeInTheDocument();
+    expect(document.body.style.overflow).toBe("hidden");
+    expect(screen.getByText(`1 / ${CASE_STUDIES.length}`)).toBeInTheDocument();
+    expect(scrollBySpy).not.toHaveBeenCalled();
+    expect(scrollIntoViewSpy).not.toHaveBeenCalled();
+
+    // Переключение стрелкой на экране вперёд и расфокус кнопки после клика указателем
+    const nextBtn = screen.getByRole("button", { name: "Следующий проект" });
+    nextBtn.focus();
+    fireEvent.click(nextBtn, { detail: 1 });
+    expect(screen.getByRole("dialog", { name: CASE_STUDIES[1].name })).toBeInTheDocument();
+    expect(screen.getByText(`2 / ${CASE_STUDIES.length}`)).toBeInTheDocument();
+    expect(nextBtn).not.toHaveFocus();
+
+    // Переключение с клавиатуры (ArrowRight и ArrowLeft)
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    expect(screen.getByRole("dialog", { name: CASE_STUDIES[2].name })).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: "ArrowLeft" });
+    expect(screen.getByRole("dialog", { name: CASE_STUDIES[1].name })).toBeInTheDocument();
+
+    // Переключение стрелкой на экране назад и циклический переход
+    fireEvent.click(screen.getByRole("button", { name: "Предыдущий проект" }), { detail: 1 });
+    expect(screen.getByRole("dialog", { name: CASE_STUDIES[0].name })).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: "ArrowLeft" });
+    expect(screen.getByRole("dialog", { name: CASE_STUDIES[CASE_STUDIES.length - 1].name })).toBeInTheDocument();
+
+    // Закрытие без скролла и восстановление overflow
+    fireEvent.click(screen.getByRole("button", { name: "Свернуть" }), { detail: 1 });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(document.body.style.overflow).toBe("");
+    expect(scrollBySpy).not.toHaveBeenCalled();
+    expect(scrollIntoViewSpy).not.toHaveBeenCalled();
+
+    scrollBySpy.mockRestore();
   });
 
   it("renders screencast videos for cases with demos and opens them in lightbox", () => {
@@ -117,7 +163,8 @@ describe("Portfolio App", () => {
 
     // Закрытие по кнопке и расфокус триггера
     fireEvent.click(screen.getByRole("button", { name: "Закрыть изображение" }));
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Закрыть изображение" })).not.toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "MP Autolisting" })).toBeInTheDocument();
     expect(mpVideoBtn).not.toHaveFocus();
 
     // Проверка Keitaro Campaign Manager
@@ -127,34 +174,36 @@ describe("Portfolio App", () => {
 
     fireEvent.click(keitaroVideoBtn);
     fireEvent.mouseDown(screen.getByRole("dialog"));
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Закрыть изображение" })).not.toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Keitaro Campaign Manager" })).toBeInTheDocument();
     expect(keitaroVideoBtn).not.toHaveFocus();
   });
 
-  it("scrolls back to the start of the cases section when closing a card", async () => {
+  it("keeps scroll position when opening and closing a case modal", () => {
     const scrollIntoView = vi.fn();
+    const scrollBySpy = vi.spyOn(window, "scrollBy").mockImplementation(() => {});
     render(<App />);
     const casesSection = document.getElementById("cases")!;
     casesSection.scrollIntoView = scrollIntoView;
 
     fireEvent.click(screen.getByRole("button", { name: "Подробнее: Enterprise Docs Assistant" }));
     expect(scrollIntoView).not.toHaveBeenCalled();
+    expect(scrollBySpy).not.toHaveBeenCalled();
 
     const trigger = screen.getByRole("button", { name: "Подробнее: Enterprise Docs Assistant" });
     fireEvent.click(screen.getByRole("button", { name: "Свернуть" }));
     expect(trigger).not.toHaveFocus();
-    await waitFor(() => {
-      expect(scrollIntoView).toHaveBeenCalledWith({ behavior: "smooth", block: "start" });
-    });
+    expect(scrollIntoView).not.toHaveBeenCalled();
+    expect(scrollBySpy).not.toHaveBeenCalled();
 
-    scrollIntoView.mockClear();
     const mpTrigger = screen.getByRole("button", { name: "Подробнее: MP Autolisting" });
     fireEvent.click(mpTrigger);
     fireEvent.keyDown(window, { key: "Escape" });
     expect(mpTrigger).not.toHaveFocus();
-    await waitFor(() => {
-      expect(scrollIntoView).toHaveBeenCalledWith({ behavior: "smooth", block: "start" });
-    });
+    expect(scrollIntoView).not.toHaveBeenCalled();
+    expect(scrollBySpy).not.toHaveBeenCalled();
+
+    scrollBySpy.mockRestore();
   });
 
   it("keeps the cases section header visible even when scrolled past or remounted", async () => {

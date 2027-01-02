@@ -79,16 +79,15 @@ function CategoryIcon({ category }: { category: CaseCategory }) {
   }
 }
 
-function CaseDetails({ item, locale, ui, onClose, onOpenImage, onMount }: {
+function CaseDetails({ item, locale, ui, onClose, onOpenImage }: {
   item: CaseStudyItem;
   locale: Locale;
   ui: UiStrings["cases"];
   onClose: () => void;
   onOpenImage: (images: LightboxImage[], index: number, trigger: HTMLButtonElement) => void;
-  onMount: (node: HTMLElement | null) => void;
 }) {
   return (
-    <article ref={onMount} className="case-detail" aria-label={item.name}>
+    <article className="case-detail" aria-label={item.name}>
       <div className="case-detail-header">
         <div>
           <div className="case-name-row"><CaseLogo caseId={item.id} /><h3 className="case-detail-title">{item.name}</h3></div>
@@ -128,16 +127,16 @@ export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseSt
   const [lightbox, setLightbox] = useState<{ images: LightboxImage[]; index: number } | null>(null);
   const triggerRefs = useRef(new Map<string, HTMLButtonElement>());
   const imageTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const detailOverlayRef = useRef<HTMLDivElement | null>(null);
   const lightboxRef = useRef<HTMLDivElement | null>(null);
   const lightboxCloseRef = useRef<HTMLButtonElement | null>(null);
-  const activeDetailRef = useRef<HTMLElement | null>(null);
-  const sectionRef = useRef<HTMLElement | null>(null);
-  const wasActiveRef = useRef(false);
   const hoveredIdRef = useRef<string | null>(null);
   const focusedIdRef = useRef<string | null>(null);
   const activeIdRef = useRef<string | null>(null);
   const floatAmpRef = useRef(new Map<string, number>());
   const visibleCases = cases.filter((item) => category === "all" || item.categories.includes(category));
+  const activeIndex = activeId ? visibleCases.findIndex((item) => item.id === activeId) : -1;
+  const activeCase = activeIndex >= 0 ? visibleCases[activeIndex] : null;
 
   hoveredIdRef.current = hoveredId;
   activeIdRef.current = activeId;
@@ -185,41 +184,19 @@ export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseSt
     return () => cancelAnimationFrame(rafId);
   }, []);
 
-  useEffect(() => {
-    const behavior = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
-    if (!activeId) {
-      if (!wasActiveRef.current) return;
-      wasActiveRef.current = false;
-      const frame = requestAnimationFrame(() => {
-        sectionRef.current?.scrollIntoView({ behavior, block: "start" });
-      });
-      return () => cancelAnimationFrame(frame);
-    }
-    wasActiveRef.current = true;
-    const frame = requestAnimationFrame(() => {
-      const detail = activeDetailRef.current;
-      if (!detail) return;
-      const rect = detail.getBoundingClientRect();
-      const headerBottom = Math.max(
-        document.querySelector(".topbar")?.getBoundingClientRect().bottom ?? 0,
-        document.querySelector(".mobile-nav")?.getBoundingClientRect().bottom ?? 0,
-      );
-      const top = rect.height < window.innerHeight - headerBottom - 32
-        ? Math.max(headerBottom + 24, (window.innerHeight - rect.height) / 2)
-        : headerBottom + 32;
-      window.scrollBy({ top: rect.top - top, behavior });
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [activeId]);
-
   const isLightboxOpen = lightbox !== null;
+  const isModalOpen = activeCase !== null || isLightboxOpen;
+
+  useEffect(() => {
+    if (!isModalOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previousOverflow; };
+  }, [isModalOpen]);
 
   useEffect(() => {
     if (!isLightboxOpen) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     lightboxCloseRef.current?.focus();
-    return () => { document.body.style.overflow = previousOverflow; };
   }, [isLightboxOpen]);
 
   function closeImage() {
@@ -236,6 +213,12 @@ export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseSt
       const nextIndex = (prev.index + delta + prev.images.length) % prev.images.length;
       return { ...prev, index: nextIndex };
     });
+  }
+
+  function stepCase(delta: number) {
+    if (visibleCases.length < 2 || activeIndex < 0) return;
+    const nextIndex = (activeIndex + delta + visibleCases.length) % visibleCases.length;
+    setActiveId(visibleCases[nextIndex].id);
   }
 
   useEffect(() => {
@@ -262,10 +245,28 @@ export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseSt
         const dir = event.shiftKey ? -1 : 1;
         const nextIdx = currentIdx === -1 ? 0 : (currentIdx + dir + buttons.length) % buttons.length;
         buttons[nextIdx]?.focus();
-      } else if (event.key === "Escape" && activeId) {
+      } else if (event.key === "Escape" && activeCase) {
         event.preventDefault();
-        closeDetails(activeId);
-      } else if (event.key === "Enter" && hoveredId && !activeId &&
+        closeDetails(activeCase.id);
+      } else if (event.key === "ArrowLeft" && activeCase && visibleCases.length > 1) {
+        event.preventDefault();
+        stepCase(-1);
+      } else if (event.key === "ArrowRight" && activeCase && visibleCases.length > 1) {
+        event.preventDefault();
+        stepCase(1);
+      } else if (event.key === "Tab" && activeCase) {
+        const focusables = Array.from(
+          detailOverlayRef.current?.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          ) ?? [],
+        );
+        if (focusables.length === 0) return;
+        event.preventDefault();
+        const currentIdx = focusables.indexOf(document.activeElement as HTMLElement);
+        const dir = event.shiftKey ? -1 : 1;
+        const nextIdx = currentIdx === -1 ? (dir > 0 ? 0 : focusables.length - 1) : (currentIdx + dir + focusables.length) % focusables.length;
+        focusables[nextIdx]?.focus();
+      } else if (event.key === "Enter" && hoveredId && !activeCase &&
         (event.target === document.body || event.target === document.documentElement)) {
         event.preventDefault();
         setActiveId(hoveredId);
@@ -273,7 +274,7 @@ export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseSt
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [activeId, hoveredId, lightbox]);
+  }, [activeCase, activeIndex, hoveredId, lightbox, visibleCases]);
 
   function closeDetails(id: string) {
     setActiveId(null);
@@ -290,7 +291,7 @@ export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseSt
   }
 
   return (
-    <><section id="cases" ref={sectionRef} className="section cases-section" aria-labelledby="cases-heading">
+    <><section id="cases" className="section cases-section" aria-labelledby="cases-heading">
       <div className="container">
         <div className="section-header cases-header" data-reveal="up">
           <div>
@@ -336,15 +337,65 @@ export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseSt
                     <span className="case-open-hint" aria-hidden="true">↗</span>
                   </span>
                 </button>
-                {isActive ? <CaseDetails item={item} locale={locale} ui={ui} onClose={() => closeDetails(item.id)}
-                  onOpenImage={(images, index, trigger) => { imageTriggerRef.current = trigger; setLightbox({ images, index }); }}
-                  onMount={(node) => { activeDetailRef.current = node; }} /> : null}
               </div>
             );
           })}
         </div>
       </div>
     </section>
+    {activeCase ? createPortal(
+      <div
+        ref={detailOverlayRef}
+        className="case-detail-overlay"
+        role="dialog"
+        aria-modal="true"
+        aria-label={activeCase.name}
+        aria-hidden={isLightboxOpen || undefined}
+        onMouseDown={(event) => { if (event.target === event.currentTarget) closeDetails(activeCase.id); }}
+      >
+        <div
+          className="case-detail-stage"
+          onMouseDown={(event) => { if (event.target === event.currentTarget) closeDetails(activeCase.id); }}
+        >
+          <CaseDetails
+            key={activeCase.id}
+            item={activeCase}
+            locale={locale}
+            ui={ui}
+            onClose={() => closeDetails(activeCase.id)}
+            onOpenImage={(images, index, trigger) => { imageTriggerRef.current = trigger; setLightbox({ images, index }); }}
+          />
+          {visibleCases.length > 1 ? (
+            <div className="case-detail-controls">
+              <button
+                type="button"
+                className="case-detail-nav case-detail-nav--prev"
+                onClick={() => stepCase(-1)}
+                aria-label={ui.prevCase}
+              >
+                <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                  <path d="M11.25 3.75 6 9l5.25 5.25" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+              <span className="case-detail-counter" aria-live="polite">
+                {activeIndex + 1} / {visibleCases.length}
+              </span>
+              <button
+                type="button"
+                className="case-detail-nav case-detail-nav--next"
+                onClick={() => stepCase(1)}
+                aria-label={ui.nextCase}
+              >
+                <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                  <path d="M6.75 3.75 12 9l-5.25 5.25" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+            </div>
+          ) : null}
+        </div>
+      </div>,
+      document.body,
+    ) : null}
     {lightbox ? createPortal(
       <div ref={lightboxRef} className="case-lightbox" role="dialog" aria-modal="true"
         aria-label={lightbox.images[lightbox.index].alt}
