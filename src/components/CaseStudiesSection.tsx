@@ -108,7 +108,14 @@ function CaseDetails({ item, locale, ui, onClose, onOpenImage }: {
       <div className="case-card-grid">
         <div className="case-card-media">
           <div className="case-card-preview"><CasePreview caseId={item.id} locale={locale} onOpen={onOpenImage} /></div>
-          <div className="case-card-stack">{item.stack.map((tech) => <TechBadge key={tech} tech={tech} compact />)}</div>
+          <div className="case-card-stack">
+            {item.stack.map((tech, idx) => (
+              <span key={tech} className="case-stack-item">
+                {item.stack.length === 5 && idx === 3 ? <span className="case-stack-break" aria-hidden="true" /> : null}
+                <TechBadge tech={tech} compact />
+              </span>
+            ))}
+          </div>
         </div>
         <dl className="case-breakdown">
           <div className="case-row"><dt>{ui.problemLabel}</dt><dd>{item.problem}</dd></div>
@@ -358,7 +365,6 @@ export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseSt
           onMouseDown={(event) => { if (event.target === event.currentTarget) closeDetails(activeCase.id); }}
         >
           <CaseDetails
-            key={activeCase.id}
             item={activeCase}
             locale={locale}
             ui={ui}
