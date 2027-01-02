@@ -265,7 +265,7 @@ describe("Portfolio App", () => {
     expect(screen.queryByText(/Moscow/i)).not.toBeInTheDocument();
   });
 
-  it("scrolls each marquee row independently with its own ← / → buttons", () => {
+  it("scrolls hovered marquee row with keyboard ArrowLeft and ArrowRight", () => {
     const { container } = render(<App />);
     const rows = Array.from(container.querySelectorAll<HTMLDivElement>(".marquee-row"));
     expect(rows).toHaveLength(3);
@@ -276,27 +276,13 @@ describe("Portfolio App", () => {
       return spy;
     });
 
-    const nextBtns = screen.getAllByRole("button", { name: "Прокрутить технологии вправо" });
-    const prevBtns = screen.getAllByRole("button", { name: "Прокрутить технологии влево" });
-    expect(nextBtns).toHaveLength(3);
-    expect(prevBtns).toHaveLength(3);
-
-    fireEvent.click(nextBtns[1]);
-    expect(scrollBySpies[0]).not.toHaveBeenCalled();
-    expect(scrollBySpies[1]).toHaveBeenCalledWith({ left: 280, behavior: "smooth" });
-    expect(scrollBySpies[2]).not.toHaveBeenCalled();
-
-    fireEvent.click(prevBtns[2]);
-    expect(scrollBySpies[2]).toHaveBeenCalledWith({ left: -280, behavior: "smooth" });
-
-    // Клавиатурные стрелки ← / → прокручивают строку под курсором
-    const wraps = Array.from(container.querySelectorAll<HTMLDivElement>(".marquee-row-wrap"));
-    fireEvent.pointerEnter(wraps[0]);
+    fireEvent.pointerEnter(rows[0]);
     fireEvent.keyDown(window, { key: "ArrowRight" });
     expect(scrollBySpies[0]).toHaveBeenCalledWith({ left: 280, behavior: "smooth" });
+    expect(scrollBySpies[1]).not.toHaveBeenCalled();
     fireEvent.keyDown(window, { key: "ArrowLeft" });
     expect(scrollBySpies[0]).toHaveBeenCalledWith({ left: -280, behavior: "smooth" });
-    fireEvent.pointerLeave(wraps[0]);
+    fireEvent.pointerLeave(rows[0]);
   });
 
   it("reads initial locale from query parameter", () => {

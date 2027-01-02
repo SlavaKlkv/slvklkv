@@ -126,8 +126,6 @@ export interface UiStrings {
     proofPrefix: string;
   };
   marqueeAria: string;
-  marqueePrevAria: string;
-  marqueeNextAria: string;
   contact: {
     kicker: string;
     title: string;
@@ -218,8 +216,6 @@ const RU_CONTENT: PortfolioContent = {
       proofPrefix: "Пример:",
     },
     marqueeAria: "Технологический стек",
-    marqueePrevAria: "Прокрутить технологии влево",
-    marqueeNextAria: "Прокрутить технологии вправо",
     contact: {
       kicker: "Прямая связь",
       title: "Контакты",
@@ -460,8 +456,6 @@ const EN_CONTENT: PortfolioContent = {
       proofPrefix: "Proof:",
     },
     marqueeAria: "Technology stack",
-    marqueePrevAria: "Scroll technologies left",
-    marqueeNextAria: "Scroll technologies right",
     contact: {
       kicker: "Direct Contact",
       title: "Contact",
