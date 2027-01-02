@@ -292,7 +292,7 @@ function MarqueeRow({ items, reverse, delayMs }: MarqueeRowProps) {
     <div
       ref={rowRef}
       className={`marquee-row ${reverse ? "marquee-row--reverse" : ""}`}
-      data-reveal="up"
+      data-reveal={reverse ? "from-left" : "from-right"}
       style={{ "--reveal-delay": `${delayMs}ms` } as CSSProperties}
       onPointerEnter={() => {
         pausedRef.current = true;
