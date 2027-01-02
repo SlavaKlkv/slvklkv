@@ -360,14 +360,14 @@ const RU_CONTENT: PortfolioContent = {
       id: "local-ai-agents",
       title: "Локальные LLM, дообучение и безопасные агенты",
       description:
-        "Разворачиваю приватный LLM/VLM inference на Apple Silicon (MLX) с OpenAI-совместимым API, провожу дообучение адаптеров (LoRA/DoRA) и eval-стенды, строю агентов с песочницей кода, политикой прав, защитой от prompt injection и доступом по Tailscale.",
+        "Разворачиваю локальный LLM/VLM inference на Apple Silicon (MLX) с OpenAI-совместимым API, провожу дообучение адаптеров (LoRA/DoRA) и eval-стенды, строю агентов с песочницей кода, политикой прав, защитой от prompt injection и доступом по Tailscale.",
       stack: ["MLX / mlx-vlm", "LoRA / DoRA", "MCP", "Open WebUI", "SearXNG", "Tailscale"],
     },
     {
       id: "fullstack-tma",
       title: "Fullstack-продукты и Telegram-экосистема",
       description:
-        "Собираю веб-приложения, CRM, Telegram Mini Apps и ботов под ключ: от адаптивного интерфейса на React и TypeScript до типизированного API, WebSocket, OAuth/JWT, интеграций (Bot API, Telethon) и деплоя.",
+        "Собираю веб-приложения, CRM, Telegram Mini Apps и ботов: от адаптивного интерфейса на React и TypeScript до типизированного API, WebSocket, OAuth/JWT, интеграций (Bot API, Telethon) и деплоя.",
       proofLabel: "MP Autolisting · GitHub",
       proofUrl: "https://github.com/SlavaKlkv/marketplace-autolisting",
       stack: ["React", "TypeScript", "Vite", "FastAPI", "PostgreSQL", "Telegram"],
