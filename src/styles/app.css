@@ -179,12 +179,12 @@
 }
 
 .marquee-row[data-reveal="from-right"] {
-  animation: marqueeSlideFromRight 0.85s cubic-bezier(0.22, 1, 0.36, 1)
+  animation: marqueeSlideFromRight 1.35s cubic-bezier(0.22, 0.61, 0.36, 1)
     var(--reveal-delay, 0ms) both;
 }
 
 .marquee-row[data-reveal="from-left"] {
-  animation: marqueeSlideFromLeft 0.85s cubic-bezier(0.22, 1, 0.36, 1)
+  animation: marqueeSlideFromLeft 1.35s cubic-bezier(0.22, 0.61, 0.36, 1)
     var(--reveal-delay, 0ms) both;
 }
 
