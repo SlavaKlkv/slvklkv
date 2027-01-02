@@ -2245,15 +2245,23 @@ main:focus {
   box-shadow: var(--shadow-card);
   line-height: 1;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .case-detail-nav--prev { left: 1rem; }
 .case-detail-nav--next { right: 1rem; }
 
-.case-detail-nav:hover {
-  background: var(--chip-bg);
-  border-color: var(--accent);
+@media (hover: hover) and (pointer: fine) {
+  .case-detail-nav:hover {
+    background: var(--chip-bg);
+    border-color: var(--accent);
+  }
+}
+
+.case-detail-nav:active {
+  background: var(--panel-2);
 }
 
 .case-detail-nav svg {
@@ -2425,11 +2433,19 @@ main:focus {
   background: rgba(0,0,0,.45);
   line-height: 1;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
-.case-lightbox-close:hover {
-  background: rgba(255,255,255,.16);
-  border-color: rgba(255,255,255,.7);
+@media (hover: hover) and (pointer: fine) {
+  .case-lightbox-close:hover {
+    background: rgba(255,255,255,.16);
+    border-color: rgba(255,255,255,.7);
+  }
+}
+.case-lightbox-close:active,
+.case-lightbox-nav:active {
+  background: rgba(255, 255, 255, 0.12);
 }
 .case-lightbox-close svg {
   display: block;
@@ -2452,13 +2468,17 @@ main:focus {
   background: rgba(0,0,0,.45);
   line-height: 1;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 .case-lightbox-nav--prev { left: 1rem; }
 .case-lightbox-nav--next { right: 1rem; }
-.case-lightbox-nav:hover {
-  background: rgba(255,255,255,.16);
-  border-color: rgba(255,255,255,.7);
+@media (hover: hover) and (pointer: fine) {
+  .case-lightbox-nav:hover {
+    background: rgba(255,255,255,.16);
+    border-color: rgba(255,255,255,.7);
+  }
 }
 .case-lightbox-nav svg {
   display: block;
