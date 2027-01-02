@@ -2286,6 +2286,13 @@ main:focus {
   align-items: start;
 }
 
+.case-card-media {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
 .case-card-preview,
 .case-breakdown { min-width: 0; }
 

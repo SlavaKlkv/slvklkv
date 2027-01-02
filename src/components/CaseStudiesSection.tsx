@@ -105,14 +105,16 @@ function CaseDetails({ item, locale, ui, onClose, onOpenImage, onMount }: {
         </div>
       </div>
       <div className="case-card-grid">
-        <div className="case-card-preview"><CasePreview caseId={item.id} locale={locale} onOpen={onOpenImage} /></div>
+        <div className="case-card-media">
+          <div className="case-card-preview"><CasePreview caseId={item.id} locale={locale} onOpen={onOpenImage} /></div>
+          <div className="case-card-stack">{item.stack.map((tech) => <TechBadge key={tech} tech={tech} compact />)}</div>
+        </div>
         <dl className="case-breakdown">
           <div className="case-row"><dt>{ui.problemLabel}</dt><dd>{item.problem}</dd></div>
           <div className="case-row"><dt>{ui.solutionLabel}</dt><dd>{item.solution}</dd></div>
           <div className="case-row"><dt>{ui.outcomeLabel}</dt><dd>{item.outcome}</dd></div>
         </dl>
       </div>
-      <div className="case-card-stack">{item.stack.map((tech) => <TechBadge key={tech} tech={tech} compact />)}</div>
     </article>
   );
 }
