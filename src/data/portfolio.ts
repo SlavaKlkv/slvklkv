@@ -214,7 +214,7 @@ const RU_CONTENT: PortfolioContent = {
     },
     capabilities: {
       kicker: "Чем могу помочь",
-      title: "Задачи, которые закрываю под ключ",
+      title: "Задачи от идеи до готового решения",
       proofPrefix: "Пример:",
     },
     marqueeAria: "Технологический стек",
@@ -456,7 +456,7 @@ const EN_CONTENT: PortfolioContent = {
     },
     capabilities: {
       kicker: "How I Can Help",
-      title: "Problems I solve end-to-end",
+      title: "Problems from idea to shipped solution",
       proofPrefix: "Proof:",
     },
     marqueeAria: "Technology stack",
