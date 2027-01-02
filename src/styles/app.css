@@ -1635,74 +1635,43 @@ main:focus {
   color: var(--text);
 }
 
-/* Capabilities — Problem -> Proof */
-.capabilities-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.125rem;
+/* Capabilities — six distinct process sketches */
+.capabilities-list { border-top: 1px solid var(--line); }
+.capability-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; min-height: 17rem; padding: 2.5rem 0; border-bottom: 1px solid var(--line); }
+.capability-row:nth-child(even) .capability-copy { grid-column: 2; grid-row: 1; }
+.capability-row:nth-child(even) .capability-visual { grid-column: 1; grid-row: 1; }
+.capability-top { display: flex; align-items: baseline; gap: 0.9rem; }
+.capability-num, .capability-step-index { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; color: var(--muted); font-size: 0.7rem; }
+.capability-title { margin: 0; font-size: clamp(1.15rem, 2vw, 1.6rem); line-height: 1.2; font-weight: 600; }
+.capability-desc { margin: 1rem 0 0 2.25rem; max-width: 39rem; color: var(--text-2); font-size: 0.9rem; line-height: 1.65; }
+.capability-visual { min-width: 0; padding: 1.75rem 1rem; }
+.capability-diagram { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; }
+.capability-step { position: relative; display: grid; align-content: center; gap: 0.65rem; flex: 1; min-width: 0; min-height: 6rem; padding: 0.75rem; border-top: 1px solid var(--line-hover); background: linear-gradient(180deg, var(--panel-2), transparent); }
+.capability-step:not(:last-child)::after { content: '→'; position: absolute; right: -0.7rem; top: 50%; z-index: 1; color: var(--muted); transform: translateY(-50%); }
+.capability-step-label { color: var(--text); font-size: 0.78rem; line-height: 1.35; overflow-wrap: anywhere; }
+.capability-row--ai-rag .capability-step:nth-child(2) { border-top: 2px solid var(--text); transform: translateY(-0.6rem); }
+.capability-row--local-ai-agents .capability-diagram { position: relative; padding: 1rem; border: 1px dashed var(--line-hover); border-radius: 5rem; }
+.capability-row--local-ai-agents .capability-step { background: transparent; border-top: 0; text-align: center; }
+.capability-row--local-ai-agents .capability-step:nth-child(2) { border: 1px solid var(--line-hover); border-radius: 50%; aspect-ratio: 1; flex: 0 0 30%; }
+.capability-row--fullstack-tma .capability-step:nth-child(2) { border-block: 1px solid var(--line-hover); background: var(--panel-2); }
+.capability-row--fullstack-tma .capability-step:last-child { border-top: 0; border-bottom: 1px solid var(--line-hover); }
+.capability-row--desktop-multimodal .capability-step { border: 1px solid var(--line-soft); border-radius: 0.45rem; min-height: 7rem; background: var(--panel-2); }
+.capability-row--desktop-multimodal .capability-step:nth-child(2) { transform: translateY(-0.6rem); }
+.capability-row--backend-architecture .capability-step { border-top: 0; border-left: 1px solid var(--line-hover); background: transparent; }
+.capability-row--backend-architecture .capability-step::before { content: ''; position: absolute; left: -0.25rem; top: 1rem; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--text); }
+.capability-row--infra-networking .capability-step { border-top: 0; border-bottom: 1px solid var(--line-hover); background: transparent; }
+.capability-row--infra-networking .capability-step:nth-child(2) { border: 1px solid var(--line-hover); border-radius: 3rem; text-align: center; }
+@media (max-width: 860px) {
+  .capability-row { grid-template-columns: 1fr; gap: 0.75rem; min-height: 0; padding: 2rem 0; }
+  .capability-row:nth-child(even) .capability-copy, .capability-row:nth-child(even) .capability-visual { grid-column: 1; grid-row: auto; }
+  .capability-visual { padding: 0.75rem 0 0 2.25rem; }
 }
-
-.capability-card {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 0.9rem;
-  padding: 1.35rem;
-  border: 1px solid var(--line);
-  border-radius: 0.9rem;
-  background: var(--panel);
-  transition: border-color 0.2s ease, transform 0.2s ease;
+@media (max-width: 480px) {
+  .capability-desc { margin-left: 0; }
+  .capability-visual { padding-left: 0; }
+  .capability-step { padding: 0.5rem; min-height: 5.5rem; }
+  .capability-step-label { font-size: 0.7rem; }
 }
-
-.capability-card:hover {
-  border-color: var(--line-hover);
-  transform: translateY(-2px);
-}
-
-.capability-top {
-  display: flex;
-  align-items: baseline;
-  gap: 0.7rem;
-}
-
-.capability-num {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.75rem;
-  color: var(--accent-ink);
-}
-
-.capability-title {
-  margin: 0;
-  font-size: 1.05rem;
-  font-weight: 600;
-}
-
-.capability-desc {
-  margin: 0;
-  font-size: 0.875rem;
-  color: var(--text-2);
-  line-height: 1.55;
-}
-
-.capability-proof {
-  font-size: 0.8rem;
-  color: var(--muted);
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--line-soft);
-}
-
-.capability-proof-label {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.72rem;
-  text-transform: uppercase;
-}
-
-.capability-proof-link {
-  color: var(--text);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
 /* Now & Principles */
 .now-grid {
   display: grid;
