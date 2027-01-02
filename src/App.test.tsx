@@ -26,7 +26,7 @@ describe("Portfolio App", () => {
       screen.getByRole("heading", { level: 3, name: CASE_STUDIES[0].name })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { level: 2, name: /Задачи от идеи до готового решения/i })
+      screen.getByRole("heading", { level: 2, name: getPortfolio("ru").ui.capabilities.title })
     ).toBeInTheDocument();
     expect(
       screen.getByRole("heading", {
@@ -265,7 +265,7 @@ describe("Portfolio App", () => {
     expect(screen.queryByText(/Moscow/i)).not.toBeInTheDocument();
   });
 
-  it("scrolls all marquee rows with ← / → navigation buttons", () => {
+  it("scrolls each marquee row independently with its own ← / → buttons", () => {
     const { container } = render(<App />);
     const rows = Array.from(container.querySelectorAll<HTMLDivElement>(".marquee-row"));
     expect(rows).toHaveLength(3);
@@ -276,18 +276,18 @@ describe("Portfolio App", () => {
       return spy;
     });
 
-    const nextBtn = screen.getByRole("button", { name: "Прокрутить технологии вправо" });
-    const prevBtn = screen.getByRole("button", { name: "Прокрутить технологии влево" });
+    const nextBtns = screen.getAllByRole("button", { name: "Прокрутить технологии вправо" });
+    const prevBtns = screen.getAllByRole("button", { name: "Прокрутить технологии влево" });
+    expect(nextBtns).toHaveLength(3);
+    expect(prevBtns).toHaveLength(3);
 
-    fireEvent.click(nextBtn);
-    for (const spy of scrollBySpies) {
-      expect(spy).toHaveBeenCalledWith({ left: 280, behavior: "smooth" });
-    }
+    fireEvent.click(nextBtns[1]);
+    expect(scrollBySpies[0]).not.toHaveBeenCalled();
+    expect(scrollBySpies[1]).toHaveBeenCalledWith({ left: 280, behavior: "smooth" });
+    expect(scrollBySpies[2]).not.toHaveBeenCalled();
 
-    fireEvent.click(prevBtn);
-    for (const spy of scrollBySpies) {
-      expect(spy).toHaveBeenCalledWith({ left: -280, behavior: "smooth" });
-    }
+    fireEvent.click(prevBtns[2]);
+    expect(scrollBySpies[2]).toHaveBeenCalledWith({ left: -280, behavior: "smooth" });
   });
 
   it("reads initial locale from query parameter", () => {
