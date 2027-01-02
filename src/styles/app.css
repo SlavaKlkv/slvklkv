@@ -132,6 +132,14 @@
   transform: translateY(18px) scale(0.975);
 }
 
+[data-reveal="from-left"] {
+  transform: translateX(-48px);
+}
+
+[data-reveal="from-right"] {
+  transform: translateX(48px);
+}
+
 [data-reveal="fade"] {
   transform: none;
   filter: none;
