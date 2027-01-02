@@ -2215,7 +2215,7 @@ main:focus {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   gap: 1rem;
-  align-items: start;
+  align-items: stretch;
 }
 
 .case-card-media {
@@ -2232,6 +2232,7 @@ main:focus {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
+  margin-block: auto;
 }
 
 /* ── Case Screenshots ─────────────────────────────────────────────────────── */
