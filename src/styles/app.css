@@ -133,11 +133,19 @@
 }
 
 [data-reveal="from-left"] {
-  transform: translateX(-48px);
+  transform: translateX(-72px);
+  filter: none;
+  transition:
+    opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    transform 0.72s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
 }
 
 [data-reveal="from-right"] {
-  transform: translateX(48px);
+  transform: translateX(72px);
+  filter: none;
+  transition:
+    opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    transform 0.72s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
 }
 
 [data-reveal="fade"] {
