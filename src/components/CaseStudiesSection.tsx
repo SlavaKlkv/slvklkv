@@ -131,6 +131,7 @@ export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseSt
   const [category, setCategory] = useState<CaseCategory | "all">("all");
   const [activeId, setActiveId] = useState<string | null>(null);
   const [slideAnimated, setSlideAnimated] = useState(false);
+  const [trackIndex, setTrackIndex] = useState(0);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [lightbox, setLightbox] = useState<{ images: LightboxImage[]; index: number } | null>(null);
   const triggerRefs = useRef(new Map<string, HTMLButtonElement>());
@@ -224,16 +225,51 @@ export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseSt
   }
 
   function openDetails(id: string) {
+    const idx = visibleCases.findIndex((item) => item.id === id);
     setSlideAnimated(false);
+    setTrackIndex(visibleCases.length > 1 && idx >= 0 ? idx + 1 : Math.max(0, idx));
     setActiveId(id);
   }
 
   function stepCase(delta: number) {
-    if (visibleCases.length < 2 || activeIndex < 0) return;
-    setSlideAnimated(true);
-    const nextIndex = (activeIndex + delta + visibleCases.length) % visibleCases.length;
+    const count = visibleCases.length;
+    if (count < 2 || activeIndex < 0) return;
+    if (trackIndex === 0 || trackIndex === count + 1) return;
+    const nextIndex = (activeIndex + delta + count) % count;
+    const reducedMotion =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reducedMotion) {
+      setSlideAnimated(false);
+      setTrackIndex(nextIndex + 1);
+    } else {
+      setSlideAnimated(true);
+      setTrackIndex(activeIndex + 1 + delta);
+    }
     setActiveId(visibleCases[nextIndex].id);
   }
+
+  function snapFromClone() {
+    const count = visibleCases.length;
+    if (count < 2) return;
+    if (trackIndex === 0) {
+      setSlideAnimated(false);
+      setTrackIndex(count);
+    } else if (trackIndex === count + 1) {
+      setSlideAnimated(false);
+      setTrackIndex(1);
+    }
+  }
+
+  useEffect(() => {
+    const count = visibleCases.length;
+    if (count < 2 || (trackIndex !== 0 && trackIndex !== count + 1)) return;
+    const timer = window.setTimeout(() => {
+      setSlideAnimated(false);
+      setTrackIndex(trackIndex === 0 ? count : 1);
+    }, 360);
+    return () => window.clearTimeout(timer);
+  }, [trackIndex, visibleCases.length]);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -375,13 +411,24 @@ export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseSt
           <div className="case-detail-viewport">
             <div
               className={`case-detail-track${slideAnimated ? " is-animated" : ""}`}
-              style={{ transform: `translate3d(-${activeIndex * 100}%, 0, 0)` }}
+              style={{ transform: `translate3d(-${trackIndex * 100}%, 0, 0)` }}
+              onTransitionEnd={(event) => {
+                if (event.target !== event.currentTarget || event.propertyName !== "transform") return;
+                snapFromClone();
+              }}
             >
-              {visibleCases.map((item, idx) => {
-                const isCurrent = idx === activeIndex;
+              {(visibleCases.length > 1
+                ? [
+                    { key: `clone-prev-${visibleCases[visibleCases.length - 1].id}`, item: visibleCases[visibleCases.length - 1], isClone: true },
+                    ...visibleCases.map((item) => ({ key: item.id, item, isClone: false })),
+                    { key: `clone-next-${visibleCases[0].id}`, item: visibleCases[0], isClone: true },
+                  ]
+                : visibleCases.map((item) => ({ key: item.id, item, isClone: false }))
+              ).map(({ key, item }, idx) => {
+                const isCurrent = idx === trackIndex;
                 return (
                   <div
-                    key={item.id}
+                    key={key}
                     className="case-detail-slide"
                     aria-hidden={!isCurrent || undefined}
                   >
