@@ -3,8 +3,6 @@ import { TechBadge } from "./TechBadge";
 
 interface TechMarqueeProps {
   ariaLabel: string;
-  prevAriaLabel: string;
-  nextAriaLabel: string;
 }
 
 /**
@@ -113,22 +111,13 @@ interface MarqueeRowProps {
   items: readonly string[];
   reverse: boolean;
   delayMs: number;
-  prevAriaLabel: string;
-  nextAriaLabel: string;
 }
 
 /**
  * Одна бегущая дорожка с бесшовной автопрокруткой и ручным скроллом
- * (кнопки ← / →, трекпад/колёсико, свайп на тачскрине и перетаскивание мышью).
+ * (клавиши ← / → на клавиатуре, трекпад/колёсико, свайп на тачскрине и перетаскивание мышью).
  */
-function MarqueeRow({
-  items,
-  reverse,
-  delayMs,
-  prevAriaLabel,
-  nextAriaLabel,
-}: MarqueeRowProps) {
-  const wrapRef = useRef<HTMLDivElement>(null);
+function MarqueeRow({ items, reverse, delayMs }: MarqueeRowProps) {
   const rowRef = useRef<HTMLDivElement>(null);
   const pausedRef = useRef(false);
   const manualScrollUntilRef = useRef(0);
@@ -257,12 +246,7 @@ function MarqueeRow({
       }
       if (document.querySelector('[role="dialog"]')) return;
 
-      const isFocusedInside =
-        wrapRef.current !== null &&
-        document.activeElement !== null &&
-        wrapRef.current.contains(document.activeElement);
-
-      if (!pausedRef.current && !isFocusedInside) return;
+      if (!pausedRef.current) return;
 
       e.preventDefault();
       scrollRow(e.key === "ArrowLeft" ? -1 : 1);
@@ -306,8 +290,8 @@ function MarqueeRow({
 
   return (
     <div
-      ref={wrapRef}
-      className="marquee-row-wrap"
+      ref={rowRef}
+      className={`marquee-row ${reverse ? "marquee-row--reverse" : ""}`}
       data-reveal="up"
       style={{ "--reveal-delay": `${delayMs}ms` } as CSSProperties}
       onPointerEnter={() => {
@@ -316,44 +300,19 @@ function MarqueeRow({
       onPointerLeave={() => {
         pausedRef.current = false;
       }}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={endDrag}
+      onPointerCancel={endDrag}
     >
-      <button
-        type="button"
-        className="marquee-nav-btn marquee-nav-btn--prev"
-        aria-label={prevAriaLabel}
-        onClick={() => scrollRow(-1)}
-      >
-        <span aria-hidden="true">←</span>
-      </button>
-
-      <div className="marquee-row-viewport">
-        <div
-          ref={rowRef}
-          className={`marquee-row ${reverse ? "marquee-row--reverse" : ""}`}
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={endDrag}
-          onPointerCancel={endDrag}
-        >
-          <div className="marquee-track">
-            {items.map((tech) => (
-              <TechBadge key={`a-${tech}`} tech={tech} />
-            ))}
-            {items.map((tech) => (
-              <TechBadge key={`b-${tech}`} tech={tech} hidden />
-            ))}
-          </div>
-        </div>
+      <div className="marquee-track">
+        {items.map((tech) => (
+          <TechBadge key={`a-${tech}`} tech={tech} />
+        ))}
+        {items.map((tech) => (
+          <TechBadge key={`b-${tech}`} tech={tech} hidden />
+        ))}
       </div>
-
-      <button
-        type="button"
-        className="marquee-nav-btn marquee-nav-btn--next"
-        aria-label={nextAriaLabel}
-        onClick={() => scrollRow(1)}
-      >
-        <span aria-hidden="true">→</span>
-      </button>
     </div>
   );
 }
@@ -362,11 +321,7 @@ function MarqueeRow({
  * Бегущие разнонаправленные дорожки со всеми технологиями стека.
  * Дублирует элементы в каждой дорожке для бесшовного бесконечного цикла.
  */
-export function TechMarquee({
-  ariaLabel,
-  prevAriaLabel,
-  nextAriaLabel,
-}: TechMarqueeProps) {
+export function TechMarquee({ ariaLabel }: TechMarqueeProps) {
   return (
     <section className="marquee-section" aria-label={ariaLabel}>
       <div className="marquee-stack">
@@ -376,8 +331,6 @@ export function TechMarquee({
             items={items}
             reverse={rowIdx % 2 === 1}
             delayMs={rowIdx * 90}
-            prevAriaLabel={prevAriaLabel}
-            nextAriaLabel={nextAriaLabel}
           />
         ))}
       </div>

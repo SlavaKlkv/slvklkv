@@ -179,11 +179,7 @@ export function App() {
           </div>
         </section>
 
-        <TechMarquee
-          ariaLabel={ui.marqueeAria}
-          prevAriaLabel={ui.marqueePrevAria}
-          nextAriaLabel={ui.marqueeNextAria}
-        />
+        <TechMarquee ariaLabel={ui.marqueeAria} />
 
         <CaseStudiesSection
           cases={caseStudies}
