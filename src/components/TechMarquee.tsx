@@ -330,7 +330,7 @@ export function TechMarquee({ ariaLabel }: TechMarqueeProps) {
             key={rowIdx}
             items={items}
             reverse={rowIdx % 2 === 1}
-            delayMs={580 + rowIdx * 120}
+            delayMs={580 + rowIdx * 160}
           />
         ))}
       </div>
