@@ -106,37 +106,36 @@ export const TECH_ROWS: readonly (readonly string[])[] = [
   ],
 ];
 
+const MARQUEE_STEP_PX = 280;
+const MANUAL_SCROLL_PAUSE_MS = 450;
+
 interface MarqueeRowProps {
   items: readonly string[];
   reverse: boolean;
   delayMs: number;
-  pausedAllRef: { current: boolean };
-  registerRow: (el: HTMLDivElement | null) => void;
+  prevAriaLabel: string;
+  nextAriaLabel: string;
 }
 
 /**
  * Одна бегущая дорожка с бесшовной автопрокруткой и ручным скроллом
- * (трекпад/колёсико, свайп на тачскрине и перетаскивание мышью).
+ * (кнопки ← / →, трекпад/колёсико, свайп на тачскрине и перетаскивание мышью).
  */
 function MarqueeRow({
   items,
   reverse,
   delayMs,
-  pausedAllRef,
-  registerRow,
+  prevAriaLabel,
+  nextAriaLabel,
 }: MarqueeRowProps) {
   const rowRef = useRef<HTMLDivElement>(null);
   const pausedRef = useRef(false);
+  const manualScrollUntilRef = useRef(0);
   const dragRef = useRef<{ active: boolean; startX: number; startScroll: number }>({
     active: false,
     startX: 0,
     startScroll: 0,
   });
-
-  useEffect(() => {
-    registerRow(rowRef.current);
-    return () => registerRow(null);
-  }, [registerRow]);
 
   useEffect(() => {
     const el = rowRef.current;
@@ -189,7 +188,8 @@ function MarqueeRow({
       const dt = Math.min((now - lastTs) / 1000, 0.1);
       lastTs = now;
 
-      if (!pausedRef.current && !pausedAllRef.current && !dragRef.current.active) {
+      const isManualScrolling = now < manualScrollUntilRef.current;
+      if (!pausedRef.current && !isManualScrolling && !dragRef.current.active) {
         carry += speedPxPerSec * dt;
         const step = Math.trunc(carry);
         if (step !== 0) {
@@ -207,7 +207,37 @@ function MarqueeRow({
       cancelAnimationFrame(rafId);
       el.removeEventListener("scroll", handleScroll);
     };
-  }, [reverse, pausedAllRef]);
+  }, [reverse]);
+
+  function scrollRow(direction: -1 | 1) {
+    const el = rowRef.current;
+    if (!el) return;
+
+    const half = el.scrollWidth / 2;
+    if (half > 0) {
+      if (direction < 0 && el.scrollLeft < MARQUEE_STEP_PX) {
+        el.scrollLeft += half;
+      } else if (direction > 0 && el.scrollLeft + MARQUEE_STEP_PX >= half) {
+        el.scrollLeft -= half;
+      }
+    }
+
+    manualScrollUntilRef.current = performance.now() + MANUAL_SCROLL_PAUSE_MS;
+
+    const reducedMotion =
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (typeof el.scrollBy === "function") {
+      el.scrollBy({
+        left: direction * MARQUEE_STEP_PX,
+        behavior: reducedMotion ? "auto" : "smooth",
+      });
+    } else {
+      el.scrollLeft += direction * MARQUEE_STEP_PX;
+    }
+  }
 
   function handlePointerDown(e: PointerEvent<HTMLDivElement>) {
     if (e.pointerType === "touch" || e.button !== 0) return;
@@ -243,8 +273,7 @@ function MarqueeRow({
 
   return (
     <div
-      ref={rowRef}
-      className={`marquee-row ${reverse ? "marquee-row--reverse" : ""}`}
+      className="marquee-row-wrap"
       data-reveal="up"
       style={{ "--reveal-delay": `${delayMs}ms` } as CSSProperties}
       onPointerEnter={() => {
@@ -253,24 +282,47 @@ function MarqueeRow({
       onPointerLeave={() => {
         pausedRef.current = false;
       }}
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={endDrag}
-      onPointerCancel={endDrag}
     >
-      <div className="marquee-track">
-        {items.map((tech) => (
-          <TechBadge key={`a-${tech}`} tech={tech} />
-        ))}
-        {items.map((tech) => (
-          <TechBadge key={`b-${tech}`} tech={tech} hidden />
-        ))}
+      <button
+        type="button"
+        className="marquee-nav-btn marquee-nav-btn--prev"
+        aria-label={prevAriaLabel}
+        onClick={() => scrollRow(-1)}
+      >
+        <span aria-hidden="true">←</span>
+      </button>
+
+      <div className="marquee-row-viewport">
+        <div
+          ref={rowRef}
+          className={`marquee-row ${reverse ? "marquee-row--reverse" : ""}`}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={endDrag}
+          onPointerCancel={endDrag}
+        >
+          <div className="marquee-track">
+            {items.map((tech) => (
+              <TechBadge key={`a-${tech}`} tech={tech} />
+            ))}
+            {items.map((tech) => (
+              <TechBadge key={`b-${tech}`} tech={tech} hidden />
+            ))}
+          </div>
+        </div>
       </div>
+
+      <button
+        type="button"
+        className="marquee-nav-btn marquee-nav-btn--next"
+        aria-label={nextAriaLabel}
+        onClick={() => scrollRow(1)}
+      >
+        <span aria-hidden="true">→</span>
+      </button>
     </div>
   );
 }
-
-const MARQUEE_STEP_PX = 280;
 
 /**
  * Бегущие разнонаправленные дорожки со всеми технологиями стека.
@@ -281,45 +333,8 @@ export function TechMarquee({
   prevAriaLabel,
   nextAriaLabel,
 }: TechMarqueeProps) {
-  const rowElsRef = useRef<(HTMLDivElement | null)[]>([]);
-  const pausedAllRef = useRef(false);
-
-  function scrollAll(direction: -1 | 1) {
-    const reducedMotion =
-      typeof window !== "undefined" &&
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    for (const el of rowElsRef.current) {
-      if (!el) continue;
-      if (typeof el.scrollBy === "function") {
-        el.scrollBy({
-          left: direction * MARQUEE_STEP_PX,
-          behavior: reducedMotion ? "auto" : "smooth",
-        });
-      } else {
-        el.scrollLeft += direction * MARQUEE_STEP_PX;
-      }
-    }
-  }
-
   return (
     <section className="marquee-section" aria-label={ariaLabel}>
-      <button
-        type="button"
-        className="marquee-nav-btn marquee-nav-btn--prev"
-        aria-label={prevAriaLabel}
-        onClick={() => scrollAll(-1)}
-        onPointerEnter={() => {
-          pausedAllRef.current = true;
-        }}
-        onPointerLeave={() => {
-          pausedAllRef.current = false;
-        }}
-      >
-        <span aria-hidden="true">←</span>
-      </button>
-
       <div className="marquee-stack">
         {TECH_ROWS.map((items, rowIdx) => (
           <MarqueeRow
@@ -327,28 +342,11 @@ export function TechMarquee({
             items={items}
             reverse={rowIdx % 2 === 1}
             delayMs={rowIdx * 90}
-            pausedAllRef={pausedAllRef}
-            registerRow={(el) => {
-              rowElsRef.current[rowIdx] = el;
-            }}
+            prevAriaLabel={prevAriaLabel}
+            nextAriaLabel={nextAriaLabel}
           />
         ))}
       </div>
-
-      <button
-        type="button"
-        className="marquee-nav-btn marquee-nav-btn--next"
-        aria-label={nextAriaLabel}
-        onClick={() => scrollAll(1)}
-        onPointerEnter={() => {
-          pausedAllRef.current = true;
-        }}
-        onPointerLeave={() => {
-          pausedAllRef.current = false;
-        }}
-      >
-        <span aria-hidden="true">→</span>
-      </button>
     </section>
   );
 }
