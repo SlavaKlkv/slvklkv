@@ -120,13 +120,17 @@ export function CommandPalette({
         hint: "#contact",
         action: () => jumpTo("#contact"),
       },
-      ...cases.map((item) => ({
-        id: `demo-${item.id}`,
-        group: ui.groups.demos,
-        label: `${item.name} — ${item.tagline}`,
-        hint: "↗",
-        action: () => openExternal(item.liveUrl ?? item.repoUrl),
-      })),
+      ...cases.flatMap((item) => {
+        const url = item.liveUrl ?? item.repoUrl;
+        if (!url) return [];
+        return [{
+          id: `demo-${item.id}`,
+          group: ui.groups.demos,
+          label: `${item.name} — ${item.tagline}`,
+          hint: "↗",
+          action: () => openExternal(url),
+        }];
+      }),
       {
         id: "link-telegram",
         group: ui.groups.links,

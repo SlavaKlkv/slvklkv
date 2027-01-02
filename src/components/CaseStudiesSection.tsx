@@ -100,7 +100,9 @@ function CaseDetails({ item, locale, ui, onClose, onOpenImage, onMount }: {
               {item.liveLabel ?? ui.liveLink}
             </a>
           ) : null}
-          <a className="project-link" href={item.repoUrl} target="_blank" rel="noopener noreferrer">{ui.codeLink}</a>
+          {item.repoUrl ? (
+            <a className="project-link" href={item.repoUrl} target="_blank" rel="noopener noreferrer">{ui.codeLink}</a>
+          ) : null}
           <button type="button" className="project-link case-detail-close" onClick={onClose} aria-label={ui.hideDetails}>×</button>
         </div>
       </div>
