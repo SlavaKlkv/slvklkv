@@ -26,7 +26,7 @@ describe("Portfolio App", () => {
       screen.getByRole("heading", { level: 3, name: CASE_STUDIES[0].name })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { level: 2, name: /Задачи, которые закрываю/i })
+      screen.getByRole("heading", { level: 2, name: /Задачи от идеи до готового решения/i })
     ).toBeInTheDocument();
     expect(
       screen.getByRole("heading", {
