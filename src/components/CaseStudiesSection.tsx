@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { siTelegram } from "simple-icons";
 import type { CaseCategory, CaseStudyItem, UiStrings } from "../data/portfolio";
@@ -110,10 +110,10 @@ function CaseDetails({ item, locale, ui, onClose, onOpenImage }: {
           <div className="case-card-preview"><CasePreview caseId={item.id} locale={locale} onOpen={onOpenImage} /></div>
           <div className="case-card-stack">
             {item.stack.map((tech, idx) => (
-              <span key={tech} className="case-stack-item">
+              <Fragment key={tech}>
                 {item.stack.length === 5 && idx === 3 ? <span className="case-stack-break" aria-hidden="true" /> : null}
                 <TechBadge tech={tech} compact />
-              </span>
+              </Fragment>
             ))}
           </div>
         </div>
@@ -130,6 +130,7 @@ function CaseDetails({ item, locale, ui, onClose, onOpenImage }: {
 export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseStudiesSectionProps) {
   const [category, setCategory] = useState<CaseCategory | "all">("all");
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [slideAnimated, setSlideAnimated] = useState(false);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [lightbox, setLightbox] = useState<{ images: LightboxImage[]; index: number } | null>(null);
   const triggerRefs = useRef(new Map<string, HTMLButtonElement>());
@@ -222,8 +223,14 @@ export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseSt
     });
   }
 
+  function openDetails(id: string) {
+    setSlideAnimated(false);
+    setActiveId(id);
+  }
+
   function stepCase(delta: number) {
     if (visibleCases.length < 2 || activeIndex < 0) return;
+    setSlideAnimated(true);
     const nextIndex = (activeIndex + delta + visibleCases.length) % visibleCases.length;
     setActiveId(visibleCases[nextIndex].id);
   }
@@ -266,7 +273,7 @@ export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseSt
           detailOverlayRef.current?.querySelectorAll<HTMLElement>(
             'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
           ) ?? [],
-        );
+        ).filter((el) => !el.closest('[aria-hidden="true"]'));
         if (focusables.length === 0) return;
         event.preventDefault();
         const currentIdx = focusables.indexOf(document.activeElement as HTMLElement);
@@ -276,7 +283,7 @@ export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseSt
       } else if (event.key === "Enter" && hoveredId && !activeCase &&
         (event.target === document.body || event.target === document.documentElement)) {
         event.preventDefault();
-        setActiveId(hoveredId);
+        openDetails(hoveredId);
       }
     }
     window.addEventListener("keydown", onKeyDown);
@@ -284,6 +291,7 @@ export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseSt
   }, [activeCase, activeIndex, hoveredId, lightbox, visibleCases]);
 
   function closeDetails(id: string) {
+    setSlideAnimated(false);
     setActiveId(null);
     triggerRefs.current.get(id)?.blur();
     if (document.activeElement instanceof HTMLElement) {
@@ -330,7 +338,7 @@ export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseSt
                   ref={(node) => { if (node) triggerRefs.current.set(item.id, node); else triggerRefs.current.delete(item.id); }}
                   onFocus={() => { focusedIdRef.current = item.id; }}
                   onBlur={() => { if (focusedIdRef.current === item.id) focusedIdRef.current = null; }}
-                  onClick={() => setActiveId(item.id)}>
+                  onClick={() => openDetails(item.id)}>
                   <span className="case-name-row"><CaseLogo caseId={item.id} /><span className="case-title" role="heading" aria-level={3}>{item.name}</span></span>
                   <span className="case-tagline">{item.tagline}</span>
                   <span className="case-card-footer">
@@ -364,13 +372,31 @@ export function CaseStudiesSection({ cases, githubReposUrl, locale, ui }: CaseSt
           className="case-detail-stage"
           onMouseDown={(event) => { if (event.target === event.currentTarget) closeDetails(activeCase.id); }}
         >
-          <CaseDetails
-            item={activeCase}
-            locale={locale}
-            ui={ui}
-            onClose={() => closeDetails(activeCase.id)}
-            onOpenImage={(images, index, trigger) => { imageTriggerRef.current = trigger; setLightbox({ images, index }); }}
-          />
+          <div className="case-detail-viewport">
+            <div
+              className={`case-detail-track${slideAnimated ? " is-animated" : ""}`}
+              style={{ transform: `translate3d(-${activeIndex * 100}%, 0, 0)` }}
+            >
+              {visibleCases.map((item, idx) => {
+                const isCurrent = idx === activeIndex;
+                return (
+                  <div
+                    key={item.id}
+                    className="case-detail-slide"
+                    aria-hidden={!isCurrent || undefined}
+                  >
+                    <CaseDetails
+                      item={item}
+                      locale={locale}
+                      ui={ui}
+                      onClose={() => closeDetails(activeCase.id)}
+                      onOpenImage={(images, index, trigger) => { imageTriggerRef.current = trigger; setLightbox({ images, index }); }}
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          </div>
           {visibleCases.length > 1 ? (
             <div className="case-detail-controls">
               <button

@@ -2183,6 +2183,29 @@ main:focus {
   max-height: calc(100dvh - 3rem);
 }
 
+.case-detail-viewport {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 1rem;
+}
+
+.case-detail-track {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  will-change: transform;
+}
+
+.case-detail-track.is-animated {
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.case-detail-slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  padding: 0.125rem;
+}
+
 .case-detail {
   width: 100%;
   max-height: calc(100dvh - 5.5rem);
@@ -2196,7 +2219,6 @@ main:focus {
   border-radius: 1rem;
   background: var(--panel);
   box-shadow: var(--shadow-card);
-  animation: fadeUp 0.18s ease both;
 }
 
 .case-detail-controls {
@@ -2297,12 +2319,9 @@ main:focus {
   margin-block: auto;
 }
 
-.case-stack-item {
-  display: contents;
-}
-
 .case-stack-break {
-  flex-basis: 100%;
+  flex: 0 0 100%;
+  width: 100%;
   height: 0;
   margin-block: -0.2rem;
 }
@@ -2500,6 +2519,9 @@ main:focus {
 @media (prefers-reduced-motion: reduce) {
   .case-card {
     transform: none !important;
+    transition: none;
+  }
+  .case-detail-track.is-animated {
     transition: none;
   }
 }
