@@ -108,6 +108,8 @@ export interface UiStrings {
     categories: Record<CaseCategory | "all", string>;
     showDetails: string;
     hideDetails: string;
+    prevCase: string;
+    nextCase: string;
     pinDetails: string;
     unpinDetails: string;
     problemLabel: string;
@@ -198,6 +200,8 @@ const RU_CONTENT: PortfolioContent = {
       },
       showDetails: "Подробнее",
       hideDetails: "Свернуть",
+      prevCase: "Предыдущий проект",
+      nextCase: "Следующий проект",
       pinDetails: "Закрепить",
       unpinDetails: "Открепить",
       problemLabel: "Задача",
@@ -437,6 +441,8 @@ const EN_CONTENT: PortfolioContent = {
       },
       showDetails: "Details",
       hideDetails: "Close",
+      prevCase: "Previous project",
+      nextCase: "Next project",
       pinDetails: "Pin",
       unpinDetails: "Unpin",
       problemLabel: "Problem",
