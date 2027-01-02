@@ -288,6 +288,15 @@ describe("Portfolio App", () => {
 
     fireEvent.click(prevBtns[2]);
     expect(scrollBySpies[2]).toHaveBeenCalledWith({ left: -280, behavior: "smooth" });
+
+    // Клавиатурные стрелки ← / → прокручивают строку под курсором
+    const wraps = Array.from(container.querySelectorAll<HTMLDivElement>(".marquee-row-wrap"));
+    fireEvent.pointerEnter(wraps[0]);
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    expect(scrollBySpies[0]).toHaveBeenCalledWith({ left: 280, behavior: "smooth" });
+    fireEvent.keyDown(window, { key: "ArrowLeft" });
+    expect(scrollBySpies[0]).toHaveBeenCalledWith({ left: -280, behavior: "smooth" });
+    fireEvent.pointerLeave(wraps[0]);
   });
 
   it("reads initial locale from query parameter", () => {
