@@ -1,4 +1,4 @@
-import { type CSSProperties, type PointerEvent, useEffect, useRef } from "react";
+import { type CSSProperties, type PointerEvent, useCallback, useEffect, useRef } from "react";
 import { TechBadge } from "./TechBadge";
 
 interface TechMarqueeProps {
@@ -128,6 +128,7 @@ function MarqueeRow({
   prevAriaLabel,
   nextAriaLabel,
 }: MarqueeRowProps) {
+  const wrapRef = useRef<HTMLDivElement>(null);
   const rowRef = useRef<HTMLDivElement>(null);
   const pausedRef = useRef(false);
   const manualScrollUntilRef = useRef(0);
@@ -209,7 +210,7 @@ function MarqueeRow({
     };
   }, [reverse]);
 
-  function scrollRow(direction: -1 | 1) {
+  const scrollRow = useCallback((direction: -1 | 1) => {
     const el = rowRef.current;
     if (!el) return;
 
@@ -237,7 +238,39 @@ function MarqueeRow({
     } else {
       el.scrollLeft += direction * MARQUEE_STEP_PX;
     }
-  }
+  }, []);
+
+  useEffect(() => {
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (document.querySelector('[role="dialog"]')) return;
+
+      const isFocusedInside =
+        wrapRef.current !== null &&
+        document.activeElement !== null &&
+        wrapRef.current.contains(document.activeElement);
+
+      if (!pausedRef.current && !isFocusedInside) return;
+
+      e.preventDefault();
+      scrollRow(e.key === "ArrowLeft" ? -1 : 1);
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [scrollRow]);
 
   function handlePointerDown(e: PointerEvent<HTMLDivElement>) {
     if (e.pointerType === "touch" || e.button !== 0) return;
@@ -273,6 +306,7 @@ function MarqueeRow({
 
   return (
     <div
+      ref={wrapRef}
       className="marquee-row-wrap"
       data-reveal="up"
       style={{ "--reveal-delay": `${delayMs}ms` } as CSSProperties}
